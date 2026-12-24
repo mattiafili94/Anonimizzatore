@@ -59,6 +59,7 @@ public static partial class ControlloAntiFuga
                     "in chiaro. Incollalo da solo in un altro riquadro, a partire dal suo primo tag."));
 
             var validoPrima = PrimoErrore(scriptOriginali[i]) is null;
+            if (!validoPrima) ControllaLettura(scriptOriginali[i], i, fughe);
             ControllaTesto(testo, i, validoPrima, ricerca, fughe);
 
             if (validoPrima && PrimoErrore(testo) is { } errore)
@@ -73,6 +74,31 @@ public static partial class ControlloAntiFuga
             .OrderBy(f => f.Script < 0 ? int.MaxValue : f.Script).ThenBy(f => f.Riga).ThenBy(f => f.Tipo)
             .ToList();
         return new EsitoControllo(ordinate);
+    }
+
+    /// <summary>
+    /// Un originale con errori di sintassi: è stato letto tutto? È davvero T-SQL? Se no il risultato può essere monco o pieno di nomi veri
+    /// che nessuna regola riconosce, quindi serve la conferma dell'utente.
+    /// </summary>
+    private static void ControllaLettura(string originale, int script, List<Fuga> fughe)
+    {
+        var primo = true;
+        foreach (var seg in Sqlcmd.Dividi(originale).Where(s => !s.Sqlcmd && !string.IsNullOrWhiteSpace(s.Testo)))
+        {
+            var letto = LettoreScript.Leggi(seg.Testo);
+            if (primo && !letto.Valido && !SqlDinamico.SembraTSql(seg.Testo))
+                fughe.Add(new Fuga(TipoFuga.NonTSql, GravitaFuga.Bloccante, "", script, seg.RigaIniziale,
+                    "Questo testo non sembra T-SQL (per esempio un log, una griglia di risultati, un messaggio o PowerShell): l'app non sa " +
+                    "leggerlo e possono restare in chiaro nomi, utenti, server e password. Rileggilo tutto prima di usarlo."));
+            primo = false;
+
+            var letti = letto.Token.Sum(t => t.Text?.Length ?? 0);
+            if (letti >= seg.Testo.Length || string.IsNullOrWhiteSpace(seg.Testo[letti..])) continue;
+            var riga = seg.RigaIniziale + seg.Testo.AsSpan(0, letti).Count('\n');
+            fughe.Add(new Fuga(TipoFuga.TestoTagliato, GravitaFuga.Bloccante, "", script, riga,
+                $"L'app ha letto il testo solo fino alla riga {riga}: il resto manca dal risultato. Di solito c'è un apice non chiuso o un " +
+                "carattere che in T-SQL non può stare fuori dalle stringhe, come la barra rovesciata."));
+        }
     }
 
     // --- lettura del testo, pezzo per pezzo ---

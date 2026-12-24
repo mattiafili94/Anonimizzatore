@@ -84,6 +84,16 @@ internal static partial class SqlDinamico
     public static bool InizioFrammento(string contenuto) =>
         PrimaParola(contenuto) is { } p && InizioFrammentoSql.Contains(p);
 
+    /// <summary>Vero se il testo inizia come T-SQL, anche solo un pezzo: un'istruzione, una clausola, una variabile o una parentesi.</summary>
+    public static bool SembraTSql(string testo) =>
+        PrimaParola(testo) is { } p
+            ? p.StartsWith('@') || InizioIstruzione.Contains(p) || InizioFrammentoSql.Contains(p) || p.Equals("go", StringComparison.OrdinalIgnoreCase)
+            : InizioConSimbolo().IsMatch(testo);
+
+    // ";WITH x AS", "(SELECT ...", "(@P1 int)SELECT ...": T-SQL che non inizia con una parola.
+    [GeneratedRegex(@"^\s*(?:;|\(\s*(?:select|with|@))", RegexOptions.IgnoreCase)]
+    private static partial Regex InizioConSimbolo();
+
     /// <summary>Le stringhe di uno script che sono T-SQL valido o dichiarazioni di parametri.</summary>
     public static IEnumerable<FiglioSql> TrovaFigli(ScriptLetto letto)
     {
