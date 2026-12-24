@@ -26,6 +26,12 @@ public enum TipoFuga
 
     /// <summary>Un pezzo di piano, deadlock o evento dentro uno script: l'app non l'ha letto, quindi i suoi nomi sono in chiaro.</summary>
     DocumentoNonLetto,
+
+    /// <summary>La lettura si è fermata a metà (apice non chiuso, barra rovesciata): il resto manca dal testo anonimizzato.</summary>
+    TestoTagliato,
+
+    /// <summary>Non sembra T-SQL (log, griglia, messaggio, PowerShell): molti nomi non si riconoscono e restano in chiaro.</summary>
+    NonTSql,
 }
 
 public enum GravitaFuga

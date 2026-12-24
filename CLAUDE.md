@@ -344,6 +344,11 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
   - provato con dati inventati grandi: 18 MB di eventi in circa 9 secondi (motore, testo e controllo), 17.000 nomi diversi in circa 6, 5 MB nell'interfaccia in circa 5;
   - `tools/LEGGIMI.txt`: sezione per i colleghi su piani, Query Store, Extended Events e deadlock (permessi, limite di 2 MB di SSMS). Versione 0.2.0.
 
+- **Testi che non sono T-SQL** (24/12/2026, versione 0.2.1): log, griglie di risultati, messaggi, PowerShell e JSON incollati nell'app passavano dalla modalità di
+  riserva con nomi e password in chiaro, a volte senza chiedere conferma; e un apice non chiuso o una `\` fuori dalle stringhe tagliava il testo in silenzio.
+  Ora `ControlloAntiFuga` blocca la copia con `TipoFuga.NonTSql` (`SqlDinamico.SembraTSql` guarda come inizia il testo) e `TipoFuga.TestoTagliato` (con la riga).
+  È solo un freno: questi formati l'app non li anonimizza ancora.
+
 ## Stato della fase 1 (10/11/2026)
 
 Il **motore è completo** (tappe 1-13) e verificato con 577 test su esempi inventati. Manca la **tappa 14**: il giro con gli script
@@ -394,7 +399,7 @@ Fatto, con 600 test verdi (587 motore + 13 interfaccia):
 - **Fase 3 fatta** (10/11/2026): `powershell -File tools\pubblica.ps1` crea `artifacts\Anonimizzatore-<versione>.zip` (70 MB, cartella di
   174 MB estratta: runtime .NET incluso, win-x64, self-contained; `artifacts/` è ignorata da git) con `tools/LEGGIMI.txt` dentro (istruzioni per
   i colleghi: sblocco dello zip, SmartScreen, WebView2, dati in `%APPDATA%`, aggiornare = sostituire la cartella). La versione viene da
-  `<Version>` in `Anonimizzatore.App.csproj` (ora 0.2.0) e si vede nella barra e in Impostazioni. Il controllo di WebView2 all'avvio c'è
+  `<Version>` in `Anonimizzatore.App.csproj` (ora 0.2.1) e si vede nella barra e in Impostazioni. Il controllo di WebView2 all'avvio c'è
   (`App.xaml.cs`, messaggio con le istruzioni). Provata: l'exe pubblicato si avvia e mostra la pagina; **non** provata su un PC senza .NET
   né senza WebView2.
 - Accessibilità provata nei tre temi con axe-core (24/12/2026): nessun difetto rimasto nelle pagine controllate.
