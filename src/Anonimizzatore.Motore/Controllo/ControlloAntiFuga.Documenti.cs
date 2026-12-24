@@ -27,18 +27,16 @@ public static partial class ControlloAntiFuga
 
         // In un piano gli stessi valori tornano centinaia di volte: si controlla (e si segnala) solo la prima.
         var visti = new HashSet<(Campo, string)>();
-        foreach (var elemento in documento.Descendants())
-            foreach (var a in elemento.Attributes().Where(a => !a.IsNamespaceDeclaration))
-            {
-                var campo = CampiPiano.Di(elemento.Name.LocalName, a.Name.LocalName, a.Value);
-                if (a.Value == ValoriDocumento.Rimosso || (campo == Campo.Tecnico && !a.Value.Any(char.IsLetter)) || !visti.Add((campo, a.Value))) continue;
+        foreach (var (nodo, campo, valore) in CampiDocumento.Elenca(documento))
+        {
+            if (valore == ValoriDocumento.Rimosso || (campo == Campo.Tecnico && !valore.Any(char.IsLetter)) || !visti.Add((campo, valore))) continue;
 
-                var trovate = new List<Fuga>();
-                ControllaCampo(campo, a.Value, indice, r, trovate);
-                fughe.AddRange(trovate.Select(f => f with { Riga = ((IXmlLineInfo)a).LineNumber }));
-            }
+            var trovate = new List<Fuga>();
+            ControllaCampo(campo, valore, campo == Campo.Messaggio ? MessaggioErrore.Numero(nodo.Parent!) : 0, indice, r, trovate);
+            fughe.AddRange(trovate.Select(f => f with { Riga = ((IXmlLineInfo)nodo).LineNumber }));
+        }
 
-        foreach (var nodo in documento.DescendantNodes().Where(n => n is XComment || (n is XText t && !string.IsNullOrWhiteSpace(t.Value) && t.Value != ValoriDocumento.Rimosso)))
+        foreach (var nodo in documento.DescendantNodes().Where(n => n is XComment or XProcessingInstruction))
             fughe.Add(new Fuga(TipoFuga.ValoreInChiaro, GravitaFuga.Bloccante, "", indice, ((IXmlLineInfo)nodo).LineNumber,
                 "Nel documento c'è un testo fuori posto che non è stato anonimizzato."));
 
@@ -47,7 +45,7 @@ public static partial class ControlloAntiFuga
         foreach (var ripetuto in avvisi.Except(avvisi.DistinctBy(f => (f.Tipo, f.Valore.ToLowerInvariant())))) fughe.Remove(ripetuto);
     }
 
-    private static void ControllaCampo(Campo campo, string valore, int indice, Ricerca r, List<Fuga> fughe)
+    private static void ControllaCampo(Campo campo, string valore, int errore, int indice, Ricerca r, List<Fuga> fughe)
     {
         if (campo == Campo.Sconosciuto)
         {
@@ -63,8 +61,22 @@ public static partial class ControlloAntiFuga
 
         // Dove il campo dice che è una tabella, un database... il nome vero non può essere una colonna lasciata in chiaro.
         var nomeCerto = campo is Campo.Server or Campo.Database or Campo.Schema or Campo.Tabella or Campo.Procedura or Campo.Funzione or Campo.Trigger
-            or Campo.TabellaRemota or Campo.Oggetto;
+            or Campo.TabellaRemota or Campo.Oggetto or Campo.TabellaConPunti or Campo.ProceduraConPunti or Campo.Modulo or Campo.Login or Campo.Sessione;
         ControllaTesto(valore, indice, !nomeCerto, r, fughe);
+
+        // Campi con una forma precisa: se non l'hanno più, qualcosa è rimasto.
+        var formaGiusta = campo switch
+        {
+            Campo.Programma => DocumentoXml.Programma().IsMatch(valore) || ValoreAmmesso(valore),
+            Campo.Risorsa => DocumentoXml.NuovaRisorsa(valore, s => ValoreAmmesso(s) ? s : "") == valore,
+            Campo.Messaggio => ValoreAmmesso(valore) || (MessaggioErrore.Pezzi(valore, errore) is { } pezzi
+                && pezzi.All(p => p.Campo != Campo.Espressione || ValoreAmmesso(valore.Substring(p.Inizio, p.Lunghezza)))),
+            _ => true,
+        };
+        if (!formaGiusta)
+            fughe.Add(new Fuga(TipoFuga.ValoreInChiaro, GravitaFuga.Bloccante, valore, indice, 0,
+                $"Il testo «{(valore.Length > 40 ? valore[..40] + "…" : valore)}» è rimasto in chiaro."));
+        if (campo is Campo.Programma or Campo.Risorsa or Campo.Messaggio) return;
 
         // Valori. Una query tagliata è già stata chiusa, quindi le stringhe si leggono sempre.
         foreach (var token in LettoreScript.Leggi(valore).Token)

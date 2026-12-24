@@ -346,11 +346,11 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
         if (!inDbSistema && !ListeBase.OggettoDiSistema(Ruolo.Procedura, id.Value, nome.SchemaIdentifier?.Value)) return;
 
         // I parametri con nome di una procedura di sistema (@job_name = ...) sono di SQL Server, non del cliente.
-        // Fa eccezione sp_executesql: @stmt e @params sono suoi, ma gli altri (@p = 1) sono i parametri del SQL
+        // Fanno eccezione sp_executesql, sp_prepexec e sp_execute: @stmt e @params sono loro, ma gli altri (@p = 1) sono i parametri del SQL
         // dinamico e hanno lo stesso nome delle variabili dentro la stringa.
-        var eSpExecuteSql = id.Value.Equals("sp_executesql", StringComparison.OrdinalIgnoreCase);
+        var eSpExecuteSql = id.Value.ToLowerInvariant() is "sp_executesql" or "sp_prepexec" or "sp_execute";
         foreach (var p in chiamata.Parameters.Where(p => p.Variable is not null))
-            if (!eSpExecuteSql || p.Variable.Name is "@stmt" or "@params")
+            if (!eSpExecuteSql || p.Variable.Name is "@stmt" or "@params" or "@handle")
                 _variabiliDiSistema.Add(p.Variable);
 
         // Le procedure di sistema per login, utenti e ruoli ricevono nomi e password come stringhe.

@@ -1,0 +1,99 @@
+@using Anonimizzatore.Motore.Documenti
+@inject Appunti Appunti
+@inject Notifiche Notifiche
+
+@* Dati presi dal server: si esegue una query in SSMS, si incolla il risultato. L'app non si collega al server. *@
+<Dialogo Titolo="Aggiungi dati da SQL Server" AlChiudere="AlChiudere">
+<ChildContent>
+    <Segmenti Etichetta="Che cosa vuoi analizzare" Voci="Voci" Valore="@_fonte" ValoreChanged="Cambia" />
+    <ol class="passi" style="margin-top:var(--space-16)">
+        <li>
+            <div class="passo-testo">
+                <span>@Scelta.Dove Legge soltanto, non modifica niente.</span>
+                <span class="campo-aiuto">@Scelta.Aiuto Serve SQL Server 2019 o successivo.</span>
+                <details @key="_fonte">
+                    <summary class="campo-aiuto">Vedi la query</summary>
+                    <pre class="codice query-vista">@Scelta.Query</pre>
+                </details>
+            </div>
+            <button type="button" class="pulsante pulsante-secondario pulsante-compatto" @onclick="CopiaQueryAsync">
+                <Icona Nome="copy" Dimensione="16" />Copia la query
+            </button>
+        </li>
+        <li>
+            <div class="passo-testo">
+                <span>Il risultato è una sola cella: fai clic per aprirla, copia tutto (Ctrl+A, Ctrl+C) e incollalo qui.</span>
+            </div>
+            <button type="button" class="pulsante pulsante-secondario pulsante-compatto" @onclick="IncollaAsync">
+                <Icona Nome="clipboard-paste" Dimensione="16" />Incolla il risultato
+            </button>
+        </li>
+    </ol>
+    @if (_errore is not null)
+    {
+        <div style="margin-top:var(--space-12)">
+            <Segnalazione Tipo="TipoSegnalazione.Errore" Titolo="@_titolo">@_errore</Segnalazione>
+        </div>
+    }
+</ChildContent>
+    <Azioni>
+        <button type="button" class="pulsante pulsante-secondario" @onclick="() => AlChiudere.InvokeAsync()">Chiudi</button>
+    </Azioni>
+</Dialogo>
+
+@code {
+    private sealed record Fonte(string Query, string Dove, string Aiuto);
+
+    private static readonly IReadOnlyList<Segmenti.Voce> Voci =
+        [new("querystore", "Query Store"), new("eventi", "Extended Events"), new("deadlock", "Deadlock")];
+
+    private static readonly Dictionary<string, Fonte> Fonti = new()
+    {
+        ["querystore"] = new(ImportQueryStore.Query,
+            "Copia la query ed eseguila in SSMS nel database del cliente.",
+            "Prende le 10 query più lente degli ultimi 7 giorni, con i loro piani. Per cambiare numero, giorni oppure ordinare per CPU o letture, " +
+            "modifica le prime righe."),
+        ["eventi"] = new(ImportEventi.QueryEventi,
+            "Copia la query, scrivi in @Sessione il nome della tua sessione ed eseguila in SSMS sul server del cliente.",
+            "Prende al massimo 100 eventi delle ultime 24 ore, a partire dai più lenti. Se la sessione è una sola puoi lasciare il nome vuoto. " +
+            "Se i file sono molto grandi abbassa @Ore, perché la query li legge tutti."),
+        ["deadlock"] = new(ImportEventi.QueryDeadlock,
+            "Copia la query ed eseguila in SSMS sul server del cliente.",
+            "Prende gli ultimi 10 deadlock che SQL Server ha registrato da solo: non serve preparare niente. Se hai già un file .xdl, usa «Apri file»."),
+    };
+
+    private string _fonte = "querystore";
+    private string? _errore;
+    private string _titolo = "";
+
+    private Fonte Scelta => Fonti[_fonte];
+
+    [Parameter] public EventCallback AlChiudere { get; set; }
+
+    /// <summary>Il risultato della query, già riconosciuto come tale.</summary>
+    [Parameter] public EventCallback<string> AlIncollare { get; set; }
+
+    private void Cambia(string fonte) => (_fonte, _errore) = (fonte, null);
+
+    private async Task CopiaQueryAsync()
+    {
+        _errore = null;
+        if (await Appunti.CopiaAsync(Scelta.Query)) Notifiche.Mostra("Query copiata");
+        else Segnala("Appunti non disponibili", "Il sistema non ha permesso di scrivere negli appunti: apri «Vedi la query» e copiala con Ctrl+C.");
+    }
+
+    private async Task IncollaAsync()
+    {
+        _errore = null;
+        var testo = await Appunti.IncollaAsync();
+        // Va bene il risultato di una qualunque delle tre query: che cos'è lo dice il testo.
+        if (testo is null)
+            Segnala("Appunti non disponibili", "Non riesco a leggere gli appunti: chiudi questa finestra e incolla in un riquadro con Ctrl+V.");
+        else if (Riconoscitore.Riconosci(testo) is not (TipoDocumento.QueryStore or TipoDocumento.ExtendedEvents or TipoDocumento.Deadlock))
+            Segnala("Non è il risultato della query", "Negli appunti c'è altro. Apri la cella del risultato in SSMS, copia tutto e riprova.");
+        else
+            await AlIncollare.InvokeAsync(testo);
+    }
+
+    private void Segnala(string titolo, string errore) => (_titolo, _errore) = (titolo, errore);
+}

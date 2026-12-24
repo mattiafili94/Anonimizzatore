@@ -55,6 +55,16 @@ internal sealed class DecisoreNomi(Profilo profilo, MappaCliente mappa)
             : nome;
     }
 
+    /// <summary>Un login o un utente; <c>DOMINIO\utente</c> si spezza come negli script (<c>dom_01\usr_001</c>).</summary>
+    public string Login(string nome)
+    {
+        if (nome.Length == 0 || ListeBase.PrincipaleDiSistema(nome)) return nome;
+        var barra = nome.IndexOf('\\');
+        if (barra <= 0 || barra == nome.Length - 1) return Nome(Ruolo.Login, nome);
+        var dominio = nome[..barra];
+        return (_liste.DominioDaAnonimizzare(dominio) ? mappa.Ottieni(Ruolo.Dominio, dominio) : dominio) + "\\" + Nome(Ruolo.Login, nome[(barra + 1)..]);
+    }
+
     /// <summary>Il nome di un indice o constraint: le parti che sono oggetti anonimizzati, oppure il nome intero.</summary>
     public string Composto(Ruolo ruolo, string nome)
     {

@@ -9,7 +9,7 @@ namespace Anonimizzatore.Motore.Documenti;
 /// <summary>
 /// Query Store. L'app non si collega al server: dà una <see cref="Query"/> di sola lettura da eseguire in SSMS; il risultato è una sola cella
 /// XML da incollare. Tutto sta negli attributi e i piani sono quelli di SQL Server, così si legge come un piano di esecuzione
-/// (<see cref="PianoEsecuzione"/>, <see cref="CampiPiano"/>).
+/// (<see cref="DocumentoXml"/>, <see cref="CampiDocumento"/>).
 /// </summary>
 /// <remarks>Provata su SQL Server 2019 e 2025. Usa solo colonne che esistono già nel 2019.</remarks>
 public static class ImportQueryStore

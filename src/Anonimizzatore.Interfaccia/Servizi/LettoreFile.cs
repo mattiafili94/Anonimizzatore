@@ -12,7 +12,7 @@ public static class LettoreFile
     public const int DimensioneMassima = 20 * 1024 * 1024;
 
     /// <summary>I tipi di file proposti dalla finestra di Windows.</summary>
-    public const string Estensioni = ".sql,.sqlplan,.xml,.txt";
+    public const string Estensioni = ".sql,.sqlplan,.xdl,.xml,.txt";
 
     /// <summary>Il testo del file, o <c>null</c> se non è un file di testo.</summary>
     public static string? Decodifica(byte[] dati)

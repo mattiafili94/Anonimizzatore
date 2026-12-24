@@ -21,7 +21,7 @@ internal sealed class Frammento(AnonimizzatoreScript.TestoSql testo)
 /// Un piano di esecuzione (showplan XML), oppure il risultato di Query Store, che è un elenco di testi, tempi e piani. La struttura, gli operatori, i costi e i conteggi restano identici: cambiano solo nomi, testi
 /// delle query e valori, con le stesse regole del profilo che valgono per gli script (<see cref="DecisoreNomi"/>).
 /// </summary>
-internal sealed partial class PianoEsecuzione
+internal sealed partial class DocumentoXml
 {
     private readonly MappaCliente _mappa;
     private readonly DecisoreNomi _decisore;
@@ -33,12 +33,31 @@ internal sealed partial class PianoEsecuzione
     private readonly HashSet<string> _tabelleCliente = new(NomeSql.Confronto); // quelle scritte con il loro database
     private readonly Dictionary<string, TestoQuery> _query = new(StringComparer.Ordinal);
 
-    private sealed record CampoTrovato(XAttribute Attributo, Campo Campo, int Riga);
+    private sealed record CampoTrovato(XObject Nodo, Campo Campo, int Riga)
+    {
+        /// <summary>L'elemento che ha l'attributo, o che contiene il testo.</summary>
+        public XElement Elemento => Nodo.Parent!;
+
+        public string Valore
+        {
+            get => Nodo is XAttribute a ? a.Value : ((XText)Nodo).Value;
+            set
+            {
+                if (Nodo is XAttribute a) a.Value = value;
+                else ((XText)Nodo).Value = value;
+            }
+        }
+
+        /// <summary>Come chiamarlo in un avviso: l'attributo, il campo dell'evento o l'elemento.</summary>
+        public string Nome => Nodo is XAttribute a ? a.Name.LocalName
+            : Elemento.Parent?.Name.LocalName is "data" or "action" && Elemento.Parent.Attribute("name") is { } n ? n.Value
+            : Elemento.Name.LocalName;
+    }
 
     /// <summary>Il testo di una query: la dichiarazione dei parametri che SQL Server può metterle davanti, e la query.</summary>
     private sealed record TestoQuery(Frammento? Parametri, bool ParametriIllegibili, Frammento Query, bool Tagliata);
 
-    public PianoEsecuzione(XDocument documento, Profilo profilo, MappaCliente mappa, SchemaDatabase? schema)
+    public DocumentoXml(XDocument documento, Profilo profilo, MappaCliente mappa, SchemaDatabase? schema)
     {
         Documento = documento;
         _mappa = mappa;
@@ -48,13 +67,11 @@ internal sealed partial class PianoEsecuzione
         // Commenti e istruzioni di elaborazione non fanno parte di un piano: qualcuno può averci scritto di tutto.
         documento.DescendantNodes().Where(n => n is XComment or XProcessingInstruction).ToList().ForEach(n => n.Remove());
 
-        foreach (var elemento in documento.Descendants())
-            foreach (var attributo in elemento.Attributes().Where(a => !a.IsNamespaceDeclaration))
-            {
-                var campo = CampiPiano.Di(elemento.Name.LocalName, attributo.Name.LocalName, attributo.Value);
-                _campi.Add(new CampoTrovato(attributo, campo, ((IXmlLineInfo)attributo).LineNumber));
-                if (campo == Campo.Sql && !_query.ContainsKey(attributo.Value)) _query[attributo.Value] = LeggiQuery(attributo.Value);
-            }
+        foreach (var (nodo, campo, valore) in CampiDocumento.Elenca(documento))
+        {
+            _campi.Add(new CampoTrovato(nodo, campo, ((IXmlLineInfo)nodo).LineNumber));
+            if (campo == Campo.Sql && !_query.ContainsKey(valore)) _query[valore] = LeggiQuery(valore);
+        }
     }
 
     public XDocument Documento { get; }
@@ -64,9 +81,16 @@ internal sealed partial class PianoEsecuzione
 
     // --- passo 1: i nomi ---
 
-    public IEnumerable<string> NomiVeri() => _campi
-        .Where(c => c.Campo is not (Campo.Tecnico or Campo.Sconosciuto or Campo.Sql or Campo.Espressione or Campo.TipoDato))
-        .SelectMany(c => EspressionePiano.Dividi(c.Attributo.Value)).Select(p => p.Nome);
+    // Campi che sono un nome. Gli altri sono tecnici, oppure testi che di nomi ne contengono.
+    private static bool EUnNome(Campo campo) => campo is not (Campo.Tecnico or Campo.Sconosciuto or Campo.Sql or Campo.Espressione or Campo.TipoDato
+        or Campo.Programma or Campo.Transazione or Campo.Risorsa or Campo.Messaggio);
+
+    // Scritti senza parentesi quadre: uno spazio o un trattino fanno parte del nome.
+    private static bool SenzaParentesi(Campo campo) =>
+        campo is Campo.TabellaConPunti or Campo.ProceduraConPunti or Campo.Modulo or Campo.Login or Campo.Sessione;
+
+    public IEnumerable<string> NomiVeri() => _campi.Where(c => EUnNome(c.Campo))
+        .SelectMany(c => SenzaParentesi(c.Campo) ? DividiPunti(c.Valore) : EspressionePiano.Dividi(c.Valore).Select(p => p.Nome));
 
     /// <summary>I nomi dei campi entrano nella mappa prima di leggere le query: così si riconoscono anche in una query tagliata.</summary>
     public void RegistraNomi()
@@ -76,14 +100,14 @@ internal sealed partial class PianoEsecuzione
 
         foreach (var c in _campi)
         {
-            var elemento = c.Attributo.Parent!;
+            var elemento = c.Elemento;
             switch (c.Campo)
             {
                 case Campo.Database:
-                    _database.Add(NomeSql.Normalizza(c.Attributo.Value));
+                    _database.Add(NomeSql.Normalizza(c.Valore));
                     break;
                 case Campo.Tabella:
-                    var nome = NomeSql.Normalizza(c.Attributo.Value);
+                    var nome = NomeSql.Normalizza(c.Valore);
                     _tabelle.Add(nome);
                     if (elemento.Attribute("Database") is not null) _tabelleCliente.Add(nome);
                     // Una funzione che restituisce una tabella sta in un campo Table: lo dice l'operatore che la contiene.
@@ -91,14 +115,21 @@ internal sealed partial class PianoEsecuzione
                         _conoscenza.Dichiara(nome, Ruolo.Funzione);
                     break;
                 case Campo.Colonna when elemento.Attribute("ParameterDataType") is { } tipo:
-                    _conoscenza.DichiaraTipo(Ruolo.Variabile, NomeSql.Normalizza(c.Attributo.Value), tipo.Value);
+                    _conoscenza.DichiaraTipo(Ruolo.Variabile, NomeSql.Normalizza(c.Valore), tipo.Value);
                     break;
             }
         }
 
-        foreach (var c in _campi.Where(c => c.Campo is not (Campo.Tecnico or Campo.Sconosciuto or Campo.Sql or Campo.Espressione
-                     or Campo.TipoDato or Campo.Indice or Campo.Alias or Campo.Colonna)))
+        // Prima i nomi completi: Vendite.dbo.usp_Calcola dice più del solo usp_Calcola.
+        foreach (var c in _campi.Where(c => EUnNome(c.Campo) && c.Campo is not (Campo.Indice or Campo.Alias or Campo.Colonna))
+                     .OrderBy(c => c.Campo == Campo.Modulo))
             NuovoNome(c);
+
+        // Anche i nomi dentro i messaggi di errore: PK_Ordini si riconosce solo se Ordini è già in mappa.
+        foreach (var c in _campi.Where(c => c.Campo == Campo.Messaggio))
+            if (MessaggioErrore.Pezzi(c.Valore, MessaggioErrore.Numero(c.Elemento)) is { } pezzi)
+                foreach (var (campo, inizio, lunghezza) in pezzi.Where(p => p.Campo is not (Campo.Espressione or Campo.Indice or Campo.Colonna)))
+                    NuovoNome(campo, c.Valore.Substring(inizio, lunghezza), null);
     }
 
     // --- passo 2: le query ---
@@ -111,6 +142,9 @@ internal sealed partial class PianoEsecuzione
 
     private static TestoQuery LeggiQuery(string testo)
     {
+        // Nei deadlock le istruzioni sono circondate da spazi e a capo; se sono tagliate gli spazi finirebbero dentro l'ultima stringa.
+        testo = testo.Trim();
+
         Frammento? parametri = null;
         var illeggibili = false;
 
@@ -183,39 +217,45 @@ internal sealed partial class PianoEsecuzione
 
         foreach (var c in _campi)
         {
-            var valore = c.Attributo.Value;
+            var valore = c.Valore;
             switch (c.Campo)
             {
                 case Campo.Tecnico:
                     break;
                 case Campo.Sconosciuto:
-                    tolti.TryAdd(c.Attributo.Name.LocalName, c.Riga);
-                    c.Attributo.Value = ValoriDocumento.Rimosso;
+                    tolti.TryAdd(c.Nome, c.Riga);
+                    c.Valore = ValoriDocumento.Rimosso;
                     break;
                 case Campo.Sql:
-                    c.Attributo.Value = NuovaQuery(_query[valore], c.Riga, avvisi);
+                    c.Valore = valore[..^valore.TrimStart().Length] + NuovaQuery(_query[valore], c.Riga, avvisi) + valore[valore.TrimEnd().Length..];
                     break;
                 case Campo.Espressione:
                     // Il parametro (@Password) sta in un altro attributo dello stesso elemento.
-                    var parametro = c.Attributo.Name.LocalName.StartsWith("Parameter", StringComparison.Ordinal)
-                        ? c.Attributo.Parent!.Attribute("Column")?.Value : null;
-                    c.Attributo.Value = EspressionePiano.Riscrivi(valore, NomiEspressione,
+                    var parametro = c.Nome.StartsWith("Parameter", StringComparison.Ordinal) ? c.Elemento.Attribute("Column")?.Value : null;
+                    c.Valore = EspressionePiano.Riscrivi(valore, NomiEspressione,
                         (s, accanto) => valori.Anonimizza(s, dizionario, accanto ?? parametro));
                     break;
                 case Campo.TipoDato:
-                    c.Attributo.Value = EspressionePiano.Riscrivi(valore, NomiTipo, (s, _) => valori.Anonimizza(s, dizionario));
+                    c.Valore = EspressionePiano.Riscrivi(valore, NomiTipo, (s, _) => valori.Anonimizza(s, dizionario));
+                    break;
+                case Campo.Programma:
+                    c.Valore = Programma().IsMatch(valore) ? valore : valori.Anonimizza(valore, dizionario);
+                    break;
+                case Campo.Transazione:
+                    c.Valore = TransazioneDiSistema().IsMatch(valore) ? valore : _decisore.Nome(Ruolo.Alias, valore); // come BEGIN TRAN negli script
+                    break;
+                case Campo.Risorsa:
+                    c.Valore = NuovaRisorsa(valore, s => valori.Anonimizza(s, dizionario));
+                    if (c.Valore == ValoriDocumento.Rimosso) tolti.TryAdd(c.Nome, c.Riga);
+                    break;
+                case Campo.Messaggio:
+                    c.Valore = MessaggioErrore.Riscrivi(valore, MessaggioErrore.Numero(c.Elemento),
+                        (campo, testo) => campo == Campo.Espressione ? valori.Anonimizza(testo, dizionario) : NuovoNome(campo, testo, null));
                     break;
                 default:
-                    c.Attributo.Value = NuovoNome(c);
+                    c.Valore = NuovoNome(c);
                     break;
             }
-        }
-
-        // Tutto sta negli attributi: un testo fra i tag non si sa che cosa sia.
-        foreach (var testo in Documento.DescendantNodes().OfType<XText>().Where(t => !string.IsNullOrWhiteSpace(t.Value)).ToList())
-        {
-            tolti.TryAdd(testo.Parent!.Name.LocalName, ((IXmlLineInfo)testo).LineNumber);
-            testo.Value = ValoriDocumento.Rimosso;
         }
 
         if (tolti.Count > 0)
@@ -246,20 +286,25 @@ internal sealed partial class PianoEsecuzione
 
     // --- nomi ---
 
-    private string NuovoNome(CampoTrovato c)
+    private string NuovoNome(CampoTrovato c) => NuovoNome(c.Campo, c.Valore, c.Elemento);
+
+    private string NuovoNome(Campo campo, string testo, XElement? elemento)
     {
-        var testo = c.Attributo.Value;
-        if (c.Campo is Campo.Procedura or Campo.Funzione or Campo.Trigger or Campo.TabellaRemota)
+        if (campo is Campo.TabellaConPunti or Campo.ProceduraConPunti) return NomeConPunti(testo, campo == Campo.TabellaConPunti ? Ruolo.Tabella : Ruolo.Procedura);
+        if (campo == Campo.Modulo) return NomeModulo(testo, elemento);
+        if (campo == Campo.Login) return _decisore.Login(testo);
+        if (campo == Campo.Sessione) return SessioneDiSistema(testo) ? testo : _decisore.Nome(Ruolo.Oggetto, testo);
+
+        if (campo is Campo.Procedura or Campo.Funzione or Campo.Trigger or Campo.TabellaRemota)
         {
-            var ruolo = c.Campo switch { Campo.Procedura => Ruolo.Procedura, Campo.Funzione => Ruolo.Funzione, Campo.Trigger => Ruolo.Trigger, _ => Ruolo.Tabella };
+            var ruolo = campo switch { Campo.Procedura => Ruolo.Procedura, Campo.Funzione => Ruolo.Funzione, Campo.Trigger => Ruolo.Trigger, _ => Ruolo.Tabella };
             return Ricomponi(testo, NomiOggetto(EspressionePiano.Dividi(testo), ruolo));
         }
 
         var nome = NomeSql.Normalizza(testo);
-        var fratelli = c.Attributo.Parent!;
-        var database = Fratello(fratelli, "Database");
-        var schema = Fratello(fratelli, "Schema");
-        var nuovo = c.Campo switch
+        var database = Fratello(elemento, "Database");
+        var schema = Fratello(elemento, "Schema");
+        var nuovo = campo switch
         {
             Campo.Server => NomeServer(nome),
             Campo.Database => NomeDatabase(nome),
@@ -274,8 +319,79 @@ internal sealed partial class PianoEsecuzione
         return Riquota(testo, nuovo);
     }
 
-    private static string? Fratello(XElement elemento, string attributo) =>
-        elemento.Attribute(attributo) is { } a ? NomeSql.Normalizza(a.Value) : null;
+    private static bool SessioneDiSistema(string nome) => nome is "system_health" or "AlwaysOn_health" or "telemetry_xevents";
+
+    /// <summary>
+    /// <c>Vendite.dbo.usp Calcola</c>: database, schema e tutto il resto (un nome può contenere un punto). Un nome solo non si completa.
+    /// </summary>
+    private static string[] DividiPunti(string testo) => testo.Split('.', 3);
+
+    private string NomeConPunti(string testo, Ruolo ruolo)
+    {
+        var parti = DividiPunti(testo);
+        if (parti.Length == 1 && testo is "adhoc" or "unknown") return testo; // query dirette, oggetti che non esistono più
+
+        var schema = parti.Length >= 2 ? parti[^2] : null;
+        var database = parti.Length == 3 ? parti[0] : null;
+        var sistema = DiSistema(database, schema);
+        if (parti.Length == 3) parti[0] = NomeSql.Confronto.Equals(database, "mssqlsystemresource") ? parti[0] : NomeDatabase(parti[0]);
+        if (parti.Length >= 2 && !sistema) parti[^2] = _decisore.Nome(Ruolo.Schema, parti[^2]);
+        if (!sistema)
+        {
+            if (ruolo == Ruolo.Tabella) parti[^1] = NomeTabella(parti[^1], schema, database);
+            else if (_conoscenza.RuoloNoto(parti[^1]) is var noto && !ListeBase.OggettoDiSistema(noto ?? ruolo, parti[^1], schema))
+                parti[^1] = _decisore.Nome(noto ?? ruolo, parti[^1]);
+        }
+        return string.Join('.', parti);
+    }
+
+    private string NomeModulo(string nome, XElement? valore)
+    {
+        // Quando un'istruzione sta in un SQL dinamico SQL Server scrive "Dynamic SQL".
+        if (nome is "Dynamic SQL" || ListeBase.OggettoDiSistema(Ruolo.Procedura, nome, null)) return nome;
+        var tipo = valore?.Parent?.Parent?.Elements().FirstOrDefault(e => e.Attribute("name")?.Value == "object_type")?
+            .Elements().FirstOrDefault(e => e.Name.LocalName == "text")?.Value;
+        var ruolo = _conoscenza.RuoloNoto(nome) ?? tipo switch
+        {
+            "TRIGGER" => Ruolo.Trigger,
+            "VIEW" => Ruolo.Vista,
+            "USRTAB" => Ruolo.Tabella,
+            { } t when t.Contains("FUNC", StringComparison.Ordinal) => Ruolo.Funzione,
+            _ => Ruolo.Procedura,
+        };
+        return _decisore.Nome(ruolo, nome);
+    }
+
+    // I programmi che usano tutti. Il nome dato dal cliente alla sua applicazione ("Portale Acme") invece dice chi è.
+    [GeneratedRegex(@"^(?:SQLCMD|OSQL-32|bcp|Microsoft SQL Server Management Studio(?: - (?:Query|Transact-SQL IntelliSense))?|Microsoft SQL Server|\.Net SqlClient Data Provider|" +
+                    @"Core (?:Microsoft )?SqlClient Data Provider|Framework Microsoft SqlClient Data Provider|Microsoft JDBC Driver for SQL Server|jTDS|node-mssql|python\d*|" +
+                    @"EntityFramework|EntityFrameworkCore|SQLServerCEIP|Report Server|DatabaseMail - DatabaseMail - Id<\d+>|azdata(?:-\w+)*|vscode-mssql|" +
+                    @"SQLAgent - (?:Generic Refresher|Job Manager|Job invocation engine|Alert Engine|Email Logger|Schedule Saver|Step History Logger|" +
+                    @"TSQL JobStep \(Job 0x[0-9A-F]+ : Step \d+\)))$", RegexOptions.IgnoreCase)]
+    internal static partial Regex Programma();
+
+    // I nomi che SQL Server dà da solo alle transazioni.
+    [GeneratedRegex(@"^(?:user_transaction|implicit_transaction|DTCXact|worktable|sort_init|sort_fake_worktable|GetNewIdentityRange|CheckDb|Backup:\w+|" +
+                    @"FCheckAndCleanupCachedTempTable|SELECT|SELECT INTO|INSERT|UPDATE|DELETE|MERGE|(?:CREATE|ALTER|DROP) \w+|TRUNCATE TABLE|CREATE STATISTICS|" +
+                    @"AutoCreateQPStats|QPStats|Allocate Root|SplitPage|offline index build|online index build|SwitchPartitions|GRANT|REVOKE|DENY)$")]
+    internal static partial Regex TransazioneDiSistema();
+
+    // KEY: 5:72057594047234048 (8194443284a0), OBJECT: 5:1977058079:0 [COMPILE], 5:1:1234, METADATA: database_id = 5 CONVERSATION_PRIORITY(...)
+    [GeneratedRegex(@"^\s*(?:(?:[A-Z_]+:\s*)?[\d:\s]*(?:\([0-9a-f]+\))?\s*(?:\[COMPILE\])?|METADATA:[A-Za-z0-9_ =$().,:]*)\s*$")]
+    private static partial Regex RisorsaTecnica();
+
+    // APPLICATION: 5:0:[nome scelto dal cliente]:(8c2a1f3e)
+    [GeneratedRegex(@"^(?<prima>\s*APPLICATION:\s*\d+:\d+:\[)(?<nome>.*)(?<dopo>\]:\([0-9a-f]+\)\s*)$", RegexOptions.Singleline)]
+    private static partial Regex RisorsaApplicazione();
+
+    /// <summary>La risorsa bloccata: numeri, salvo il nome di un blocco dell'applicazione (<c>sp_getapplock</c>).</summary>
+    internal static string NuovaRisorsa(string testo, Func<string, string> valore) =>
+        RisorsaTecnica().IsMatch(testo) ? testo
+        : RisorsaApplicazione().Match(testo) is { Success: true } m ? m.Groups["prima"].Value + valore(m.Groups["nome"].Value) + m.Groups["dopo"].Value
+        : ValoriDocumento.Rimosso;
+
+    private static string? Fratello(XElement? elemento, string attributo) =>
+        elemento?.Attribute(attributo) is { } a ? NomeSql.Normalizza(a.Value) : null;
 
     private static string Riquota(string originale, string nuovo) =>
         originale.StartsWith('[') ? "[" + nuovo.Replace("]", "]]") + "]" : originale.StartsWith('"') ? "\"" + nuovo.Replace("\"", "\"\"") + "\"" : nuovo;
@@ -291,7 +407,9 @@ internal sealed partial class PianoEsecuzione
         (database is not null && (ListeBase.DatabaseCentraleDiSistema(database) || NomeSql.Confronto.Equals(database, "mssqlsystemresource")))
         || (schema is not null && schema.ToLowerInvariant() is "sys" or "information_schema");
 
-    private string NomeServer(string nome) => ListeBase.ServerLocale(nome) ? nome : _decisore.Nome(Ruolo.LinkedServer, nome);
+    // SRVSQL01\VENDITE: server e istanza, come negli script.
+    private string NomeServer(string nome) =>
+        ListeBase.ServerLocale(nome) ? nome : string.Join('\\', nome.Split('\\').Select(p => _decisore.Nome(Ruolo.LinkedServer, p)));
 
     private string NomeDatabase(string nome) => ListeBase.DatabaseDiSistema(nome) ? nome : _decisore.Nome(Ruolo.Database, nome);
 

@@ -196,8 +196,6 @@ public class PianoEsecuzioneTest
     {
         string[] testi =
         [
-            "<deadlock><process-list><process id=\"p1\" loginname=\"zq\" /></process-list></deadlock>",
-            "<event name=\"rpc_completed\"><data name=\"statement\"><value>exec zq</value></data></event>",
             "<ordini><ordine cliente=\"zq\" /></ordini>",
             Piano[..(Piano.Length / 2)],
         ];
@@ -205,8 +203,8 @@ public class PianoEsecuzioneTest
 
         Assert.All(esiti, e => Assert.Null(e.Testo));
         Assert.All(esiti, e => Assert.NotEmpty(e.Avvisi));
-        Assert.Equal([TipoDocumento.Deadlock, TipoDocumento.ExtendedEvents, TipoDocumento.XmlSconosciuto, TipoDocumento.PianoEsecuzione], esiti.Select(e => e.Tipo));
-        Assert.Contains("tagliato", esiti[3].Avvisi[0].Messaggio);
+        Assert.Equal([TipoDocumento.XmlSconosciuto, TipoDocumento.PianoEsecuzione], esiti.Select(e => e.Tipo));
+        Assert.Contains("tagliato", esiti[1].Avvisi[0].Messaggio);
     }
 
     [Fact]

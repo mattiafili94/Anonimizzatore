@@ -40,8 +40,10 @@ public static partial class Riconoscitore
             "showplanxml" => TipoDocumento.PianoEsecuzione,
             "querystore" => TipoDocumento.QueryStore,
             "deadlock" or "deadlock-list" or "textdata" => TipoDocumento.Deadlock,
-            "event" when testo.Contains("xml_deadlock_report", StringComparison.Ordinal) => TipoDocumento.Deadlock,
-            "event" or "events" or "ringbuffertarget" => TipoDocumento.ExtendedEvents,
+            // Il report di un blocco è fatto come un deadlock, ma ha un nome suo.
+            "eventiestesi" or "event" or "events" or "ringbuffertarget" or "blocked-process-report" =>
+                NomeEvento().Matches(testo) is { Count: > 0 } eventi && eventi.All(e => e.Groups["n"].Value == "xml_deadlock_report")
+                    ? TipoDocumento.Deadlock : TipoDocumento.ExtendedEvents,
             _ => TipoDocumento.XmlSconosciuto,
         };
     }
@@ -55,10 +57,13 @@ public static partial class Riconoscitore
     [GeneratedRegex(@"^[\s\uFEFF\u200B]*<[?!\p{L}_]")]
     private static partial Regex Inizio();
 
+    [GeneratedRegex(@"<event\s+name\s*=\s*[""'](?<n>\w+)")]
+    private static partial Regex NomeEvento();
+
     // Salta la dichiarazione <?xml ...?>, i commenti e il prefisso del namespace.
     [GeneratedRegex(@"^[\s\uFEFF\u200B]*(?:(?:<\?.*?\?>|<!--.*?-->)\s*)*<(?:[\w.\-]+:)?(?<n>[\w.\-]+)", RegexOptions.Singleline)]
     private static partial Regex PrimoElemento();
 
-    [GeneratedRegex(@"<(?:[\w.\-]+:)?(?:ShowPlanXML|QueryStore|StmtSimple|QueryPlan|RelOp|deadlock(?:-list)?|process-list|executionStack|event\s+name\s*=\s*(?:""|'))", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"<(?:[\w.\-]+:)?(?:ShowPlanXML|QueryStore|EventiEstesi|blocked-process-report|StmtSimple|QueryPlan|RelOp|deadlock(?:-list)?|process-list|executionStack|event\s+name\s*=\s*(?:""|'))", RegexOptions.IgnoreCase)]
     private static partial Regex PezzoDiDocumento();
 }
