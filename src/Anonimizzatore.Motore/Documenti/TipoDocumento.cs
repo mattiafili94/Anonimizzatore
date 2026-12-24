@@ -11,6 +11,9 @@ public enum TipoDocumento
     /// <summary>Un piano di esecuzione (<c>.sqlplan</c>, showplan XML).</summary>
     PianoEsecuzione,
 
+    /// <summary>Le query più pesanti di Query Store, estratte con <see cref="ImportQueryStore.Query"/>: testi, tempi, attese e piani.</summary>
+    QueryStore,
+
     /// <summary>Il grafo di un deadlock (<c>.xdl</c>, <c>xml_deadlock_report</c>).</summary>
     Deadlock,
 
@@ -35,6 +38,7 @@ public static partial class Riconoscitore
         return PrimoElemento().Match(testo).Groups["n"].Value.ToLowerInvariant() switch
         {
             "showplanxml" => TipoDocumento.PianoEsecuzione,
+            "querystore" => TipoDocumento.QueryStore,
             "deadlock" or "deadlock-list" or "textdata" => TipoDocumento.Deadlock,
             "event" when testo.Contains("xml_deadlock_report", StringComparison.Ordinal) => TipoDocumento.Deadlock,
             "event" or "events" or "ringbuffertarget" => TipoDocumento.ExtendedEvents,
@@ -55,6 +59,6 @@ public static partial class Riconoscitore
     [GeneratedRegex(@"^[\s\uFEFF\u200B]*(?:(?:<\?.*?\?>|<!--.*?-->)\s*)*<(?:[\w.\-]+:)?(?<n>[\w.\-]+)", RegexOptions.Singleline)]
     private static partial Regex PrimoElemento();
 
-    [GeneratedRegex(@"<(?:[\w.\-]+:)?(?:ShowPlanXML|StmtSimple|QueryPlan|RelOp|deadlock(?:-list)?|process-list|executionStack|event\s+name\s*=\s*(?:""|'))", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"<(?:[\w.\-]+:)?(?:ShowPlanXML|QueryStore|StmtSimple|QueryPlan|RelOp|deadlock(?:-list)?|process-list|executionStack|event\s+name\s*=\s*(?:""|'))", RegexOptions.IgnoreCase)]
     private static partial Regex PezzoDiDocumento();
 }

@@ -18,7 +18,7 @@ namespace Anonimizzatore.Motore.Documenti;
 /// <c>CREATE VIEW</c> in uno script serve anche a capire il piano;</item>
 /// <item>si riscrivono gli altri campi e l'XML si ricompone; un campo che non conosciamo si toglie, con un avviso.</item>
 /// </list>
-/// Per ora si leggono i piani di esecuzione. Gli altri XML non si restituiscono: meglio niente che nomi in chiaro.
+/// Per ora si leggono i piani di esecuzione e Query Store. Gli altri XML non si restituiscono: meglio niente che nomi in chiaro.
 /// </summary>
 internal static class AnonimizzatoreDocumenti
 {
@@ -27,7 +27,7 @@ internal static class AnonimizzatoreDocumenti
     {
         var esiti = new ScriptAnonimizzato[testi.Count];
         var script = new List<(int Indice, AnonimizzatoreScript.TestoSql Testo)>();
-        var piani = new List<(int Indice, PianoEsecuzione Piano)>();
+        var piani = new List<(int Indice, TipoDocumento Tipo, string? ACapo, PianoEsecuzione Piano)>();
 
         for (var i = 0; i < testi.Count; i++)
         {
@@ -37,27 +37,35 @@ internal static class AnonimizzatoreDocumenti
                 script.Add((i, new AnonimizzatoreScript.TestoSql(testi[i])));
                 continue;
             }
-            if (tipo != TipoDocumento.PianoEsecuzione)
+            if (tipo is not (TipoDocumento.PianoEsecuzione or TipoDocumento.QueryStore))
             {
                 esiti[i] = Rifiutato(tipo, NonSupportato(tipo));
                 continue;
             }
             try
             {
-                piani.Add((i, new PianoEsecuzione(LeggiXml(testi[i]), profilo, mappa, schema)));
+                // Le celle di SSMS sono un'unica riga lunghissima: mandata a capo prima di tutto, così il confronto e le righe degli avvisi hanno
+                // un senso.
+                var documento = LeggiXml(testi[i]);
+                string? aCapo = null;
+                if (testi[i].AsSpan().Trim().Count('\n') < 2) documento = LeggiXml(aCapo = ScriviXml(documento, aCapo: true));
+                piani.Add((i, tipo, aCapo, new PianoEsecuzione(documento, profilo, mappa, schema)));
             }
             catch (XmlException e)
             {
-                esiti[i] = Rifiutato(tipo, "Il piano di esecuzione non è un XML completo, forse è stato tagliato durante la copia: " +
-                                           $"non lo anonimizzo. In SSMS salvalo come file .sqlplan e aprilo da qui. ({e.Message})", e.LineNumber);
+                esiti[i] = Rifiutato(tipo, tipo == TipoDocumento.QueryStore
+                    ? "Il risultato di Query Store non è un XML completo: di solito SSMS lo taglia a 2 MB. In Tools > Options > Query Results > " +
+                      $"SQL Server > Results to Grid metti «Unlimited» per «XML data», oppure abbassa @Quante. ({e.Message})"
+                    : "Il piano di esecuzione non è un XML completo, forse è stato tagliato durante la copia: " +
+                      $"non lo anonimizzo. In SSMS salvalo come file .sqlplan e aprilo da qui. ({e.Message})", e.LineNumber);
             }
         }
 
         // Prima tutti i nomi veri (un nome generato non deve mai essere uguale a uno di loro), poi gli script (un CREATE VIEW dice che cosa è
         // un nome meglio di un piano, che le viste le chiama tabelle), poi i campi dei piani.
-        foreach (var (_, piano) in piani) mappa.AggiungiNomiRiservati(piano.NomiVeri());
+        foreach (var (_, _, _, piano) in piani) mappa.AggiungiNomiRiservati(piano.NomiVeri());
         if (script.Count > 0 && piani.Count > 0) AnonimizzatoreScript.AnonimizzaTesti([.. script.Select(s => s.Testo)], profilo, mappa, schema);
-        foreach (var (_, piano) in piani) piano.RegistraNomi();
+        foreach (var (_, _, _, piano) in piani) piano.RegistraNomi();
 
         var frammenti = piani.SelectMany(p => p.Piano.Frammenti).ToList();
         List<AnonimizzatoreScript.TestoSql> tutti = [.. script.Select(s => s.Testo), .. frammenti.Select(f => f.Testo)];
@@ -65,10 +73,11 @@ internal static class AnonimizzatoreDocumenti
         for (var k = 0; k < frammenti.Count; k++) frammenti[k].Esito = risultato[script.Count + k];
 
         var dizionario = new SqlDinamico.Dizionario(mappa);
-        foreach (var (indice, piano) in piani)
+        foreach (var (indice, tipo, aCapo, piano) in piani)
         {
             var avvisi = piano.Riscrivi(dizionario);
-            esiti[indice] = new ScriptAnonimizzato(ScriviXml(piano.Documento, testi[indice]), avvisi) { Tipo = TipoDocumento.PianoEsecuzione };
+            if (tipo == TipoDocumento.QueryStore) avvisi = [.. ImportQueryStore.Avvisi(piano.Documento), .. avvisi];
+            esiti[indice] = new ScriptAnonimizzato(ScriviXml(piano.Documento), avvisi) { Tipo = tipo, OriginaleACapo = aCapo };
         }
 
         // I valori si scoprono leggendo i piani. Uno script che contiene gli stessi valori va rifatto ora che sono in mappa (i nomi già
@@ -87,7 +96,7 @@ internal static class AnonimizzatoreDocumenti
     {
         TipoDocumento.Deadlock => "È il grafo di un deadlock: l'app non lo sa ancora anonimizzare, quindi lo lascio fuori.",
         TipoDocumento.ExtendedEvents => "Sono eventi di Extended Events: l'app non li sa ancora anonimizzare, quindi li lascio fuori.",
-        _ => "È un XML che non conosco: i nomi resterebbero in chiaro, quindi lo lascio fuori. Per ora leggo gli script T-SQL e i piani di esecuzione.",
+        _ => "È un XML che non conosco: i nomi resterebbero in chiaro, quindi lo lascio fuori. Per ora leggo gli script T-SQL, i piani di esecuzione e Query Store.",
     };
 
     internal static XDocument LeggiXml(string testo)
@@ -97,14 +106,12 @@ internal static class AnonimizzatoreDocumenti
         return XDocument.Load(lettore, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
     }
 
-    private static string ScriviXml(XDocument documento, string originale)
+    private static string ScriviXml(XDocument documento, bool aCapo = false)
     {
-        // Un piano tutto su una riga si manda a capo: così si legge, anche nel confronto.
-        var suUnaRiga = originale.AsSpan().Trim().Count('\n') < 2;
         var opzioni = new XmlWriterSettings
         {
             OmitXmlDeclaration = documento.Declaration is null, NewLineHandling = NewLineHandling.Entitize, NewLineChars = "\n",
-            CheckCharacters = false, Indent = suUnaRiga,
+            CheckCharacters = false, Indent = aCapo,
         };
         var sb = new StringBuilder();
         using (var scrittore = XmlWriter.Create(sb, opzioni)) documento.Save(scrittore);

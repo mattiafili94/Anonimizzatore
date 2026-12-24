@@ -37,7 +37,7 @@ due casi voluti (vedi "Limiti"), e un nome che l'app non sa classificare produce
 
 1. **Prova con script reali (tappa 14).** È la cosa più importante: gli esempi inventati trovano solo i problemi a cui si pensa. Gli script vanno
    in `prove-locali/` sul PC di Mattia, mai nella repo.
-2. **Query di import dello schema su un SQL Server vero.** Finora si è controllato solo che sia T-SQL valido.
+2. **Query di import dello schema su un SQL Server vero.** **Fatto** il 24/12/2026 su SQL Server 2019 e 2025: funziona.
 3. **Prova del pacchetto su un PC senza .NET e senza WebView2**, prima di darlo ai colleghi.
 4. **Test dei componenti dell'interfaccia** (bUnit), ultimo pezzo della tappa 2F.
 

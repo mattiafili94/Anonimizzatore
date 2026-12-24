@@ -312,6 +312,15 @@ public sealed class StatoApp(OpzioniApp opzioni, IProtezioneDati protezione)
         Cambiato?.Invoke();
     }
 
+    /// <summary>Mette un testo nel primo riquadro vuoto, o in uno nuovo: non sovrascrive mai ciò che c'è.</summary>
+    public void AggiungiTesto(string testo)
+    {
+        var vuoto = Script.FindIndex(string.IsNullOrWhiteSpace);
+        if (vuoto >= 0) Script[vuoto] = testo;
+        else Script.Add(testo);
+        Cambiato?.Invoke();
+    }
+
     public void RimuoviScript(int indice)
     {
         if (Script.Count <= 1) Script[0] = "";
