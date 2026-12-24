@@ -12,7 +12,7 @@ public interface IProtezioneDati
 
 /// <summary>
 /// Cifratura Windows DPAPI legata all'utente: solo lo stesso utente sullo stesso PC può leggere i file.
-/// Con un PC nuovo i profili non si recuperano (vedi "backup esportabile", idea futura).
+/// Per portarli su un altro PC c'è <see cref="BackupProfili"/>.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public sealed class ProtezioneDpapi : IProtezioneDati

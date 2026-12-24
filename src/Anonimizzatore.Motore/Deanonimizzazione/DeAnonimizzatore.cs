@@ -41,22 +41,6 @@ public sealed record RisultatoDeAnonimizzazione(
 /// </summary>
 public sealed partial class DeAnonimizzatore
 {
-    private const string Tipo = @"(?:(?:dec|num)[0-9]{1,3}_[0-9]{1,3}|[a-z][a-z0-9]*)";
-    private const string Numero = "[0-9]{1,9}";
-
-    // Un token con la forma di un nome anonimo. A sinistra niente lettere/cifre/@/# (ma il "_" va bene: nomi composti),
-    // a destra niente lettere/cifre (un "_" va bene).
-    private const string FormaToken =
-        @"(?<![\p{L}\p{N}@#])(?:" +
-        $"(?:srv|db|sch|dom|ag|obj|tbl|vw|usp|fn|trg|job|usr|rol|ix|pk|fk|df|ck|uq|al|txt)_{Numero}" +
-        $"|col_{Tipo}_{Numero}" +
-        $"|@[vp]_{Tipo}_{Numero}" +
-        $"|##?tmp_{Numero}" +
-        @")(?![\p{L}\p{N}])";
-
-    [GeneratedRegex(FormaToken, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex Token();
-
     // Un segmento tra parentesi quadre (con "]]" come "]" letterale) oppure una "parola" di identificatore.
     [GeneratedRegex(@"\[(?<dentro>(?:[^\]\r\n]|\]\])*)\]|(?<parola>[@#]*[\p{L}\p{N}_$]+)")]
     private static partial Regex Segmento();
@@ -292,7 +276,7 @@ public sealed partial class DeAnonimizzatore
         string parola, int offset, Passata passata, bool inParentesi)
     {
         var sostituite = new List<VoceMappa>();
-        var matches = Token().Matches(parola);
+        var matches = NomiAnonimi.NelTesto.Matches(parola);
         if (matches.Count == 0) return (parola, sostituite, false);
 
         var sb = new StringBuilder(parola.Length);

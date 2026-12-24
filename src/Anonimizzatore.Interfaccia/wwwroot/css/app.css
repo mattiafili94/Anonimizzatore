@@ -361,6 +361,17 @@ a.riga:active {
   color: var(--text-secondary);
 }
 
+/* Una casella di spunta con il suo testo. */
+.scelta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.scelta .campo-aiuto {
+  display: block;
+}
+
 .campo-errore {
   display: flex;
   align-items: center;
@@ -370,6 +381,7 @@ a.riga:active {
 }
 
 input[type='text'],
+input[type='password'],
 textarea,
 select {
   background: var(--background-surface);

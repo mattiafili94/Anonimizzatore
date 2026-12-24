@@ -1,0 +1,26 @@
+name: Test
+
+# Compila tutto (app Windows compresa) ed esegue i test a ogni pull request e a ogni modifica di main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build Anonimizzatore.slnx --configuration Release
+      - run: dotnet test Anonimizzatore.slnx --configuration Release --no-build

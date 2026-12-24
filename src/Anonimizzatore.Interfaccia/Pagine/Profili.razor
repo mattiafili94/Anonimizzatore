@@ -232,6 +232,12 @@
                 <p class="testo-secondario">Un profilo per cliente. Ognuno ha le sue regole e la sua mappa dei nomi.</p>
             </div>
             <div class="intestazione-azioni">
+                <button type="button" class="pulsante pulsante-secondario" @onclick="() => _dialogo = Dialoghi.ImportaBackup">
+                    <Icona Nome="upload" />Importa backup
+                </button>
+                <button type="button" class="pulsante pulsante-secondario" @onclick="() => _dialogo = Dialoghi.CreaBackup" disabled="@(Stato.Profili.Count == 0)">
+                    <Icona Nome="download" />Crea backup
+                </button>
                 <button type="button" class="pulsante pulsante-primario" @onclick="ApriNuovo">
                     <Icona Nome="plus" />Nuovo profilo
                 </button>
@@ -242,6 +248,7 @@
         {
             <Segnalazione Tipo="TipoSegnalazione.Attenzione" Titolo="Un profilo non si è potuto leggere">
                 @errore Succede se il file arriva da un altro PC o da un altro utente di Windows: la cifratura è legata a questo utente.
+                Se hai un backup, premi «Importa backup».
             </Segnalazione>
         }
 
@@ -304,6 +311,10 @@
             <button type="button" class="pulsante pulsante-primario" @onclick="CreaAsync">Crea profilo</button>
         </Azioni>
     </Dialogo>
+}
+else if (_dialogo is Dialoghi.CreaBackup or Dialoghi.ImportaBackup)
+{
+    <DialogoBackup Importa="@(_dialogo == Dialoghi.ImportaBackup)" AlChiudere="ChiudiDialogo" />
 }
 else if (_dialogo == Dialoghi.Schema && Dettaglio is { } ps)
 {
@@ -368,7 +379,7 @@ else if (_dialogo == Dialoghi.Elimina && Dettaglio is { } pe)
 }
 
 @code {
-    private enum Dialoghi { Nessuno, Nuovo, Schema, RimuoviSchema, Rigenera, Elimina }
+    private enum Dialoghi { Nessuno, Nuovo, CreaBackup, ImportaBackup, Schema, RimuoviSchema, Rigenera, Elimina }
 
     private RisultatoImportSchema? _esitoNuovo;
     private RisultatoImportSchema? _esitoSchema;
@@ -589,33 +600,11 @@ else if (_dialogo == Dialoghi.Elimina && Dettaglio is { } pe)
         _ => ruolo.ToString(),
     };
 
-    private static string Esempio(Ruolo ruolo) => ruolo switch
+    private static string Esempio(Ruolo ruolo) => GeneratoreNomi.Formatta(ruolo, 1, ruolo switch
     {
-        Ruolo.Server or Ruolo.LinkedServer => "srv_01",
-        Ruolo.Database => "db_01",
-        Ruolo.Schema => "sch_01",
-        Ruolo.Tabella => "tbl_001",
-        Ruolo.Vista => "vw_001",
-        Ruolo.Procedura => "usp_001",
-        Ruolo.Funzione => "fn_001",
-        Ruolo.Trigger => "trg_001",
-        Ruolo.Job => "job_001",
-        Ruolo.GruppoDisponibilita => "ag_01",
-        Ruolo.Oggetto => "obj_001",
-        Ruolo.Login or Ruolo.Utente => "usr_001",
-        Ruolo.RuoloDb => "rol_001",
-        Ruolo.Dominio => "dom_01",
-        Ruolo.Indice => "ix_001",
-        Ruolo.PrimaryKey => "pk_001",
-        Ruolo.ForeignKey => "fk_001",
-        Ruolo.Default => "df_001",
-        Ruolo.Check => "ck_001",
-        Ruolo.Unique => "uq_001",
-        Ruolo.Colonna => "col_vc50_001",
-        Ruolo.Variabile => "@v_int_001",
-        Ruolo.Parametro => "@p_vc20_001",
-        Ruolo.Temporanea => "#tmp_001",
-        Ruolo.Alias => "al_001",
-        _ => "",
-    };
+        Ruolo.Colonna => "vc50",
+        Ruolo.Variabile => "int",
+        Ruolo.Parametro => "vc20",
+        _ => null,
+    });
 }

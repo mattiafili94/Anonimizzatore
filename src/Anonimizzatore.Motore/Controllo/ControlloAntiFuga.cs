@@ -259,8 +259,8 @@ public static partial class ControlloAntiFuga
     private static bool EAnonimo(string nome)
     {
         // DOMINIO\utente anonimizzato: dom_01\usr_001
-        if (nome.Contains('\\')) return nome.Split('\\').All(p => NomeAnonimo().IsMatch(p));
-        return NomeAnonimo().IsMatch(nome);
+        if (nome.Contains('\\')) return nome.Split('\\').All(p => NomiAnonimi.E(p));
+        return NomiAnonimi.E(nome);
     }
 
     // --- ciò che si cerca: costruito una volta dalla mappa e dal profilo ---
@@ -302,12 +302,6 @@ public static partial class ControlloAntiFuga
 
     [GeneratedRegex(@"[\p{L}\p{N}_@#$]+")]
     private static partial Regex ParolaIdentificatore();
-
-    [GeneratedRegex(
-        @"^(?:(?:srv|db|sch|dom|ag|obj|txt|tbl|vw|usp|fn|trg|usr|rol|job|ix|pk|fk|df|ck|uq|al|dir|file|ip)_\d+" +
-        @"|col_[a-z][a-z0-9]*(?:_\d+)?_\d+|@[vp]_[a-z][a-z0-9]*(?:_\d+)?_\d+|##?tmp_\d+|mail_\d+@example\.invalid)$",
-        RegexOptions.IgnoreCase)]
-    private static partial Regex NomeAnonimo();
 
     // PASSWORD = 'x' | PASSWORD = 0x... | Password=x; | Pwd=x | SECRET = 'x'
     [GeneratedRegex(

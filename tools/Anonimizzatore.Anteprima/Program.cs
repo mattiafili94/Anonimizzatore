@@ -8,7 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Un risultato di query dello schema incollato può superare il limite predefinito di 32 KB.
 builder.Services.AddRazorComponents().AddInteractiveServerComponents().AddHubOptions(o => o.MaximumReceiveMessageSize = 16 * 1024 * 1024);
 var cartellaDati = Path.Combine(Path.GetTempPath(), "anonimizzatore-anteprima");
-builder.Services.AddInterfaccia(new OpzioniApp(cartellaDati, "anteprima", Anteprima: true), new ProtezioneFinta());
+builder.Services.AddInterfaccia(new OpzioniApp(cartellaDati, "anteprima", Anteprima: true), new ProtezioneFinta(),
+    new SceltaFileFinta(cartellaDati));
 
 var app = builder.Build();
 

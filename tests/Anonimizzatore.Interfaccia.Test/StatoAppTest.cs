@@ -269,4 +269,89 @@ public sealed class StatoAppTest : IDisposable
         await riavviato.RipristinaAsync();
         Assert.Empty(riavviato.Ripristinato!.Risultato.Avvisi);
     }
+
+    // --- script già anonimizzati ---
+
+    [Fact]
+    public async Task Uno_script_gia_anonimizzato_si_riconosce_prima_di_toccare_la_mappa()
+    {
+        var stato = Nuovo();
+        await stato.CaricaAsync();
+        await stato.CreaProfiloAsync("Cliente di prova");
+        stato.Script[0] = "SELECT Id FROM Vendite.dbo.Ordini;";
+        Assert.Empty(stato.NomiGiaAnonimi());
+        await stato.AnonimizzaAsync();
+
+        stato.Script[0] = stato.Anonimizzato!.Risultato.Script[0].Testo!;
+
+        Assert.Equal(["db_01", "tbl_001"], stato.NomiGiaAnonimi());
+    }
+
+    // --- backup ---
+
+    private const string Password = "password di prova";
+
+    private async Task<(StatoApp Stato, string File)> ConBackup()
+    {
+        var stato = Nuovo();
+        await stato.CaricaAsync();
+        await stato.CreaProfiloAsync("Alfa");
+        stato.Script[0] = "SELECT Id FROM dbo.Ordini;";
+        await stato.AnonimizzaAsync();
+        var file = Path.Combine(_cartella, "prova.anonbackup");
+        await stato.CreaBackupAsync(file, Password);
+        return (stato, file);
+    }
+
+    [Fact]
+    public async Task Il_backup_riporta_i_profili_su_un_altro_pc()
+    {
+        var (_, file) = await ConBackup();
+        var altroPc = new StatoApp(new OpzioniApp(Path.Combine(_cartella, "altro"), "test"), new SenzaCifratura());
+        await altroPc.CaricaAsync();
+
+        Assert.Equal(new EsitoImportBackup(1, 0, 0), await altroPc.ImportaBackupAsync(file, Password, sostituisci: false));
+
+        Assert.Equal("Alfa", altroPc.Corrente?.Profilo.Nome);
+        altroPc.RispostaIa = "SELECT Id FROM dbo.tbl_001;";
+        await altroPc.RipristinaAsync();
+        Assert.Equal("SELECT Id FROM dbo.Ordini;", altroPc.Ripristinato!.Risultato.Testo);
+    }
+
+    [Fact]
+    public async Task I_profili_presenti_restano_come_sono_se_non_si_chiede_di_sostituirli()
+    {
+        var (stato, file) = await ConBackup();
+        var id = stato.Corrente!.Profilo.Id;
+        await stato.RinominaAsync(id, "Beta");
+
+        Assert.Equal(new EsitoImportBackup(0, 0, 1), await stato.ImportaBackupAsync(file, Password, sostituisci: false));
+        Assert.Equal("Beta", stato.Corrente!.Profilo.Nome);
+
+        Assert.Equal(new EsitoImportBackup(0, 1, 0), await stato.ImportaBackupAsync(file, Password, sostituisci: true));
+        Assert.Equal("Alfa", Assert.Single(stato.Profili).Profilo.Nome);
+        Assert.Null(stato.Anonimizzato);
+    }
+
+    [Fact]
+    public async Task Un_nome_gia_usato_da_un_altro_profilo_non_diventa_doppio()
+    {
+        var (stato, file) = await ConBackup();
+        await stato.EliminaAsync(stato.Corrente!.Profilo.Id);
+        await stato.CreaProfiloAsync("Alfa");
+
+        await stato.ImportaBackupAsync(file, Password, sostituisci: false);
+
+        Assert.Equal(["Alfa", "Alfa (backup)"], stato.Profili.Select(p => p.Profilo.Nome));
+    }
+
+    [Fact]
+    public async Task Con_la_password_sbagliata_non_cambia_niente()
+    {
+        var (stato, file) = await ConBackup();
+        await stato.EliminaAsync(stato.Corrente!.Profilo.Id);
+
+        await Assert.ThrowsAsync<BackupNonLeggibileException>(() => stato.ImportaBackupAsync(file, "altra password", sostituisci: true));
+        Assert.Empty(stato.Profili);
+    }
 }
