@@ -20,6 +20,12 @@ public enum TipoFuga
 
     /// <summary>Lo script originale si leggeva e quello anonimizzato no.</summary>
     ScriptNonValido,
+
+    /// <summary>Un valore di testo in un piano o in un evento che non è diventato <c>val_001</c>.</summary>
+    ValoreInChiaro,
+
+    /// <summary>Un pezzo di piano, deadlock o evento dentro uno script: l'app non l'ha letto, quindi i suoi nomi sono in chiaro.</summary>
+    DocumentoNonLetto,
 }
 
 public enum GravitaFuga

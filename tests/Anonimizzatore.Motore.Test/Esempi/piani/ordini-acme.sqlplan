@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-16"?>
+<ShowPlanXML xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan" Version="1.564" Build="16.0.4100.1">
+  <BatchSequence>
+    <Batch>
+      <Statements>
+        <StmtSimple StatementCompId="1" StatementId="1" StatementText="(@RagioneSociale nvarchar(100),@Password varchar(50),@DataInizio date,@Minimo decimal(18,2))SELECT o.Id, c.RagioneSociale, dbo.fn_CalcolaSconto(o.Id) AS Sconto&#xD;&#xA;FROM vendite.Ordini AS o&#xD;&#xA;JOIN vendite.Clienti AS c ON c.Id = o.IdCliente -- cliente Zeta Impianti&#xD;&#xA;WHERE c.RagioneSociale = @RagioneSociale AND c.Citta = N'Borgo Finto' AND c.Note LIKE N'%insoluto%' AND o.Stato = 'S' AND o.DataOrdine &gt;= '20260101'" StatementType="SELECT" RetrievedFromCache="true" QueryHash="0x1A2B3C4D5E6F7081" QueryPlanHash="0x0011223344556677" StatementSubTreeCost="12.3456" StatementEstRows="42" StatementOptmLevel="FULL" CardinalityEstimationModelVersion="160" CampoFuturo="Zeta Impianti">
+          <QueryPlan DegreeOfParallelism="1" CachedPlanSize="64" CompileTime="12" CompileCPU="11" CompileMemory="512">
+            <MissingIndexes>
+              <MissingIndexGroup Impact="87.5">
+                <MissingIndex Database="[GestionaleAcme]" Schema="[vendite]" Table="[Clienti]">
+                  <ColumnGroup Usage="EQUALITY">
+                    <Column Name="[RagioneSociale]" ColumnId="2" />
+                  </ColumnGroup>
+                </MissingIndex>
+              </MissingIndexGroup>
+            </MissingIndexes>
+            <Warnings>
+              <PlanAffectingConvert ConvertIssue="Seek Plan" Expression="CONVERT_IMPLICIT(nvarchar(100),[c].[RagioneSociale],0)=[@RagioneSociale]" />
+            </Warnings>
+            <OptimizerStatsUsage>
+              <StatisticsInfo LastUpdate="2026-11-02T08:15:30.12" ModificationCount="1200" SamplingPercent="35.5" Statistics="[IX_Clienti_RagioneSociale]" Table="[Clienti]" Schema="[vendite]" Database="[GestionaleAcme]" />
+            </OptimizerStatsUsage>
+            <WaitStats>
+              <Wait WaitType="PAGEIOLATCH_SH" WaitTimeMs="350" WaitCount="12" />
+            </WaitStats>
+            <RelOp NodeId="0" PhysicalOp="Nested Loops" LogicalOp="Inner Join" EstimateRows="42" EstimateIO="0" EstimateCPU="0.0012" AvgRowSize="120" EstimatedTotalSubtreeCost="12.3456" Parallel="0" EstimatedExecutionMode="Row">
+              <OutputList>
+                <ColumnReference Database="[GestionaleAcme]" Schema="[vendite]" Table="[Ordini]" Alias="[o]" Column="Id" />
+                <ColumnReference Column="Expr1003" />
+              </OutputList>
+              <RunTimeInformation>
+                <RunTimeCountersPerThread Thread="0" ActualRows="1850" ActualExecutions="1" ActualElapsedms="402" ActualCPUms="55" ActualLogicalReads="9120" />
+              </RunTimeInformation>
+              <NestedLoops Optimized="0">
+                <DefinedValues>
+                  <DefinedValue>
+                    <ColumnReference Column="Expr1003" />
+                    <ScalarOperator ScalarString="[GestionaleAcme].[dbo].[fn_CalcolaSconto]([GestionaleAcme].[vendite].[Ordini].[Id] as [o].[Id])">
+                      <UserDefinedFunction FunctionName="[GestionaleAcme].[dbo].[fn_CalcolaSconto]" />
+                    </ScalarOperator>
+                  </DefinedValue>
+                </DefinedValues>
+                <RelOp NodeId="1" PhysicalOp="Index Seek" LogicalOp="Index Seek" EstimateRows="3" EstimateIO="0.003125" EstimateCPU="0.0001581" AvgRowSize="80" EstimatedTotalSubtreeCost="0.0032831" Parallel="0" EstimatedExecutionMode="Row">
+                  <OutputList />
+                  <IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+                    <Object Database="[GestionaleAcme]" Schema="[vendite]" Table="[Clienti]" Index="[IX_Clienti_RagioneSociale]" Alias="[c]" IndexKind="NonClustered" Storage="RowStore" />
+                    <Predicate>
+                      <ScalarOperator ScalarString="[GestionaleAcme].[vendite].[Clienti].[Citta] as [c].[Citta]=N'Borgo Finto' AND [GestionaleAcme].[vendite].[Clienti].[Note] as [c].[Note] like N'%insoluto%'">
+                        <Const ConstValue="N'Borgo Finto'" />
+                      </ScalarOperator>
+                    </Predicate>
+                  </IndexScan>
+                </RelOp>
+                <RelOp NodeId="2" PhysicalOp="Clustered Index Scan" LogicalOp="Clustered Index Scan" EstimateRows="1000000" EstimateIO="9.5" EstimateCPU="1.1" AvgRowSize="40" EstimatedTotalSubtreeCost="10.6" Parallel="0" EstimatedExecutionMode="Row">
+                  <OutputList />
+                  <IndexScan Ordered="0" ForcedIndex="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+                    <Object Database="[GestionaleAcme]" Schema="[vendite]" Table="[Ordini]" Index="[PK_Ordini]" Alias="[o]" IndexKind="Clustered" Storage="RowStore" />
+                  </IndexScan>
+                </RelOp>
+              </NestedLoops>
+            </RelOp>
+            <ParameterList>
+              <ColumnReference Column="@RagioneSociale" ParameterDataType="nvarchar(100)" ParameterCompiledValue="N'Zeta Impianti Srl'" ParameterRuntimeValue="N'Omega Trasporti Spa'" />
+              <ColumnReference Column="@Password" ParameterDataType="varchar(50)" ParameterCompiledValue="'Segreta!Finta99'" />
+              <ColumnReference Column="@DataInizio" ParameterDataType="date" ParameterCompiledValue="'2026-01-01'" />
+              <ColumnReference Column="@Minimo" ParameterDataType="decimal(18,2)" ParameterCompiledValue="(1250.50)" />
+            </ParameterList>
+          </QueryPlan>
+        </StmtSimple>
+        <StmtCond StatementCompId="2" StatementId="2" StatementText="IF EXISTS (SELECT 1 FROM vendite.Fatture WHERE IdCliente = 5)&#xD;&#xA;" StatementType="COND" />
+        <StmtSimple StatementCompId="3" StatementId="3" StatementText="INSERT INTO #Righe (Nota) SELECT Nota FROM vendite.RigheOrdine WHERE Nota = N'consegna presso Delta Mag" StatementType="INSERT">
+          <QueryPlan>
+            <Object Database="[tempdb]" Schema="[dbo]" Table="[#Righe______________________________________________________________________________________________________________00000000A3F2]" />
+          </QueryPlan>
+        </StmtSimple>
+      </Statements>
+    </Batch>
+  </BatchSequence>
+</ShowPlanXML>

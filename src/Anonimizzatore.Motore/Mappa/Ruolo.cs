@@ -46,6 +46,9 @@ public enum Ruolo
 
     /// <summary>Un oggetto meno comune: certificato, chiave, credenziale, filegroup, partizione, sequenza, tipo, coda, operatore...</summary>
     Oggetto,
+
+    /// <summary>Un valore di testo (<c>'Rossi Srl'</c>) dentro un piano di esecuzione o un evento. Non è un nome: maiuscole e spazi contano.</summary>
+    Valore,
 }
 
 /// <summary>
@@ -69,6 +72,7 @@ public static class FamigliaRuolo
         Ruolo.GruppoDisponibilita => "ag",
         Ruolo.Termine => "txt",
         Ruolo.Oggetto => "obj",
+        Ruolo.Valore => "val",
         Ruolo.Login or Ruolo.Utente => "usr",
         Ruolo.RuoloDb => "rol",
         Ruolo.Indice => "ix",

@@ -12,7 +12,7 @@ COME SI USA
    La prima volta Windows può mostrare "Windows ha protetto il PC": clic su "Ulteriori informazioni" e poi su "Esegui comunque".
    (L'app non è firmata digitalmente: è normale.)
 3. Crea un profilo per ogni cliente (scheda Profili). Facoltativo: importa lo schema del database seguendo i due passi nella finestra.
-4. Scheda Anonimizza: incolla gli script, premi Anonimizza (o Ctrl+Invio), poi "Copia testo per l'IA" e incollalo nell'IA.
+4. Scheda Anonimizza: incolla gli script o i piani di esecuzione (oppure "Apri file"), premi Anonimizza (o Ctrl+Invio), poi "Copia testo per l'IA" e incollalo nell'IA.
 5. Scheda Ripristina: incolla la risposta dell'IA e premi Ripristina nomi (o Ctrl+Invio).
 
 REQUISITI

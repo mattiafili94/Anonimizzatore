@@ -34,6 +34,7 @@ function caricaMonaco(prefissi) {
       window.require.config({ paths: { vs: radice }, 'vs/nls': { availableLanguages: { '*': 'it' } } });
       window.require(['vs/editor/editor.main'], () => {
         registraTsql(window.monaco, prefissi);
+        registraXml(window.monaco, prefissi);
         applicaTema();
         risolvi(window.monaco);
       }, rifiuta);
@@ -133,6 +134,52 @@ function registraTsql(monaco, prefissi) {
   });
 }
 
+/** I documenti XML (piani di esecuzione): tag, attributi e i nostri nomi anonimi dentro i valori. */
+function registraXml(monaco, prefissi) {
+  monaco.languages.register({ id: 'documento-xml' });
+  const nomeAnonimo = new RegExp(`\\b(?:${prefissi})_\\d+\\b`);
+  monaco.languages.setMonarchTokensProvider('documento-xml', {
+    defaultToken: '',
+    tokenizer: {
+      root: [
+        [/<!--/, 'comment', '@commento'],
+        [/<[\/?!]?[\w:.\-]*/, 'keyword', '@tag'],
+        [/[^<]+/, ''],
+      ],
+      commento: [
+        [/-->/, 'comment', '@pop'],
+        [/[^-]+|-/, 'comment'],
+      ],
+      tag: [
+        [/[\/?]?>/, 'keyword', '@pop'],
+        [/[\w:.\-]+/, 'type'],
+        [/=/, 'operator'],
+        [/"/, 'string', '@valore'],
+        [/\s+/, ''],
+      ],
+      valore: [
+        [/"/, 'string', '@pop'],
+        [/&lt;(?:password|rimosso)&gt;/, 'segnaposto'],
+        [/\/\*\s*c\d{3,}\s*\*\//, 'segnaposto'],
+        [nomeAnonimo, 'nome-anonimo'],
+        [/\bcol_[a-z][a-z0-9]*(?:_\d+)?_\d{3,}\b/, 'nome-anonimo'],
+        [/[\w$@]+/, 'string'],
+        [/[^"\w$@]/, 'string'],
+      ],
+    },
+  });
+}
+
+/** Il linguaggio lo dice il testo: un XML comincia con "<", uno script mai. */
+function linguaggioDi(testo) {
+  return /^[\s\uFEFF]*<[?!\p{L}_]/u.test((testo ?? '').slice(0, 1000)) ? 'documento-xml' : 'tsql';
+}
+
+function aggiornaLinguaggio(modello) {
+  const linguaggio = linguaggioDi(modello.getValueInRange({ startLineNumber: 1, startColumn: 1, endLineNumber: 20, endColumn: 1000 }));
+  if (modello.getLanguageId() !== linguaggio) window.monaco.editor.setModelLanguage(modello, linguaggio);
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Temi: i colori sono quelli dei token, letti dal CSS, così editor e interfaccia non si possono disallineare.
 
@@ -227,12 +274,14 @@ export async function creaEditor(elemento, valore, soloLettura, riferimento, eti
 
   const ed = monaco.editor.create(elemento, {
     ...OPZIONI_COMUNI,
+    language: linguaggioDi(valore),
     value: valore ?? '',
     readOnly: soloLettura,
     ariaLabel: etichetta ?? 'Editor',
   });
   let attesa = null;
   ed.onDidChangeModelContent(() => {
+    aggiornaLinguaggio(ed.getModel());
     // Un piccolo ritardo: durante la digitazione non si avvisa .NET a ogni tasto.
     clearTimeout(attesa);
     attesa = setTimeout(() => riferimento.invokeMethodAsync('QuandoCambia', ed.getValue()), 150);
@@ -283,8 +332,8 @@ export async function creaConfronto(elemento, originale, modificato, etichettaOr
   });
   diff.getOriginalEditor().updateOptions({ ariaLabel: etichettaOriginale });
   diff.getModifiedEditor().updateOptions({ ariaLabel: etichettaModificato });
-  const modelloOriginale = monaco.editor.createModel(originale ?? '', 'tsql');
-  const modelloModificato = monaco.editor.createModel(modificato ?? '', 'tsql');
+  const modelloOriginale = monaco.editor.createModel(originale ?? '', linguaggioDi(originale));
+  const modelloModificato = monaco.editor.createModel(modificato ?? '', linguaggioDi(modificato));
   diff.setModel({ original: modelloOriginale, modified: modelloModificato });
   editor.set(id, { tipo: 'confronto', diff, modelli: [modelloOriginale, modelloModificato] });
   return id;
@@ -296,6 +345,8 @@ export function aggiornaConfronto(id, originale, modificato) {
   const [o, m] = voce.modelli;
   if (o.getValue() !== originale) o.setValue(originale ?? '');
   if (m.getValue() !== modificato) m.setValue(modificato ?? '');
+  aggiornaLinguaggio(o);
+  aggiornaLinguaggio(m);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

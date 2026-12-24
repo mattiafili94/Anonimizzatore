@@ -1,5 +1,6 @@
 using System.Text;
 using Anonimizzatore.Motore.Classificazione;
+using Anonimizzatore.Motore.Documenti;
 using Anonimizzatore.Motore.Infrastruttura;
 using Anonimizzatore.Motore.Lettura;
 using Anonimizzatore.Motore.Mappa;
@@ -13,6 +14,9 @@ namespace Anonimizzatore.Motore.Anonimizzazione;
 public sealed record ScriptAnonimizzato(string? Testo, IReadOnlyList<Avviso> Avvisi)
 {
     public bool Anonimizzato => Testo is not null;
+
+    /// <summary>Che cosa era: uno script o un documento XML (piano di esecuzione...).</summary>
+    public TipoDocumento Tipo { get; init; }
 }
 
 public sealed record RisultatoAnonimizzazione(IReadOnlyList<ScriptAnonimizzato> Script);
@@ -68,6 +72,9 @@ public static partial class AnonimizzatoreScript
         public string Suffisso { get; init; } = "";
         public int Profondita { get; init; }
 
+        /// <summary>Vero se il testo viene da un piano o da un evento: le sue stringhe sono valori veri e diventano <c>val_001</c>.</summary>
+        public bool DaDocumento { get; init; }
+
         public PreAnalisi? Pre { get; set; }
         public RisultatoClassificazione? Classificazione { get; set; }
 
@@ -100,11 +107,22 @@ public static partial class AnonimizzatoreScript
         public Liste Liste { get; } = liste;
         public Infra Infra { get; } = infra;
         public TerminiNelleStringhe Termini { get; } = termini;
+        public ValoriDocumento Valori { get; } = new(mappa);
 
         /// <summary>I nomi in mappa per la sostituzione per dizionario: si rifà quando la mappa è completa.</summary>
         public SqlDinamico.Dizionario Dizionario { get; set; } = new(mappa);
     }
 
+    /// <summary>Un testo T-SQL da anonimizzare.</summary>
+    /// <param name="DaDocumento">Viene da un piano o da un evento (vedi <see cref="Unita.DaDocumento"/>); niente righe SQLCMD.</param>
+    /// <param name="Prefisso">Testo già aggiunto davanti per poterlo leggere: si toglie alla fine.</param>
+    /// <param name="Suffisso">Testo già aggiunto in fondo: si toglie alla fine.</param>
+    internal sealed record TestoSql(string Testo, bool DaDocumento = false, string Prefisso = "", string Suffisso = "");
+
+    /// <summary>
+    /// Anonimizza script T-SQL e piani di esecuzione, anche insieme: stessa mappa, quindi stessi nomi. Un XML che non si sa leggere non si
+    /// restituisce mai (<see cref="ScriptAnonimizzato.Testo"/> = <c>null</c> con un avviso).
+    /// </summary>
     public static RisultatoAnonimizzazione Anonimizza(
         IReadOnlyList<string> script, Profilo profilo, MappaCliente mappa, SchemaDb.SchemaDatabase? schema = null)
     {
@@ -112,8 +130,16 @@ public static partial class AnonimizzatoreScript
         ArgumentNullException.ThrowIfNull(profilo);
         ArgumentNullException.ThrowIfNull(mappa);
 
+        return script.All(s => Riconoscitore.Riconosci(s) == TipoDocumento.Sql)
+            ? AnonimizzaTesti([.. script.Select(s => new TestoSql(s))], profilo, mappa, schema)
+            : AnonimizzatoreDocumenti.Anonimizza(script, profilo, mappa, schema);
+    }
+
+    internal static RisultatoAnonimizzazione AnonimizzaTesti(
+        IReadOnlyList<TestoSql> script, Profilo profilo, MappaCliente mappa, SchemaDb.SchemaDatabase? schema)
+    {
         // Righe SQLCMD e blocchi di T-SQL. Ogni blocco non vuoto è l'unità radice di quella parte dello script.
-        var segmenti = script.Select(s => Sqlcmd.Dividi(s)).ToList();
+        var segmenti = script.Select(s => s.DaDocumento ? [new SegmentoSqlcmd(s.Testo, false, 1)] : Sqlcmd.Dividi(s.Testo)).ToList();
         var unita = new List<Unita>();
         var radiceDi = new Dictionary<(int Script, int Segmento), Unita>();
         for (var s = 0; s < segmenti.Count; s++)
@@ -121,7 +147,10 @@ public static partial class AnonimizzatoreScript
             {
                 var seg = segmenti[s][k];
                 if (seg.Sqlcmd || string.IsNullOrWhiteSpace(seg.Testo)) continue;
-                var u = new Unita(LettoreScript.Leggi(seg.Testo));
+                var u = new Unita(LettoreScript.Leggi(seg.Testo))
+                {
+                    DaDocumento = script[s].DaDocumento, Prefisso = script[s].Prefisso, Suffisso = script[s].Suffisso,
+                };
                 unita.Add(u);
                 radiceDi[(s, k)] = u;
             }
@@ -137,6 +166,7 @@ public static partial class AnonimizzatoreScript
                 unita.Add(new Unita(f.Letto)
                 {
                     Padre = u, TokenNelPadre = f.Token, Prefisso = f.Prefisso, Suffisso = f.Suffisso, Profondita = u.Profondita + 1,
+                    DaDocumento = u.DaDocumento,
                 });
         }
 
@@ -247,8 +277,7 @@ public static partial class AnonimizzatoreScript
             var (testo, avvisi) = Ricomponi(u, contesto);
 
             // Il SQL dinamico anonimizzato torna dentro la stringa della madre (senza il testo aggiunto per leggerlo).
-            if (testo is not null && testo.StartsWith(u.Prefisso, StringComparison.Ordinal) && testo.EndsWith(u.Suffisso, StringComparison.Ordinal))
-                u.Padre!.Figlie[u.TokenNelPadre] = testo[u.Prefisso.Length..^u.Suffisso.Length];
+            if (SenzaAggiunte(testo, u) is { } pulito) u.Padre!.Figlie[u.TokenNelPadre] = pulito;
 
             var riga = u.Padre!.Letto.Token[u.TokenNelPadre].Line;
             u.Padre.AvvisiDelleFiglie.AddRange(avvisi.Select(a => new Avviso($"SQL dinamico: {a.Messaggio}", riga)));
@@ -277,6 +306,7 @@ public static partial class AnonimizzatoreScript
                 else if (radiceDi.TryGetValue((s, k), out var radice))
                 {
                     var (testo, avvisiBlocco) = esiti[radice];
+                    testo = SenzaAggiunte(testo, radice);
                     avvisi.AddRange(avvisiBlocco.Select(a => a with { Riga = a.Riga > 0 ? a.Riga + seg.RigaIniziale - 1 : 0 }));
                     if (testo is null) completo = false; else sb.Append(testo);
                 }
@@ -290,6 +320,13 @@ public static partial class AnonimizzatoreScript
 
         return new RisultatoAnonimizzazione(risultati);
     }
+
+    /// <summary>Il testo senza ciò che era stato aggiunto per poterlo leggere; <c>null</c> se non si ritrova più.</summary>
+    private static string? SenzaAggiunte(string? testo, Unita u) =>
+        testo is not null && testo.Length >= u.Prefisso.Length + u.Suffisso.Length
+        && testo.StartsWith(u.Prefisso, StringComparison.Ordinal) && testo.EndsWith(u.Suffisso, StringComparison.Ordinal)
+            ? testo[u.Prefisso.Length..^u.Suffisso.Length]
+            : null;
 
     private static (string? Testo, List<Avviso> Avvisi) Ricomponi(Unita u, Contesto c)
     {
@@ -354,6 +391,12 @@ public static partial class AnonimizzatoreScript
         for (var i = 0; i < u.Letto.Token.Count; i++)
         {
             var token = u.Letto.Token[i];
+            if (u.DaDocumento && token.TokenType == TSqlTokenType.HexLiteral && !daSaltare.Contains(i)
+                && NomeAccanto(u.Letto.Token, i) is { } campo && NomiParlanti.Da(campo) == Contenuto.Password)
+            {
+                testi[i] = "0x00"; // hash di una password
+                continue;
+            }
             if (token.TokenType is not (TSqlTokenType.AsciiStringLiteral or TSqlTokenType.UnicodeStringLiteral)
                 || daSaltare.Contains(i))
                 continue;
@@ -366,6 +409,19 @@ public static partial class AnonimizzatoreScript
             }
 
             var contenuto = stringa.Contenuto;
+            if (u.DaDocumento)
+            {
+                testi[i] = SqlDinamico.Ricompatta(stringa.Prefisso, c.Valori.Anonimizza(contenuto, c.Dizionario, NomeAccanto(u.Letto.Token, i)));
+                continue;
+            }
+
+            // Un valore già visto in un piano o in un evento resta lo stesso anche negli script.
+            if (c.Mappa.Contiene(Ruolo.Valore, contenuto))
+            {
+                testi[i] = SqlDinamico.Ricompatta(stringa.Prefisso, c.Mappa.Ottieni(Ruolo.Valore, contenuto));
+                continue;
+            }
+
             var eComando = comandi.Contains(i);
             if (SqlDinamico.InizioFrammento(contenuto))
             {
@@ -394,6 +450,35 @@ public static partial class AnonimizzatoreScript
             if (!finale.Equals(stringa.Contenuto, StringComparison.Ordinal))
                 testi[i] = SqlDinamico.Ricompatta(stringa.Prefisso, finale);
         }
+    }
+
+    // Ciò che può stare fra una colonna e il valore con cui si confronta: Password = N'...', @pwd LIKE '...', Password IN ('...').
+    private static readonly HashSet<TSqlTokenType> FraNomeEValore =
+    [
+        TSqlTokenType.WhiteSpace, TSqlTokenType.EqualsSign, TSqlTokenType.LessThan, TSqlTokenType.GreaterThan, TSqlTokenType.Bang,
+        TSqlTokenType.LeftParenthesis, TSqlTokenType.RightParenthesis, TSqlTokenType.Like, TSqlTokenType.In, TSqlTokenType.Not,
+    ];
+
+    /// <summary>La colonna o la variabile messa a confronto con la stringa in posizione <paramref name="i"/>, prima o dopo.</summary>
+    private static string? NomeAccanto(IList<TSqlParserToken> token, int i)
+    {
+        foreach (var passo in new[] { -1, 1 })
+        {
+            var j = i + passo;
+            var confronto = false;
+            while (j >= 0 && j < token.Count && FraNomeEValore.Contains(token[j].TokenType))
+            {
+                confronto |= token[j].TokenType is not (TSqlTokenType.WhiteSpace or TSqlTokenType.LeftParenthesis or TSqlTokenType.RightParenthesis);
+                j += passo;
+            }
+            if (!confronto || j < 0 || j >= token.Count) continue;
+
+            // Dopo il valore può esserci un nome a più parti ('x' = u.Password): conta l'ultima.
+            while (passo > 0 && j + 2 < token.Count && token[j + 1].TokenType == TSqlTokenType.Dot) j += 2;
+            if (token[j].TokenType is TSqlTokenType.Identifier or TSqlTokenType.QuotedIdentifier or TSqlTokenType.Variable)
+                return NomeSql.Normalizza(token[j].Text);
+        }
+        return null;
     }
 
     /// <summary>I due modi di leggere una stringa: come contenuto di un letterale (un percorso può avere spazi) o come testo libero.</summary>

@@ -27,6 +27,7 @@ public static partial class GeneratoreLegenda
         (@"\bag_\d{2,}\b", "ag_01", "gruppo di disponibilità (Always On)"),
         (@"\bobj_\d{3,}\b", "obj_001", "altro oggetto (certificato, chiave, credenziale, filegroup, partizione, sequenza, tipo, coda, operatore...)"),
         (@"\btxt_\d{3,}\b", "txt_001", "parola o nome sostituito dentro un testo (stringa o messaggio)"),
+        (@"\bval_\d{3,}\b", "val_001", "valore di testo; lo stesso numero è sempre lo stesso valore (numeri e date sono quelli veri)"),
         (@"\busr_\d{3,}\b", "usr_001", "login o utente"),
         (@"\brol_\d{3,}\b", "rol_001", "ruolo"),
         (@"\bix_\d{3,}\b", "ix_001", "indice"),
@@ -88,8 +89,11 @@ public static partial class GeneratoreLegenda
         if (Commento().IsMatch(testoAnonimizzato))
             sb.AppendLine("--   /* c001 */: un commento dello script originale, rimosso. Se riscrivi il codice lascia i segnaposto dove stanno.");
 
-        if (testoAnonimizzato.Contains("<password>", StringComparison.Ordinal))
+        if (testoAnonimizzato.Contains("<password>", StringComparison.Ordinal) || testoAnonimizzato.Contains("&lt;password&gt;", StringComparison.Ordinal))
             sb.AppendLine("--   <password>: una password, rimossa. Non chiederla e non inventarla.");
+
+        if (testoAnonimizzato.Contains("rimosso&gt;", StringComparison.Ordinal))
+            sb.AppendLine("--   <rimosso>: un testo tolto per riservatezza.");
 
         if (SidSegnaposto().IsMatch(testoAnonimizzato))
             sb.AppendLine("--   0x00000000000000000000000000000000: un SID, rimosso.");

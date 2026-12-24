@@ -329,6 +329,17 @@ a.riga:active {
   padding: 0 var(--space-12);
 }
 
+/* Un pulsante che apre un file: il vero campo è nascosto dentro l'etichetta, quindi il segno del focus lo porta lei. */
+.pulsante-file {
+  position: relative;
+  cursor: pointer;
+}
+
+.pulsante-file:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 /* Un pulsante in attesa tiene la sua larghezza. */
 .pulsante[aria-busy='true'] .icona {
   animation: gira 1s linear infinite;

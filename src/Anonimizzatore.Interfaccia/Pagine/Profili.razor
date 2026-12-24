@@ -205,6 +205,23 @@
             <h2 class="gruppo-titolo type-label" id="titolo-azioni">Azioni delicate</h2>
             <div class="riga">
                 <div class="riga-nome">
+                    <span>Cancella i valori</span>
+                    <span class="campo-aiuto">
+                        @(profilo.Mappa.NumeroValori switch
+                        {
+                            0 => "Nessun valore salvato.",
+                            1 => "Un valore vero salvato",
+                            var n => $"{n} valori veri salvati",
+                        })@(profilo.Mappa.NumeroValori > 0 ? ", presi dai piani di esecuzione (nomi di clienti, codici…). I nomi di tabelle e altri oggetti restano." : "")
+                    </span>
+                </div>
+                <button type="button" class="pulsante pulsante-secondario" @onclick="() => _dialogo = Dialoghi.CancellaValori"
+                        disabled="@(profilo.Mappa.NumeroValori == 0)">
+                    <Icona Nome="trash-2" />Cancella valori
+                </button>
+            </div>
+            <div class="riga">
+                <div class="riga-nome">
                     <span>Rigenera i nomi</span>
                     <span class="campo-aiuto">Da usare all'inizio di una nuova conversazione con l'IA. I nomi già assegnati vengono dimenticati.</span>
                 </div>
@@ -347,6 +364,21 @@ else if (_dialogo == Dialoghi.RimuoviSchema && Dettaglio is { } pu)
         </Azioni>
     </Dialogo>
 }
+else if (_dialogo == Dialoghi.CancellaValori && Dettaglio is { } pv)
+{
+    <Dialogo Titolo="@($"Cancellare i valori di «{pv.Profilo.Nome}»?")" AlChiudere="ChiudiDialogo">
+    <ChildContent>
+        <p>
+            I valori veri dietro a nomi come <span class="codice">val_001</span> spariscono da questo PC. Le risposte dell'IA che li contengono
+            non si potranno più ripristinare del tutto. I nomi degli oggetti non cambiano.
+        </p>
+    </ChildContent>
+        <Azioni>
+            <button type="button" class="pulsante pulsante-primario" @onclick="ChiudiDialogo">Annulla</button>
+            <button type="button" class="pulsante pulsante-pericolo" @onclick="CancellaValoriAsync">Cancella valori</button>
+        </Azioni>
+    </Dialogo>
+}
 else if (_dialogo == Dialoghi.Rigenera && Dettaglio is { } pr)
 {
     <Dialogo Titolo="@($"Rigenerare i nomi di «{pr.Profilo.Nome}»?")" AlChiudere="ChiudiDialogo">
@@ -379,7 +411,7 @@ else if (_dialogo == Dialoghi.Elimina && Dettaglio is { } pe)
 }
 
 @code {
-    private enum Dialoghi { Nessuno, Nuovo, CreaBackup, ImportaBackup, Schema, RimuoviSchema, Rigenera, Elimina }
+    private enum Dialoghi { Nessuno, Nuovo, CreaBackup, ImportaBackup, Schema, RimuoviSchema, CancellaValori, Rigenera, Elimina }
 
     private RisultatoImportSchema? _esitoNuovo;
     private RisultatoImportSchema? _esitoSchema;
@@ -544,6 +576,14 @@ else if (_dialogo == Dialoghi.Elimina && Dettaglio is { } pe)
 
     // --- azioni delicate ---
 
+    private async Task CancellaValoriAsync()
+    {
+        if (Dettaglio is not { } p) return;
+        _dialogo = Dialoghi.Nessuno;
+        await Stato.CancellaValoriAsync(p.Profilo.Id);
+        Notifiche.Mostra("Valori cancellati");
+    }
+
     private async Task RigeneraAsync()
     {
         if (Dettaglio is not { } p) return;
@@ -578,6 +618,7 @@ else if (_dialogo == Dialoghi.Elimina && Dettaglio is { } pe)
         Ruolo.GruppoDisponibilita => "Gruppi di disponibilità (AG)",
         Ruolo.Oggetto => "Altri oggetti (chiavi, sequenze, filegroup…)",
         Ruolo.Termine => "Testi",
+        Ruolo.Valore => "Valori",
         Ruolo.Login => "Login",
         Ruolo.Utente => "Utenti",
         Ruolo.RuoloDb => "Ruoli",

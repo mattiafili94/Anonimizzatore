@@ -258,8 +258,11 @@ public sealed partial class DeAnonimizzatore
 
         // Il nome è tutta una stringa ('job_001', N'srv_01'): è un valore, non un identificatore, quindi niente
         // parentesi quadre (che finirebbero dentro la stringa); gli apici dentro il nome si raddoppiano.
-        var traApiciSingoli = m.Index > 0 && testo[m.Index - 1] == '\''
-            && m.Index + m.Length < testo.Length && testo[m.Index + m.Length] == '\'';
+        // Anche con i jolly di LIKE ('%val_001%').
+        int prima = m.Index - 1, dopo = m.Index + m.Length;
+        while (prima >= 0 && testo[prima] == '%') prima--;
+        while (dopo < testo.Length && testo[dopo] == '%') dopo++;
+        var traApiciSingoli = prima >= 0 && testo[prima] == '\'' && dopo < testo.Length && testo[dopo] == '\'';
         if (traApiciSingoli) return r.Testo.Replace("'", "''");
 
         // La parte utente di DOMINIO\utente (dom_01\usr_001) in un testo: niente parentesi quadre (dentro [ ] ci pensa
@@ -318,11 +321,12 @@ public sealed partial class DeAnonimizzatore
         // Variabili, parametri e temporanee portano già @ o #: tra parentesi non sarebbero valide.
         if (voce.Ruolo is Ruolo.Variabile or Ruolo.Parametro or Ruolo.Temporanea) return false;
         // Un termine sostituito in un testo (txt_001) torna parola com'era: mai tra parentesi quadre, nemmeno "Acme Srl".
-        if (voce.Ruolo == Ruolo.Termine) return false;
+        // Lo stesso per un valore (val_001).
+        if (voce.Ruolo is Ruolo.Termine or Ruolo.Valore) return false;
         return !IdentificatoreRegolare().IsMatch(voce.Originale) || ParoleRiservate.Contains(voce.Originale);
     }
 
     private static bool SoloCaratteri(VoceMappa voce) =>
-        voce.Ruolo is Ruolo.Variabile or Ruolo.Parametro or Ruolo.Temporanea
+        voce.Ruolo is Ruolo.Variabile or Ruolo.Parametro or Ruolo.Temporanea or Ruolo.Valore
         || SoloCaratteriDiIdentificatore().IsMatch(voce.Originale);
 }

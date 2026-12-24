@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Anonimizzatore.Motore.Anonimizzazione;
 using Anonimizzatore.Motore.Classificazione;
+using Anonimizzatore.Motore.Documenti;
 using Anonimizzatore.Motore.Lettura;
 using Anonimizzatore.Motore.Mappa;
 using Anonimizzatore.Motore.Profili;
@@ -46,6 +47,16 @@ public static partial class ControlloAntiFuga
         {
             var testo = risultato.Script[i].Testo;
             if (testo is null) continue; // non verrà copiato
+
+            if (risultato.Script[i].Tipo != TipoDocumento.Sql)
+            {
+                ControllaDocumento(testo, i, ricerca, fughe);
+                continue;
+            }
+            if (Riconoscitore.ContieneDocumento(scriptOriginali[i]))
+                fughe.Add(new Fuga(TipoFuga.DocumentoNonLetto, GravitaFuga.Bloccante, "XML", i, 1,
+                    "Dentro questo testo c'è un pezzo di piano di esecuzione, deadlock o evento: l'app non lo legge e i suoi nomi sono rimasti " +
+                    "in chiaro. Incollalo da solo in un altro riquadro, a partire dal suo primo tag."));
 
             var validoPrima = PrimoErrore(scriptOriginali[i]) is null;
             ControllaTesto(testo, i, validoPrima, ricerca, fughe);
@@ -271,7 +282,7 @@ public static partial class ControlloAntiFuga
         {
             Blacklist = new Blacklist(profilo.Blacklist);
 
-            foreach (var voce in mappa.Voci)
+            foreach (var voce in mappa.Voci.Where(v => v.Ruolo != Ruolo.Valore))
                 if (voce.Originale.Length >= 2 && !voce.Originale.Contains('\\') && !voce.Originale.Contains(']'))
                     Originali.Add(voce.Originale);
             if (Originali.Count > 0)

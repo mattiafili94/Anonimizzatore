@@ -291,6 +291,24 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
     già presenti restano come sono, a meno di scegliere "Sostituisci". Le finestre di Windows per il file passano da `ISceltaFile` (`SceltaFile` nell'app,
     `SceltaFileFinta` nell'anteprima, sempre lo stesso file temporaneo).
 
+- **Piani di esecuzione** (24/12/2026, tappe 1 e 2 dell'estensione; poi Query Store, poi Extended Events e deadlock). Cartella `Documenti/`, provata con
+  `Esempi/piani/ordini-acme.sqlplan` (inventato) e `PianoEsecuzioneTest`:
+  - `Riconoscitore` guarda come inizia il testo; `AnonimizzatoreScript.Anonimizza` è il punto d'ingresso per tutto e `ScriptAnonimizzato.Tipo` dice cos'era.
+    Gli XML che non sappiamo leggere (deadlock, eventi, altri, piani tagliati) danno `Testo = null` con il motivo; un pezzo di piano dentro uno script
+    blocca la copia (`TipoFuga.DocumentoNonLetto`);
+  - `CampiPiano` è l'**elenco dei campi ammessi**: un attributo fuori elenco con un testo diventa `<rimosso>`, con avviso. Quando una versione nuova di SQL
+    Server aggiunge un campo utile, si aggiunge lì. Costi, righe, operatori, hash e date restano identici;
+  - il T-SQL del piano (`StatementText`) passa dal motore degli script con la stessa mappa: `(@P1 int)SELECT ...` si divide, un `IF`/`BEGIN`/`END` a metà si completa
+    per leggerlo (e poi si toglie l'aggiunta), una query tagliata si chiude;
+  - nuovo ruolo `Valore` (`val_001`): le stringhe vere dei piani. Stanno nel profilo cifrato, sono stabili, maiuscole e spazi contano. **Numeri, date e stringhe di un
+    carattere restano in chiaro**; `LIKE '%x%'` tiene i jolly. Uno script con una stringa **identica** a un valore noto riceve lo stesso `val_001`; le altre stringhe
+    degli script seguono le regole di prima;
+  - valore confrontato con una colonna o un parametro che parla di password → `<password>`, mai in mappa;
+  - `MappaCliente.RimuoviValori` ("Cancella valori" in Profili): i numeri non si riusano, così un vecchio `val_001` non torna mai con il valore di un altro;
+  - app: "Apri file" su ogni riquadro (`LettoreFile`: UTF-8, UTF-16, codifica di Windows; massimo 20 MB), tipo riconosciuto accanto al titolo, colori per l'XML.
+  - **Limiti noti**: le password in `INSERT ... VALUES` non si riconoscono come tali (diventano `val_NNN`, quindi finiscono nel profilo cifrato); un valore
+    ripristinato dentro un XML restituito dall'IA non viene riscritto con `&amp;` e simili; i nomi di colonna restano in chiaro, come negli script.
+
 ## Stato della fase 1 (10/11/2026)
 
 Il **motore è completo** (tappe 1-13) e verificato con 577 test su esempi inventati. Manca la **tappa 14**: il giro con gli script
@@ -492,7 +510,7 @@ Matrice configurabile per cliente: per ogni tipo di oggetto "anonimizza" oppure 
   senza parentesi; report dei token senza corrispondenza.
 - **Controllo anti-fuga**: ricerca nell'output dei nomi originali anonimizzati e della blacklist + nuovo parsing di
   validità; copia bloccata finché l'utente non conferma.
-- Senza livello 4 i valori (CF, nomi, importi) restano in chiaro → possibile avviso leggero su email/CF/IBAN.
+- Negli script, senza livello 4, i valori (CF, nomi, importi) restano in chiaro (nei piani di esecuzione no: `val_001`) → possibile avviso leggero su email/CF/IBAN.
 
 ## Fasi di sviluppo (confermate)
 
