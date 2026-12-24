@@ -9,7 +9,7 @@
     <header class="intestazione">
         <div class="intestazione-testo">
             <h1 class="type-page-title">Anonimizza</h1>
-            <p class="testo-secondario">Script T-SQL, piani di esecuzione, Query Store ed eventi: cambiano solo nomi e valori del cliente.</p>
+            <p class="testo-secondario">Script T-SQL, piani, Query Store, eventi, griglie di SSMS, log ed errori: cambiano solo nomi e valori del cliente.</p>
         </div>
         @if (Stato.Profili.Count > 0)
         {
@@ -302,6 +302,8 @@
         TipoDocumento.PianoEsecuzione => " · piano di esecuzione",
         TipoDocumento.Deadlock => " · deadlock",
         TipoDocumento.ExtendedEvents => " · Extended Events",
+        TipoDocumento.Griglia => " · griglia di risultati",
+        TipoDocumento.Messaggi => " · messaggi di SQL Server",
         TipoDocumento.XmlSconosciuto => " · XML",
         _ => "",
     };

@@ -347,7 +347,20 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
 - **Testi che non sono T-SQL** (24/12/2026, versione 0.2.1): log, griglie di risultati, messaggi, PowerShell e JSON incollati nell'app passavano dalla modalità di
   riserva con nomi e password in chiaro, a volte senza chiedere conferma; e un apice non chiuso o una `\` fuori dalle stringhe tagliava il testo in silenzio.
   Ora `ControlloAntiFuga` blocca la copia con `TipoFuga.NonTSql` (`SqlDinamico.SembraTSql` guarda come inizia il testo) e `TipoFuga.TestoTagliato` (con la riga).
-  È solo un freno: questi formati l'app non li anonimizza ancora.
+  È solo un freno: PowerShell, JSON e testo libero l'app non li anonimizza (griglie e messaggi sì, vedi sotto).
+
+- **Griglie, log e messaggi** (24/12/2026, versione 0.3.0; Mattia ha scelto solo questi, non PowerShell, SSIS o la domanda all'IA). `TipoDocumento.Griglia` e `Messaggi`,
+  provati con `GriglieEMessaggiTest` e `Esempi/messaggi/` (output veri di un SQL Server 2019 di prova, nomi inventati):
+  - `TestoAPezzi`: il testo si divide in pezzi con il loro `Campo`, che passano da `DocumentoXml` come i campi di un XML (stesse regole, stessa mappa); il resto torna identico;
+  - `LettoreMessaggi`: ragiona **al contrario** degli script. Resta in chiaro solo ciò che è di SQL Server (`ParoleSqlServer.txt`: parole ricavate da `sys.messages` inglese e
+    italiano e dai testi di `sp_Blitz`; se una parola innocua diventa `val_NNN` si aggiunge lì). Il ruolo di un nome tra apici, virgolette o quadre lo dà la parola vicina
+    (`Ruoli`: `database 'X'`, `nella tabella "X"`). Il testo degli errori da 50000 in su è del cliente: un `val_NNN` intero. `password=...` → `<password>`;
+  - `LettoreGriglia`: l'intestazione dice il tipo della colonna (`Tipi`, poi `NomiParlanti`); colonna sconosciuta = testi `val_NNN` con avviso; XML nelle celle tolto. Accetta gli a
+    capo dentro le celle, le celle tra virgolette e più griglie separate da una riga vuota. Per una colonna nuova si aggiunge una parola a `Tipi`;
+  - il controllo anti-fuga divide di nuovo il risultato e blocca ogni pezzo rimasto in chiaro. 5,7 MB di ERRORLOG: circa 6 secondi in tutto;
+  - nei messaggi un indice (`FK_Righe_Ordini`) con dentro una parola sconosciuta si nasconde intero: può essere l'unico posto dove compare quella tabella.
+  - **Limiti noti**: un nome uguale a una parola di SQL Server e scritto senza apici (`Database Report is...`) resta in chiaro; CSV e «Results to Text» non si leggono come griglie
+    (il secondo dà un avviso); le colonne restano in chiaro, come negli script; non provata la copia da SSMS su Windows.
 
 ## Stato della fase 1 (10/11/2026)
 
@@ -399,7 +412,7 @@ Fatto, con 600 test verdi (587 motore + 13 interfaccia):
 - **Fase 3 fatta** (10/11/2026): `powershell -File tools\pubblica.ps1` crea `artifacts\Anonimizzatore-<versione>.zip` (70 MB, cartella di
   174 MB estratta: runtime .NET incluso, win-x64, self-contained; `artifacts/` è ignorata da git) con `tools/LEGGIMI.txt` dentro (istruzioni per
   i colleghi: sblocco dello zip, SmartScreen, WebView2, dati in `%APPDATA%`, aggiornare = sostituire la cartella). La versione viene da
-  `<Version>` in `Anonimizzatore.App.csproj` (ora 0.2.1) e si vede nella barra e in Impostazioni. Il controllo di WebView2 all'avvio c'è
+  `<Version>` in `Anonimizzatore.App.csproj` (ora 0.3.0) e si vede nella barra e in Impostazioni. Il controllo di WebView2 all'avvio c'è
   (`App.xaml.cs`, messaggio con le istruzioni). Provata: l'exe pubblicato si avvia e mostra la pagina; **non** provata su un PC senza .NET
   né senza WebView2.
 - Accessibilità provata nei tre temi con axe-core (24/12/2026): nessun difetto rimasto nelle pagine controllate.

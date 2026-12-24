@@ -55,6 +55,27 @@ internal enum Campo
 
     TipoDato,
 
+    // --- solo griglie e messaggi (vedi LettoreGriglia e LettoreMessaggi) ---
+
+    /// <summary>Un dato, o una parola che SQL Server non usa: diventa <c>val_001</c>.</summary>
+    Dato,
+
+    /// <summary>Un percorso, un host, un URL, un indirizzo IP o email.</summary>
+    Percorso,
+
+    /// <summary>Il nome logico di un file.</summary>
+    File,
+
+    Job,
+    RuoloDb,
+    GruppoDisponibilita,
+
+    /// <summary>Una password: si cancella.</summary>
+    Password,
+
+    /// <summary>Testo fatto solo di parole di SQL Server: si cambiano i nomi già in mappa e le parole della blacklist.</summary>
+    Prosa,
+
     /// <summary>Campo che non conosciamo con un testo dentro: si toglie.</summary>
     Sconosciuto,
 }

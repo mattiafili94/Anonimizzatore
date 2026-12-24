@@ -48,6 +48,11 @@ public static partial class ControlloAntiFuga
             var testo = risultato.Script[i].Testo;
             if (testo is null) continue; // non verrà copiato
 
+            if (risultato.Script[i].Tipo is TipoDocumento.Griglia or TipoDocumento.Messaggi)
+            {
+                ControllaPezzi(testo, risultato.Script[i].Tipo, i, ricerca, fughe);
+                continue;
+            }
             if (risultato.Script[i].Tipo != TipoDocumento.Sql)
             {
                 ControllaDocumento(testo, i, ricerca, fughe);

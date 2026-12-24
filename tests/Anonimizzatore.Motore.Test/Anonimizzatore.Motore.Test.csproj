@@ -22,7 +22,7 @@
     <None Include="Esempi\**\*.sql" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Esempi\**\*.sqlplan" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Esempi\**\*.xml" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="Esempi\*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Esempi\**\*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

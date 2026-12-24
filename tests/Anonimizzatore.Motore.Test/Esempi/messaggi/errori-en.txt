@@ -1,0 +1,111 @@
+Changed database context to 'GestionaleAcme'.
+Msg 2627, Level 14, State 1, Server SRVACME01, Procedure dbo.usp_InserisciOrdine, Line 2
+Violation of PRIMARY KEY constraint 'PK_Ordini'. Cannot insert duplicate key in object 'dbo.Ordini'. The duplicate key value is (1).
+The statement has been terminated.
+Msg 547, Level 16, State 1, Server SRVACME01, Procedure dbo.usp_InserisciOrdine, Line 3
+The INSERT statement conflicted with the FOREIGN KEY constraint "FK_Righe_Ordini". The conflict occurred in database "GestionaleAcme", table "dbo.Ordini", column 'Id'.
+The statement has been terminated.
+
+Changed database context to 'GestionaleAcme'.
+Msg 2627, Level 14, State 1, Server SRVACME01, Procedure dbo.usp_InserisciOrdine, Line 2
+Violation of UNIQUE KEY constraint 'UQ_Cliente'. Cannot insert duplicate key in object 'dbo.Ordini'. The duplicate key value is (Rossi).
+The statement has been terminated.
+Msg 547, Level 16, State 1, Server SRVACME01, Procedure dbo.usp_InserisciOrdine, Line 3
+The INSERT statement conflicted with the FOREIGN KEY constraint "FK_Righe_Ordini". The conflict occurred in database "GestionaleAcme", table "dbo.Ordini", column 'Id'.
+The statement has been terminated.
+
+Changed database context to 'GestionaleAcme'.
+Msg 208, Level 16, State 1, Server SRVACME01, Line 1
+Invalid object name 'dbo.NonEsiste'.
+
+Msg 207, Level 16, State 1, Server SRVACME01, Line 1
+Invalid column name 'Colonna'.
+
+Changed database context to 'GestionaleAcme'.
+Msg 2812, Level 16, State 62, Server SRVACME01, Line 1
+Could not find stored procedure 'dbo.usp_Manca'.
+
+Changed database context to 'GestionaleAcme'.
+Msg 515, Level 16, State 2, Server SRVACME01, Line 1
+Cannot insert the value NULL into column 'Cliente', table 'GestionaleAcme.dbo.Ordini'; column does not allow nulls. INSERT fails.
+The statement has been terminated.
+
+Changed database context to 'GestionaleAcme'.
+Msg 2628, Level 16, State 1, Server SRVACME01, Line 1
+String or binary data would be truncated in table 'GestionaleAcme.dbo.Ordini', column 'Cliente'. Truncated value: 'NomeDavveroMoltoLu'.
+The statement has been terminated.
+
+Changed database context to 'GestionaleAcme'.
+Msg 245, Level 16, State 1, Server SRVACME01, Line 1
+Conversion failed when converting the varchar value 'Bianchi' to data type int.
+
+Msg 911, Level 16, State 1, Server SRVACME01, Line 1
+Database 'ArchivioAcme' does not exist. Make sure that the name is entered correctly.
+
+Changed database context to 'GestionaleAcme'.
+Msg 3726, Level 16, State 1, Server SRVACME01, Line 1
+Could not drop object 'dbo.Ordini' because it is referenced by a FOREIGN KEY constraint.
+
+Changed database context to 'GestionaleAcme'.
+Msg 50000, Level 16, State 1, Server SRVACME01, Line 1
+Ordine di Verdi respinto, credito esaurito
+
+Changed database context to 'GestionaleAcme'.
+Msg 50000, Level 11, State 1, Server SRVACME01, Line 1
+Cliente 'Impresa Inventata' bloccato
+
+Changed database context to 'GestionaleAcme'.
+ 
+-
+0
+
+(1 rows affected)
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Righe'. Scan count 1, logical reads 139, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+
+ SQL Server Execution Times:
+   CPU time = 1 ms,  elapsed time = 3 ms.
+
+Changed database context to 'GestionaleAcme'.
+DBCC results for 'Ordini'.
+There are 2 rows in 1 pages for object "Ordini".
+DBCC execution completed. If DBCC printed error messages, contact your system administrator.
+
+Changed database context to 'GestionaleAcme'.
+DBCC SHOWCONTIG scanning 'Ordini' table...
+Table: 'Ordini' (1205579333); index ID: 1, database ID: 5
+TABLE level scan performed.
+- Pages Scanned................................: 1
+- Extents Scanned..............................: 1
+- Extent Switches..............................: 0
+- Avg. Pages per Extent........................: 1.0
+- Scan Density [Best Count:Actual Count].......: 100.00% [1:1]
+- Logical Scan Fragmentation ..................: 0.00%
+- Extent Scan Fragmentation ...................: 0.00%
+- Avg. Bytes Free per Page.....................: 8013.0
+- Avg. Page Density (full).....................: 1.00%
+DBCC execution completed. If DBCC printed error messages, contact your system administrator.
+
+Changed database context to 'GestionaleAcme'.
+51 percent processed.
+100 percent processed.
+Processed 2480 pages for database 'GestionaleAcme', file 'GestionaleAcme' on file 1.
+Processed 2 pages for database 'GestionaleAcme', file 'GestionaleAcme_log' on file 1.
+BACKUP DATABASE successfully processed 2482 pages in 0.054 seconds (359.013 MB/sec).
+
+Changed database context to 'GestionaleAcme'.
+Processed 2480 pages for database 'GestionaleAcme', file 'GestionaleAcme' on file 1.
+Processed 2 pages for database 'GestionaleAcme', file 'GestionaleAcme_log' on file 1.
+BACKUP DATABASE successfully processed 2482 pages in 0.054 seconds (359.013 MB/sec).
+
+Changed database context to 'GestionaleAcme'.
+
+Changed database context to 'GestionaleAcme'.
+Configuration option 'show advanced options' changed from 1 to 1. Run the RECONFIGURE statement to install.
+Configuration option 'max degree of parallelism' changed from 0 to 2. Run the RECONFIGURE statement to install.
+
+Changed database context to 'GestionaleAcme'.
+
+Changed database context to 'GestionaleAcme'.
+Msg 6106, Level 16, State 2, Server SRVACME01, Line 1
+Process ID 9999 is not an active process ID.

@@ -3,6 +3,7 @@ using System.Xml;
 using System.Xml.Linq;
 using Anonimizzatore.Motore.Anonimizzazione;
 using Anonimizzatore.Motore.Classificazione;
+using Anonimizzatore.Motore.Infrastruttura;
 using Anonimizzatore.Motore.Lettura;
 using Anonimizzatore.Motore.Mappa;
 using Anonimizzatore.Motore.Profili;
@@ -27,6 +28,7 @@ internal sealed partial class DocumentoXml
     private readonly DecisoreNomi _decisore;
     private readonly SchemaDatabase? _schema;
     private Conoscenza _conoscenza = new();
+    private readonly TerminiNelleStringhe? _termini; // solo griglie e messaggi
     private readonly List<CampoTrovato> _campi = [];
     private readonly HashSet<string> _database = new(NomeSql.Confronto);
     private readonly HashSet<string> _tabelle = new(NomeSql.Confronto);
@@ -74,7 +76,32 @@ internal sealed partial class DocumentoXml
         }
     }
 
+    /// <summary>
+    /// Griglie e messaggi: non sono XML, ma i loro pezzi (vedi <see cref="Pezzo"/>) si trattano come i campi di un documento, con le stesse regole.
+    /// </summary>
+    public DocumentoXml(TestoAPezzi testo, Profilo profilo, MappaCliente mappa, SchemaDatabase? schema)
+    {
+        Documento = new XDocument(new XElement("testo"));
+        _mappa = mappa;
+        _decisore = new DecisoreNomi(profilo, mappa);
+        _schema = schema;
+        _termini = new TerminiNelleStringhe(profilo, mappa);
+        foreach (var p in testo.Pezzi)
+        {
+            var valore = testo.Valore(p);
+            var nodo = new XText(valore);
+            Documento.Root!.Add(new XElement("p", nodo));
+            _campi.Add(new CampoTrovato(nodo, p.Campo, p.Riga));
+            if (p.Campo == Campo.Sql && !_query.ContainsKey(valore)) _query[valore] = LeggiQuery(valore);
+            // Qui un nome tutto maiuscolo è una tabella del cliente: le tabelle interne le toglie già chi legge il testo.
+            if (p.Campo is Campo.TabellaConPunti or Campo.Tabella) _tabelleCliente.Add(DividiPunti(valore)[^1]);
+        }
+    }
+
     public XDocument Documento { get; }
+
+    /// <summary>I campi, nell'ordine del testo.</summary>
+    public IEnumerable<string> Valori => _campi.Select(c => c.Valore);
 
     public IEnumerable<Frammento> Frammenti =>
         _query.Values.SelectMany(q => q.Parametri is null ? [q.Query] : new[] { q.Parametri, q.Query });
@@ -83,11 +110,12 @@ internal sealed partial class DocumentoXml
 
     // Campi che sono un nome. Gli altri sono tecnici, oppure testi che di nomi ne contengono.
     private static bool EUnNome(Campo campo) => campo is not (Campo.Tecnico or Campo.Sconosciuto or Campo.Sql or Campo.Espressione or Campo.TipoDato
-        or Campo.Programma or Campo.Transazione or Campo.Risorsa or Campo.Messaggio);
+        or Campo.Programma or Campo.Transazione or Campo.Risorsa or Campo.Messaggio or Campo.Dato or Campo.Percorso or Campo.Password or Campo.Prosa);
 
     // Scritti senza parentesi quadre: uno spazio o un trattino fanno parte del nome.
     private static bool SenzaParentesi(Campo campo) =>
-        campo is Campo.TabellaConPunti or Campo.ProceduraConPunti or Campo.Modulo or Campo.Login or Campo.Sessione;
+        campo is Campo.TabellaConPunti or Campo.ProceduraConPunti or Campo.Modulo or Campo.Login or Campo.Sessione
+            or Campo.File or Campo.Job or Campo.RuoloDb or Campo.GruppoDisponibilita;
 
     public IEnumerable<string> NomiVeri() => _campi.Where(c => EUnNome(c.Campo))
         .SelectMany(c => SenzaParentesi(c.Campo) ? DividiPunti(c.Valore) : EspressionePiano.Dividi(c.Valore).Select(p => p.Nome));
@@ -209,11 +237,14 @@ internal sealed partial class DocumentoXml
 
     // --- passo 3: la riscrittura ---
 
+    public const string CampiTolti = "Campi che non conosco, tolti per sicurezza: ";
+
     public IReadOnlyList<Avviso> Riscrivi(SqlDinamico.Dizionario dizionario)
     {
         var avvisi = new List<Avviso>();
         var tolti = new Dictionary<string, int>(StringComparer.Ordinal);
         var valori = new ValoriDocumento(_mappa);
+        var infrastruttura = new AnalizzatoreInfrastruttura(_mappa);
 
         foreach (var c in _campi)
         {
@@ -252,6 +283,18 @@ internal sealed partial class DocumentoXml
                     c.Valore = MessaggioErrore.Riscrivi(valore, MessaggioErrore.Numero(c.Elemento),
                         (campo, testo) => campo == Campo.Espressione ? valori.Anonimizza(testo, dizionario) : NuovoNome(campo, testo, null));
                     break;
+                case Campo.Dato:
+                    c.Valore = valori.Anonimizza(valore, dizionario);
+                    break;
+                case Campo.Percorso:
+                    c.Valore = infrastruttura.Anonimizza(valore).Testo;
+                    break;
+                case Campo.Password:
+                    c.Valore = ValoriDocumento.PasswordSegnaposto;
+                    break;
+                case Campo.Prosa:
+                    c.Valore = _termini?.Sostituisci(valore, dizionario) ?? valore;
+                    break;
                 default:
                     c.Valore = NuovoNome(c);
                     break;
@@ -259,7 +302,7 @@ internal sealed partial class DocumentoXml
         }
 
         if (tolti.Count > 0)
-            avvisi.Add(new Avviso("Campi che non conosco, tolti per sicurezza: " + string.Join(", ", tolti.Keys.Order()) + ".", tolti.Values.Min()));
+            avvisi.Add(new Avviso(CampiTolti + string.Join(", ", tolti.Keys.Order()) + ".", tolti.Values.Min()));
         return [.. avvisi.DistinctBy(a => a.Messaggio)];
     }
 
@@ -293,6 +336,10 @@ internal sealed partial class DocumentoXml
         if (campo is Campo.TabellaConPunti or Campo.ProceduraConPunti) return NomeConPunti(testo, campo == Campo.TabellaConPunti ? Ruolo.Tabella : Ruolo.Procedura);
         if (campo == Campo.Modulo) return NomeModulo(testo, elemento);
         if (campo == Campo.Login) return _decisore.Login(testo);
+        if (campo == Campo.File) return _decisore.Nome(Ruolo.File, testo);
+        if (campo == Campo.Job) return _decisore.Nome(Ruolo.Job, testo);
+        if (campo == Campo.GruppoDisponibilita) return _decisore.Nome(Ruolo.GruppoDisponibilita, testo);
+        if (campo == Campo.RuoloDb) return ListeBase.PrincipaleDiSistema(testo) ? testo : _decisore.Nome(Ruolo.RuoloDb, testo);
         if (campo == Campo.Sessione) return SessioneDiSistema(testo) ? testo : _decisore.Nome(Ruolo.Oggetto, testo);
 
         if (campo is Campo.Procedura or Campo.Funzione or Campo.Trigger or Campo.TabellaRemota)
@@ -434,14 +481,27 @@ internal sealed partial class DocumentoXml
     private string NomeVariabile(string nome) =>
         nome.StartsWith("@@", StringComparison.Ordinal) ? nome : _decisore.Nome(Ruolo.Variabile, nome, _conoscenza.TipoDi(Ruolo.Variabile, nome));
 
+    private static readonly Regex NomeAnonimoDentro = new(NomiAnonimi.Forma, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    [GeneratedRegex(@"^\p{L}{1,4}_?\d*$")]
+    private static partial Regex PrefissoIndice();
+
     private string NomeIndice(string nome)
     {
         // Lo stesso ruolo che ha negli script, se si conosce; altrimenti lo dice il prefisso usato quasi da tutti.
-        Ruolo[] possibili = [Ruolo.PrimaryKey, Ruolo.Unique, Ruolo.Indice];
+        Ruolo[] possibili = [Ruolo.PrimaryKey, Ruolo.Unique, Ruolo.ForeignKey, Ruolo.Check, Ruolo.Default, Ruolo.Indice];
         var ruolo = possibili.Where(r => _mappa.Contiene(r, nome)).Select(r => (Ruolo?)r).FirstOrDefault()
                     ?? (nome.StartsWith("PK", StringComparison.OrdinalIgnoreCase) ? Ruolo.PrimaryKey
-                        : nome.StartsWith("UQ", StringComparison.OrdinalIgnoreCase) ? Ruolo.Unique : Ruolo.Indice);
-        return _decisore.Composto(ruolo, nome);
+                        : nome.StartsWith("UQ", StringComparison.OrdinalIgnoreCase) ? Ruolo.Unique
+                        : nome.StartsWith("FK_", StringComparison.OrdinalIgnoreCase) ? Ruolo.ForeignKey
+                        : nome.StartsWith("CK_", StringComparison.OrdinalIgnoreCase) ? Ruolo.Check
+                        : nome.StartsWith("DF_", StringComparison.OrdinalIgnoreCase) ? Ruolo.Default : Ruolo.Indice);
+        var nuovo = _decisore.Composto(ruolo, nome);
+
+        // In un messaggio FK_Righe_Ordini può essere l'unico posto dove compare la tabella Righe: se resta una parola che non è di SQL Server si
+        // nasconde il nome intero.
+        return _termini is not null && !NomiAnonimi.E(nuovo) && !ParoleSqlServer.TutteNote(NomeAnonimoDentro.Replace(nuovo, " ").Replace('_', ' '))
+            && !PrefissoIndice().Match(nuovo).Value.Equals(nuovo, StringComparison.Ordinal) ? _mappa.Ottieni(ruolo, nome) : nuovo;
     }
 
     // Senza alias nella query, il piano può usare il nome della tabella.

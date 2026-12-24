@@ -1,0 +1,134 @@
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Msg 2627, Level 14, State 1, Server SRVACME01, Procedure dbo.usp_InserisciOrdine, Line 2
+Violazione del vincolo PRIMARY KEY 'PK_Ordini'. Non è possibile inserire la chiave duplicata nell'oggetto 'dbo.Ordini'. Valore della chiave duplicata: (1).
+L'istruzione è stata interrotta.
+Msg 547, Level 16, State 1, Server SRVACME01, Procedure dbo.usp_InserisciOrdine, Line 3
+L'istruzione INSERT è in conflitto con il vincolo FOREIGN KEY "FK_Righe_Ordini". Il conflitto si è verificato nella tabella "dbo.Ordini", column 'Id' del database "GestionaleAcme".
+L'istruzione è stata interrotta.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Msg 2627, Level 14, State 1, Server SRVACME01, Procedure dbo.usp_InserisciOrdine, Line 2
+Violazione del vincolo UNIQUE KEY 'UQ_Cliente'. Non è possibile inserire la chiave duplicata nell'oggetto 'dbo.Ordini'. Valore della chiave duplicata: (Rossi).
+L'istruzione è stata interrotta.
+Msg 547, Level 16, State 1, Server SRVACME01, Procedure dbo.usp_InserisciOrdine, Line 3
+L'istruzione INSERT è in conflitto con il vincolo FOREIGN KEY "FK_Righe_Ordini". Il conflitto si è verificato nella tabella "dbo.Ordini", column 'Id' del database "GestionaleAcme".
+L'istruzione è stata interrotta.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Msg 208, Level 16, State 1, Server SRVACME01, Line 1
+Il nome di oggetto 'dbo.NonEsiste' non è valido.
+
+Msg 207, Level 16, State 1, Server SRVACME01, Line 1
+Invalid column name 'Colonna'.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Msg 2812, Level 16, State 62, Server SRVACME01, Line 1
+Non è stato possibile trovare la stored procedure 'dbo.usp_Manca'.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Msg 515, Level 16, State 2, Server SRVACME01, Line 1
+Non è possibile inserire il valore NULL nella colonna 'Cliente' della tabella 'GestionaleAcme.dbo.Ordini'. La colonna non ammette valori Null. INSERT avrà esito negativo.
+L'istruzione è stata interrotta.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Msg 2628, Level 16, State 1, Server SRVACME01, Line 1
+I dati stringa o binari verranno troncati nella tabella 'GestionaleAcme.dbo.Ordini', colonna 'Cliente'. Valore troncato: (NomeDavveroMoltoLu).
+L'istruzione è stata interrotta.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Msg 245, Level 16, State 1, Server SRVACME01, Line 1
+Conversione non riuscita durante la conversione del valore varchar 'Bianchi' nel tipo di dati int.
+
+Msg 911, Level 16, State 1, Server SRVACME01, Line 1
+Database 'ArchivioAcme' does not exist. Make sure that the name is entered correctly.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Msg 3726, Level 16, State 1, Server SRVACME01, Line 1
+Non è stato possibile eliminare l'oggetto 'dbo.Ordini' perché è presente un vincolo FOREIGN KEY che vi fa riferimento.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Msg 50000, Level 16, State 1, Server SRVACME01, Line 1
+Ordine di Verdi respinto, credito esaurito
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Msg 50000, Level 11, State 1, Server SRVACME01, Line 1
+Cliente 'Impresa Inventata' bloccato
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Tempo di analisi e compilazione SQL Server: 
+   tempo di CPU = 1 ms, tempo trascorso = 1 ms.
+ 
+-
+0
+
+(1 rows affected)
+Tabella 'Worktable'. Conteggio analisi 0, letture logiche 0, letture fisiche 0, letture server di pagine 0, letture read-ahead 0, letture read-ahead server di pagine 0, letture logiche LOB 0, letture fisiche LOB 0, letture LOB server di pagine 0, letture LOB read-ahead 0, letture read-ahead LOB server di pagine 0.
+Tabella 'Righe'. Conteggio analisi 1, letture logiche 139, letture fisiche 0, letture server di pagine 0, letture read-ahead 0, letture read-ahead server di pagine 0, letture logiche LOB 0, letture fisiche LOB 0, letture LOB server di pagine 0, letture LOB read-ahead 0, letture read-ahead LOB server di pagine 0.
+
+Tempo di esecuzione SQL Server: 
+ tempo di CPU = 4 ms, tempo trascorso = 3 ms.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Risultati DBCC per 'Ordini'.
+Per l'oggetto "Ordini"sono disponibili 2 righe in 1 pagine.
+Esecuzione DBCC completata. Se sono stati visualizzati messaggi di errore DBCC, rivolgersi all'amministratore di sistema.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+È in corso l'analisi della tabella 'Ordini' eseguita tramite DBCC SHOWCONTIG...
+Tabella: 'Ordini' (1205579333); ID indice: 1, ID database: 5
+È stato eseguita l'analisi del livello TABLE.
+- Pagine sottoposte ad analisi................................: 1
+- Extent sottoposti ad analisi..............................: 1
+- Cambi di extent..............................: 0
+- Media pagine per extent........................: 1.0
+- Densità di analisi [conteggio ottimale:conteggio effettivo].......: 100.00% [1:1]
+- Frammentazione analisi logica ..................: 0.00%
+- Frammentazione analisi extent ..................: 0.00%
+- Media byte disponibili per pagina.....................: 8013.0
+- Media densità pagina (completa).....................: 1.00%
+Esecuzione DBCC completata. Se sono stati visualizzati messaggi di errore DBCC, rivolgersi all'amministratore di sistema.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+51 percento elaborato.
+100 percento elaborato.
+Elaborate 2480 pagine per il database 'GestionaleAcme', file 'GestionaleAcme' nel file 1.
+Elaborate 2 pagine per il database 'GestionaleAcme', file 'GestionaleAcme_log' nel file 1.
+BACKUP DATABASE ha elaborato 2482 pagine in 0.054 secondi (359.013 MB/sec).
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Elaborate 2480 pagine per il database 'GestionaleAcme', file 'GestionaleAcme' nel file 1.
+Elaborate 2 pagine per il database 'GestionaleAcme', file 'GestionaleAcme_log' nel file 1.
+BACKUP DATABASE ha elaborato 2482 pagine in 0.057 secondi (340.117 MB/sec).
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+L'impostazione 1 dell'opzione di configurazione 'show advanced options' è stata sostituita con 1. Per eseguire l'installazione, utilizzare RECONFIGURE.
+L'impostazione 2 dell'opzione di configurazione 'max degree of parallelism' è stata sostituita con 2. Per eseguire l'installazione, utilizzare RECONFIGURE.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Msg 15025, Level 16, State 1, Server SRVACME01, Line 1
+L'entità server 'acme_web' esiste già.
+
+L'impostazione della lingua è stata sostituita con Italiano.
+Il contesto di database è stato sostituito con 'GestionaleAcme'.
+Msg 6106, Level 16, State 2, Server SRVACME01, Line 1
+L'ID di processo 9999 non è attivo.

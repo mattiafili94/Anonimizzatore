@@ -1,0 +1,8 @@
+dd hh:mm:ss.mss	session_id	sql_text	login_name	wait_info	CPU	tempdb_allocations	tempdb_current	blocking_session_id	blocked_session_count	reads	writes	physical_reads	used_memory	status	open_tran_count	percent_complete	host_name	database_name	program_name	start_time	login_time	request_id	collection_time
+---------------	----------	--------	----------	---------	---	------------------	--------------	-------------------	---------------------	-----	------	--------------	-----------	------	---------------	----------------	---------	-------------	------------	----------	----------	----------	---------------
+00 00:00:03.240	55	<?query --
+WAITFOR DELAY '00:00:14'; 
+--?>	sa	(3219ms)WAITFOR	                  2	                  0	                  0	NULL	                  1	                 23	                  0	                  0	                  5	suspended	                  1	NULL	PC-ACME-07	GestionaleAcme	SQLCMD	2026-12-24 13:47:22.637	2026-12-24 13:47:22.637	0	2026-12-24 13:47:25.900
+00 00:00:02.236	56	<?query --
+SELECT * FROM [dbo].[Ordini] WHERE [Cliente]=@1
+--?>	sa	(2218ms)LCK_M_S	                  1	                  0	                  0	55	                  0	                 16	                  0	                  0	                  5	suspended	                  0	NULL	PC-ACME-07	GestionaleAcme	SQLCMD	2026-12-24 13:47:23.640	2026-12-24 13:47:23.637	0	2026-12-24 13:47:25.900
