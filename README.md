@@ -8,7 +8,8 @@ backup/restore, job) prima di passarli a un'IA, e rimette i nomi originali nelle
 - Tutto con il **copia-incolla**: incolli gli script, copi il testo anonimizzato; incolli la risposta dell'IA, copi
   il risultato con i nomi veri.
 
-Stato: in progettazione. Decisioni e piano di lavoro sono in [CLAUDE.md](CLAUDE.md).
+Stato: motore, interfaccia e pacchetto portabile sono fatti; manca il giro di prova con script reali. Decisioni e stato dei lavori sono
+in [CLAUDE.md](CLAUDE.md), che cosa resta da fare in [docs/revisione-2026-12.md](docs/revisione-2026-12.md).
 
 ## Licenza
 

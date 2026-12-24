@@ -87,12 +87,14 @@ public static partial class AnonimizzatoreScript
         /// <summary>Posizioni delle stringhe che sono nomi o segreti (non possono essere SQL).</summary>
         public HashSet<int> StringheReclamate() =>
             Nomi.Where(n => n.DaStringa).Select(n => n.IndiceToken)
+                .Concat(Classificazione?.NomiInStringa.Select(n => n.IndiceToken) ?? [])
                 .Concat(Classificazione?.Segreti.Select(s => s.IndiceToken) ?? []).ToHashSet();
     }
 
     /// <summary>Tutto ciò che serve per decidere e riscrivere un nome: la stessa cosa per script, SQL dinamico e righe SQLCMD.</summary>
-    private sealed class Contesto(MappaCliente mappa, Conoscenza conoscenza, Liste liste, Infra infra, TerminiNelleStringhe termini)
+    private sealed class Contesto(Profilo profilo, MappaCliente mappa, Conoscenza conoscenza, Liste liste, Infra infra, TerminiNelleStringhe termini)
     {
+        public Profilo Profilo { get; } = profilo;
         public MappaCliente Mappa { get; } = mappa;
         public Conoscenza Conoscenza { get; } = conoscenza;
         public Liste Liste { get; } = liste;
@@ -165,7 +167,7 @@ public static partial class AnonimizzatoreScript
             u.Scartata = u.Padre!.Scartata || u.Padre.StringheReclamate().Contains(u.TokenNelPadre);
         var attive = unita.Where(u => !u.Scartata && u.Classificazione is not null).ToList();
 
-        var contesto = new Contesto(mappa, conoscenza, liste,
+        var contesto = new Contesto(profilo, mappa, conoscenza, liste,
             new Infra(new AnalizzatoreInfrastruttura(mappa), new AnalizzatoreInfrastruttura(mappa, new OpzioniInfrastruttura(TestoLibero: true))),
             new TerminiNelleStringhe(profilo, mappa));
 
@@ -176,21 +178,43 @@ public static partial class AnonimizzatoreScript
                 foreach (var nome in u.Nomi.Where(n => !RuoliComposti.Contains(n.Ruolo) && liste.DaAnonimizzare(n)))
                     u.Sostituzioni[nome.IndiceToken] =
                         Riquota(NomeAnonimo(nome, mappa, conoscenza, liste, contesto.Infra), nome, u.Letto.Token[nome.IndiceToken].Text);
+
+            // Nomi a più parti nelle stringhe (OBJECT_ID('dbo.Ordini')): qui le parti prendono posto nella mappa, dopo i nomi
+            // scritti nel codice; la stringa si riscrive nella fase B, quando ci sono tutti i nomi.
+            foreach (var u in daFare)
+                foreach (var parte in u.Classificazione!.NomiInStringa.SelectMany(n => n.Parti).Select(p => p.Nome).OfType<NomeTrovato>()
+                             .Where(n => !RuoliComposti.Contains(n.Ruolo) && liste.DaAnonimizzare(n)))
+                    NomeAnonimo(parte, mappa, conoscenza, liste, contesto.Infra);
         }
         FaseA(attive);
 
         // Fase B: indici e constraint.
         var parti = PartiSostituibili(mappa);
         foreach (var u in attive)
+        {
             foreach (var nome in u.Nomi.Where(n => RuoliComposti.Contains(n.Ruolo) && !n.DiSistema))
             {
-                // Per intero se la blacklist o la matrice lo chiedono, o se le parti non si possono sostituire in modo
-                // pulito; altrimenti solo le parti che sono oggetti anonimizzati.
-                var nuovo = liste.DaAnonimizzare(nome) ? null : SostituisciParti(nome.Nome, parti);
-                nuovo ??= mappa.Ottieni(nome.Ruolo, nome.Nome);
+                var nuovo = NomeComposto(nome);
                 if (nuovo != nome.Nome)
                     u.Sostituzioni[nome.IndiceToken] = Riquota(nuovo, nome, u.Letto.Token[nome.IndiceToken].Text);
             }
+
+            foreach (var nome in u.Classificazione!.NomiInStringa)
+            {
+                var contenuto = string.Join('.', nome.Parti.Select(p =>
+                    p.Nome is not { DiSistema: false } n ? p.Testo
+                    : RuoliComposti.Contains(n.Ruolo) ? NomeComposto(n) is var c && c != n.Nome ? Riquota(c, n, "") : p.Testo
+                    : liste.DaAnonimizzare(n) ? Riquota(NomeAnonimo(n, mappa, conoscenza, liste, contesto.Infra), n, "")
+                    : p.Testo));
+                var originale = u.Letto.Token[nome.IndiceToken].Text;
+                u.Sostituzioni[nome.IndiceToken] = SqlDinamico.Ricompatta(originale[0] is 'N' or 'n' ? originale[..1] : "", contenuto);
+            }
+        }
+
+        // Per intero se la blacklist o la matrice lo chiedono, o se le parti non si possono sostituire in modo pulito;
+        // altrimenti solo le parti che sono oggetti anonimizzati.
+        string NomeComposto(NomeTrovato nome) =>
+            (liste.DaAnonimizzare(nome) ? null : SostituisciParti(nome.Nome, parti)) ?? mappa.Ottieni(nome.Ruolo, nome.Nome);
 
         // Modalità di riserva: i blocchi con errori di sintassi, ora che la mappa ha i nomi degli altri blocchi.
         var inRiserva = unita.Where(u => u.Pre is null && u.Padre is null && u.Letto.Token.Count > 0).ToList();
@@ -293,11 +317,17 @@ public static partial class AnonimizzatoreScript
                 "password; il resto (colonne mai viste, alias) resta in chiaro. Controlla il risultato prima di usarlo.", primo.Line));
         }
         avvisi.AddRange(u.Classificazione.Avvisi);
+
+        // La rete di sicurezza: un nome che nessuna regola ha riconosciuto non resta in chiaro in silenzio.
+        var ignoti = u.Classificazione.NonRiconosciuti.Where(n => !c.Liste.InWhitelist(n.Nome)).DistinctBy(n => n.Nome, NomeSql.Confronto).ToList();
+        if (ignoti.Count > 0)
+            avvisi.Add(new Avviso("Nomi che non so classificare, lasciati in chiaro: " + string.Join(", ", ignoti.Select(n => n.Nome)) +
+                                  ". Controlla che non rivelino nulla.", ignoti[0].Riga));
         AnonimizzaStringhe(u, testi, c, avvisi);
         avvisi.AddRange(u.AvvisiDelleFiglie);
 
         // Ultimo passo: i commenti diventano segnaposto (livello 5). Il testo originale resta nella mappa del cliente.
-        return (c.Mappa.Commenti.Anonimizza(string.Concat(testi)), avvisi);
+        return (c.Mappa.Commenti.Anonimizza(string.Concat(testi), u.Profondita), avvisi);
     }
 
     /// <summary>
@@ -381,6 +411,8 @@ public static partial class AnonimizzatoreScript
         private readonly Whitelist _whitelist = new(profilo.Whitelist);
 
         public bool InBlacklist(string nome) => _blacklist.Contiene(nome);
+
+        public bool InWhitelist(string nome) => _whitelist.Contiene(nome);
 
         public bool DaAnonimizzare(NomeTrovato nome)
         {

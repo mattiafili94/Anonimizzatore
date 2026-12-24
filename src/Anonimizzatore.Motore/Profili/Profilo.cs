@@ -32,6 +32,13 @@ public sealed class Profilo
     /// </summary>
     public bool NomiNelleStringhe { get; set; } = true;
 
+    /// <summary>Una copia indipendente delle regole, da usare mentre l'originale si può ancora modificare.</summary>
+    public Profilo Copia() => new()
+    {
+        Id = Id, Nome = Nome, Matrice = new(Matrice), Whitelist = [.. Whitelist], Blacklist = [.. Blacklist],
+        NomiNelleStringhe = NomiNelleStringhe,
+    };
+
     public Trattamento TrattamentoDi(Ruolo ruolo) =>
         Matrice.TryGetValue(ruolo, out var t) ? t : MatriceDefault[ruolo];
 

@@ -13,7 +13,9 @@ namespace Anonimizzatore.Motore.Classificazione;
 /// (con schema, database e server davanti);</item>
 /// <item>i nomi già in mappa (da altri script o da sessioni precedenti), ovunque compaiano;</item>
 /// <item>le parole della blacklist (come colonne o variabili);</item>
-/// <item>le password e i SID (<c>PASSWORD = '...'</c>, <c>SID = 0x...</c>).</item>
+/// <item>le password e i SID (<c>PASSWORD = '...'</c>, <c>SID = 0x...</c>, <c>SECRET</c>, <c>@pwd = '...'</c>);</item>
+/// <item>gli argomenti delle procedure di sistema (<c>sp_addlogin 'mario', '...'</c>) e le variabili con un nome parlante
+/// (<c>@DBName = 'Vendite'</c>), come negli script validi.</item>
 /// </list>
 /// Il resto (colonne mai viste, alias...) resta in chiaro: per questo il risultato porta sempre un avviso.
 /// Il risultato è nello stesso formato della classificazione normale, quindi segue le stesse regole di decisione.
@@ -46,7 +48,7 @@ public static class ModalitaRiserva
     private static readonly Ruolo[] PrioritaRuoli =
     [
         Ruolo.Tabella, Ruolo.Vista, Ruolo.Procedura, Ruolo.Funzione, Ruolo.Trigger, Ruolo.Schema, Ruolo.Database,
-        Ruolo.LinkedServer, Ruolo.Server, Ruolo.Job, Ruolo.GruppoDisponibilita, Ruolo.Colonna, Ruolo.Alias, Ruolo.Login, Ruolo.Utente, Ruolo.RuoloDb,
+        Ruolo.LinkedServer, Ruolo.Server, Ruolo.Job, Ruolo.GruppoDisponibilita, Ruolo.Oggetto, Ruolo.Colonna, Ruolo.Alias, Ruolo.Login, Ruolo.Utente, Ruolo.RuoloDb,
     ];
 
     public static RisultatoClassificazione Classifica(
@@ -73,7 +75,7 @@ public static class ModalitaRiserva
                 var eStringa = token[valore].TokenType is TSqlTokenType.AsciiStringLiteral or TSqlTokenType.UnicodeStringLiteral;
                 var eEsadecimale = token[valore].TokenType == TSqlTokenType.HexLiteral;
                 if (parola.Equals("PASSWORD", StringComparison.OrdinalIgnoreCase) || parola.Equals("OLD_PASSWORD", StringComparison.OrdinalIgnoreCase)
-                    || parola.Equals("PWD", StringComparison.OrdinalIgnoreCase))
+                    || parola.Equals("PWD", StringComparison.OrdinalIgnoreCase) || parola.Equals("SECRET", StringComparison.OrdinalIgnoreCase))
                 {
                     if (eStringa || eEsadecimale) segreti[valore] = new Segreto(valore, TipoSegreto.Password);
                 }
@@ -82,6 +84,18 @@ public static class ModalitaRiserva
                     segreti[valore] = new Segreto(valore, TipoSegreto.Sid);
                 }
             }
+
+            // @DBName = 'Vendite', DECLARE @pwd varchar(50) = '...': il nome della variabile dice che cosa contiene la stringa.
+            if (EStringa(t) && k >= 2 && token[sig[k - 1]].TokenType == TSqlTokenType.EqualsSign && VariabilePrima(token, sig, k - 2) is { } variabile)
+            {
+                var contenuto = NomiParlanti.Da(variabile);
+                if (contenuto == Contenuto.Password) segreti.TryAdd(idx, new Segreto(idx, TipoSegreto.Password));
+                else if (NomiParlanti.Ruolo(contenuto) is { } ruolo) ConRuolo(t, idx, ruolo, nomi);
+            }
+
+            // CREATE CREDENTIAL x WITH IDENTITY = 'DOMINIO\utente'
+            if (EStringa(t) && k >= 2 && token[sig[k - 1]].TokenType == TSqlTokenType.EqualsSign && Parola(token, sig, k - 2, "IDENTITY"))
+                ConRuolo(t, idx, Ruolo.Login, nomi);
 
             if (t.TokenType == TSqlTokenType.Variable)
             {
@@ -130,8 +144,20 @@ public static class ModalitaRiserva
                 continue;
             }
 
+            // CREATE LOGIN x, FOR LOGIN x, CREATE CREDENTIAL x, CREATE CERTIFICATE x
+            if (parti.Count == 1 && !EVariabileSqlcmd(t) && RuoloDaParola(token, sig, k - 1) is { } daParola)
+            {
+                var nome = NomeSql.Normalizza(t.Text);
+                nomi.TryAdd(idx, new NomeTrovato(idx, daParola, nome, Apici(t.Text), Classificatore.DiSistema(daParola, nome)));
+                continue;
+            }
+
             if (Contesti.TryGetValue(precedente, out var ruoloUltima))
+            {
                 ClassificaNomeDiOggetto(token, parti, ruoloUltima, conoscenza, nomi);
+                if (ruoloUltima == Ruolo.Procedura && ProcedureSicurezza.Firma(NomeSql.Normalizza(token[parti[^1]].Text)) is { } firma)
+                    Argomenti(token, sig, j + 1, firma, conoscenza, nomi, segreti);
+            }
             else
                 foreach (var p in parti) ClassificaNomeNoto(token[p], p, noti, inBlacklist, nomi);
 
@@ -139,6 +165,81 @@ public static class ModalitaRiserva
         }
 
         return new RisultatoClassificazione([.. nomi.Values.OrderBy(n => n.IndiceToken)], [], [.. segreti.Values.OrderBy(s => s.IndiceToken)], []);
+    }
+
+    private static Ruolo? RuoloDaParola(IList<TSqlParserToken> token, IList<int> sig, int posizione) =>
+        Parola(token, sig, posizione, "LOGIN") ? Ruolo.Login
+        : Parola(token, sig, posizione, "CREDENTIAL") || Parola(token, sig, posizione, "CERTIFICATE") ? Ruolo.Oggetto
+        : null;
+
+    private static bool EStringa(TSqlParserToken t) =>
+        t.TokenType is TSqlTokenType.AsciiStringLiteral or TSqlTokenType.UnicodeStringLiteral;
+
+    /// <summary>La variabile a cui si assegna un valore: <c>@x =</c>, oppure <c>@x varchar(50) =</c> in una DECLARE.</summary>
+    private static string? VariabilePrima(IList<TSqlParserToken> token, IList<int> sig, int posizione)
+    {
+        for (var p = posizione; p >= 0 && p > posizione - 9; p--)
+        {
+            var t = token[sig[p]];
+            if (t.TokenType == TSqlTokenType.Variable) return t.Text;
+            // Tra la variabile e il segno di uguale ci può essere solo un tipo: AS varchar(50), decimal(10, 2), sys.sysname
+            if (t.TokenType is not (TSqlTokenType.Identifier or TSqlTokenType.QuotedIdentifier or TSqlTokenType.As or TSqlTokenType.Dot
+                or TSqlTokenType.LeftParenthesis or TSqlTokenType.RightParenthesis or TSqlTokenType.Integer or TSqlTokenType.Comma)) return null;
+        }
+        return null;
+    }
+
+    private static void ConRuolo(TSqlParserToken t, int indice, Ruolo ruolo, Dictionary<int, NomeTrovato> nomi)
+    {
+        var valore = NomeDaStringa(t.Text);
+        if (valore.Length == 0 || valore.Contains("$(", StringComparison.Ordinal)) return;
+        nomi.TryAdd(indice, new NomeTrovato(indice, ruolo, valore, QuoteType.NotQuoted, Classificatore.DiSistema(ruolo, valore), DaStringa: true));
+    }
+
+    /// <summary>Gli argomenti di una procedura di sistema, per posizione o per nome, fino alla fine dell'istruzione.</summary>
+    private static void Argomenti(
+        IList<TSqlParserToken> token, IList<int> sig, int inizio, IReadOnlyList<(string Nome, ArgSicurezza? Tipo)> firma,
+        Conoscenza conoscenza, Dictionary<int, NomeTrovato> nomi, Dictionary<int, Segreto> segreti)
+    {
+        var posizione = 0;
+        for (var k = inizio; k < sig.Count; k++)
+        {
+            var t = token[sig[k]];
+            if (t.TokenType == TSqlTokenType.Comma) { posizione++; continue; }
+            if (!EStringa(t))
+            {
+                // Una virgola, un valore o "@nome =": qualunque altra cosa è l'istruzione dopo.
+                if (t.TokenType is TSqlTokenType.Variable or TSqlTokenType.EqualsSign or TSqlTokenType.Integer or TSqlTokenType.HexLiteral
+                    or TSqlTokenType.Null or TSqlTokenType.Minus or TSqlTokenType.Default) continue;
+                return;
+            }
+
+            var conNome = token[sig[k - 1]].TokenType == TSqlTokenType.EqualsSign && token[sig[k - 2]].TokenType == TSqlTokenType.Variable;
+            var tipo = conNome
+                ? firma.FirstOrDefault(f => f.Nome.Equals(token[sig[k - 2]].Text, StringComparison.OrdinalIgnoreCase)).Tipo
+                : posizione < firma.Count ? firma[posizione].Tipo : null;
+            var nome = NomeDaStringa(t.Text);
+            Ruolo? ruolo = tipo switch
+            {
+                ArgSicurezza.Login => Ruolo.Login,
+                ArgSicurezza.Utente => Ruolo.Utente,
+                ArgSicurezza.Ruolo => Ruolo.RuoloDb,
+                ArgSicurezza.Principale => conoscenza.RuoloPrincipale(nome),
+                ArgSicurezza.Database => Ruolo.Database,
+                ArgSicurezza.ServerCollegato => Ruolo.LinkedServer,
+                ArgSicurezza.Host => Ruolo.Server,
+                ArgSicurezza.Job => Ruolo.Job,
+                ArgSicurezza.Schema => Ruolo.Schema,
+                ArgSicurezza.File => Ruolo.File,
+                ArgSicurezza.Altro => Ruolo.Oggetto,
+                // Un nome a più parti ('dbo.Ordini') qui non si divide: ci pensa il dizionario dei nomi noti.
+                ArgSicurezza.Oggetto when !nome.Contains('.') => conoscenza.RuoloComeTabella(nome),
+                ArgSicurezza.Procedura when !nome.Contains('.') => Ruolo.Procedura,
+                _ => null,
+            };
+            if (tipo == ArgSicurezza.Password) segreti.TryAdd(sig[k], new Segreto(sig[k], TipoSegreto.Password));
+            else if (ruolo is { } r) ConRuolo(t, sig[k], r, nomi);
+        }
     }
 
     // Dopo FROM non sono nomi di tabella: RESTORE ... FROM DISK, CREATE LOGIN ... FROM WINDOWS, BACKUP ... FROM URL

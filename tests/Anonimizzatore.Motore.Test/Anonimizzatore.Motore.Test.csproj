@@ -20,6 +20,7 @@
   <ItemGroup>
     <!-- Script di esempio INVENTATI (mai script reali): copiati accanto ai test compilati -->
     <None Include="Esempi\**\*.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Esempi\*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

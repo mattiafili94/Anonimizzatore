@@ -5,7 +5,7 @@ Proprietario: Mattia (repo pubblica `mattiafili94/Anonimizzatore`, licenza MIT).
 Lingua di lavoro: **italiano** (testi dell'app, commenti, messaggi di commit). Mattia è un DBA SQL Server, ma è alle
 prime armi con Claude Code: spiegare le cose in modo semplice.
 
-## Stato attuale (10/11/2026)
+## Stato attuale (24/12/2026)
 
 - Brainstorming concluso: le decisioni sono qui sotto.
 - Repo GitHub: https://github.com/mattiafili94/Anonimizzatore. La cartella locale
@@ -30,7 +30,7 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
   - la classe si chiama `AnonimizzatoreScript` (non `Anonimizzatore`: sarebbe uguale al namespace e darebbe ambiguità);
   - script con errori di sintassi: `Testo = null` + avviso, mai testo non anonimizzato (la modalità di riserva è la
     tappa 10);
-  - tipi definiti dall'utente (`dbo.CodiceCliente`) restano in chiaro con avviso;
+  - tipi definiti dall'utente (`dbo.CodiceCliente`): dalla revisione del 24/12/2026 si anonimizzano (`obj_001`);
   - i nomi veri presenti negli script sono "riservati" nella mappa: un nome generato non li copia mai;
   - limite noto: la mappa tiene la **prima scrittura** di un nome (`ORDINI` vs `Ordini`): l'andata e ritorno è
     identica solo se il maiuscolo/minuscolo è coerente, altrimenti coincide a meno delle maiuscole.
@@ -259,6 +259,29 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
   (`@BackupPath`, `@DatabaseNote`) sono esclusi; i database di sistema restano in chiaro. Una volta in mappa, il nome si sostituisce anche
   nelle altre stringhe. **Limite**: un nome che arriva solo da una variabile con un nome non parlante (`@X = 'Vendite'`) non si riconosce.
 
+- **Revisione completa con Opus 5.6** (24/12/2026): analisi e cose da fare in [docs/revisione-2026-12.md](docs/revisione-2026-12.md). Corretti
+  (test in `FugheTest`: ogni riga di `Esempi/fughe.txt` è uno script; per provare un caso nuovo basta aggiungere una riga con nomi `Zq…`):
+  - nuovo ruolo `Oggetto` (`obj_001`, in fondo all'enum): certificati, chiavi, credenziali, filegroup, partizioni, sequenze, tipi, code,
+    sessioni di eventi, audit, endpoint, operatori, pianificazioni... (`Classificatore.Altri.cs`). **Cambia una decisione della tappa 3**: i tipi
+    definiti dall'utente ora si anonimizzano (prima `CREATE TYPE` diventava `tbl_001` e l'uso restava in chiaro: script incoerente);
+  - **rete di sicurezza**: un identificatore che nessuna regola riconosce dà l'avviso "Nomi che non so classificare";
+  - nomi nelle stringhe mai visti altrove (`Classificatore.Stringhe.cs`, `NomeInStringa`): `OBJECT_ID`, `COL_LENGTH`, `sp_rename`, `sp_help*`, `DBCC
+    CHECKIDENT`..., proprietà estese, `WHERE name = '...'` sulle viste di sistema e `INFORMATION_SCHEMA`; un `LIKE` su un nome dà un avviso;
+  - password: `OPENROWSET(...;'utente';'password')`, `net use`, `schtasks`, `cmdkey`, PowerShell `-Password`, `PWDCOMPARE`, `ENCRYPTBYPASSPHRASE`,
+    `sp_setapprole`; in modalità di riserva anche `SECRET`, argomenti delle `sp_` e variabili parlanti;
+  - `Sqlcmd.Dividi` non scambia più `'/* x'` o `-- /*` per un commento aperto (nascondeva le righe `:setvar` e `:connect` dopo);
+  - la query di `sqlcmd -Q "..."` e `bcp "..." queryout` si tratta come uno script; `bcp Db.dbo.T out` a parti;
+  - commenti nel SQL dinamico: `CommentoConservato.Livello` dice quante volte raddoppiare gli apici; un `--` in fondo alla stringa torna
+    identico (superato il limite della tappa 9);
+  - `DeAnonimizza(testo, testoInviato)`: i commenti "tolti dall'IA" si contano solo tra quelli dell'ultimo testo preparato;
+  - app: errori imprevisti mostrati senza chiuderla (`DispatcherUnhandledException`, `ErrorBoundary`), "rigenera nomi" mai durante
+    un'anonimizzazione, finestre di dialogo con il focus che non esce e torna al pulsante, contrasto del confronto, pacchetti 10.0.16
+    (quelli di prima avevano una vulnerabilità nota).
+  - **Limiti noti**: il percorso di un URL (`/nomecontenitore`) resta in chiaro (con avviso); le statistiche seguono la regola degli indici
+    (in chiaro di default); un nome con apostrofo (`[L'Ordine]`) nel SQL dinamico torna con un solo apice.
+  - Chi aggiunge un prefisso di nome anonimo deve aggiornare: `FamigliaRuolo`, `ControlloAntiFuga.NomeAnonimo`, `DeAnonimizzatore.FormaToken`,
+    `TerminiNelleStringhe` (due volte), `GeneratoreLegenda`, `editor.js` (`nomeAnonimo`), `Profili.razor`.
+
 ## Stato della fase 1 (10/11/2026)
 
 Il **motore è completo** (tappe 1-13) e verificato con 577 test su esempi inventati. Manca la **tappa 14**: il giro con gli script
@@ -312,7 +335,8 @@ Fatto, con 600 test verdi (587 motore + 13 interfaccia):
   `<Version>` in `Anonimizzatore.App.csproj` (ora 0.1.0) e si vede nella barra e in Impostazioni. Il controllo di WebView2 all'avvio c'è
   (`App.xaml.cs`, messaggio con le istruzioni). Provata: l'exe pubblicato si avvia e mostra la pagina; **non** provata su un PC senza .NET
   né senza WebView2.
-- **Non ancora fatto**: resto di 2F (rifinitura di accessibilità con prova nei tre temi, test dei componenti con bUnit). Il testo degli script scritto negli editor **non** si salva alla chiusura
+- Accessibilità provata nei tre temi con axe-core (24/12/2026): nessun difetto rimasto nelle pagine controllate.
+- **Non ancora fatto**: resto di 2F (test dei componenti con bUnit). Il testo degli script scritto negli editor **non** si salva alla chiusura
   dell'app (i profili sì: sono su disco in `%APPDATA%\Anonimizzatore\profili`, cifrati con DPAPI, e si caricano una volta all'avvio).
 - **Prossimo passo**: resto di 2F, poi tappa 14 (script reali in `prove-locali/`).
 
@@ -415,7 +439,7 @@ Matrice configurabile per cliente: per ogni tipo di oggetto "anonimizza" oppure 
 
 ## Formato nomi
 
-- Oggetti: `srv_01`, `db_01`, `sch_01` (`dbo` in chiaro), `tbl_001`, `vw_001`, `usp_001`, `fn_001`, `trg_001`,
+- Oggetti meno comuni: `obj_001`. Oggetti: `srv_01`, `db_01`, `sch_01` (`dbo` in chiaro), `tbl_001`, `vw_001`, `usp_001`, `fn_001`, `trg_001`,
   `ix_001`, `pk_/fk_/df_/ck_001`, `job_001`, `usr_001`, `rol_001`, `dom_01`
 - Colonne (solo se anonimizzate): `col_vc50_012`, `col_nvcmax_004`, `col_int_003`, `col_dec18_2_007`, `col_dt_018`,
   `col_bit_002`; tipo ignoto `col_x_019`

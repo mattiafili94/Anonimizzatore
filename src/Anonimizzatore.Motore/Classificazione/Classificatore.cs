@@ -34,14 +34,21 @@ public sealed record Segreto(int IndiceToken, TipoSegreto Tipo);
 /// <param name="Comandi">Posizioni delle stringhe che sono righe di comando (<c>xp_cmdshell</c>, passi di job CmdExec): vanno
 /// lette come testo libero, dove uno spazio chiude un percorso e <c>/E</c> è un'opzione, non una cartella.</param>
 public sealed record RisultatoClassificazione(
-    IReadOnlyList<NomeTrovato> Nomi, IReadOnlyList<Avviso> Avvisi, IReadOnlyList<Segreto> Segreti, IReadOnlyList<int> Comandi);
+    IReadOnlyList<NomeTrovato> Nomi, IReadOnlyList<Avviso> Avvisi, IReadOnlyList<Segreto> Segreti, IReadOnlyList<int> Comandi)
+{
+    /// <summary>Le stringhe che sono per intero il nome di un oggetto, anche a più parti (<c>OBJECT_ID('dbo.Ordini')</c>).</summary>
+    public IReadOnlyList<NomeInStringa> NomiInStringa { get; init; } = [];
+
+    /// <summary>Identificatori che nessuna regola ha riconosciuto: restano in chiaro e vanno segnalati.</summary>
+    public IReadOnlyList<(string Nome, int Riga)> NonRiconosciuti { get; init; } = [];
+}
 
 /// <summary>
 /// Passo 2 del motore: percorre l'albero sintattico e dà un <see cref="Ruolo"/> a ogni nome: oggetti (server,
 /// database, schema, tabelle, viste, procedure, funzioni, trigger, temporanee), colonne, variabili e parametri,
 /// alias di tabella, indici e constraint. Non cambia il testo e non decide cosa anonimizzare.
 /// </summary>
-public sealed class Classificatore : TSqlFragmentVisitor
+public sealed partial class Classificatore : TSqlFragmentVisitor
 {
     private static readonly HashSet<string> NomiPseudoTabella = new(NomeSql.Confronto) { "inserted", "deleted" };
 
@@ -54,6 +61,7 @@ public sealed class Classificatore : TSqlFragmentVisitor
     private readonly List<Avviso> _avvisi = [];
     private readonly Dictionary<int, Segreto> _segreti = [];
     private readonly HashSet<int> _comandi = [];
+    private readonly Dictionary<int, NomeInStringa> _nomiInStringa = [];
     private Ruolo _ruoloNomeOpzione = Ruolo.Utente; // login o utente di cui si stanno leggendo le opzioni (WITH NAME = ...)
 
     private Classificatore(Conoscenza conoscenza, PreAnalisi pre)
@@ -69,7 +77,13 @@ public sealed class Classificatore : TSqlFragmentVisitor
         albero.Accept(c);
         return new RisultatoClassificazione(
             [.. c._trovati.Values.OrderBy(n => n.IndiceToken)], c._avvisi, [.. c._segreti.Values.OrderBy(s => s.IndiceToken)],
-            [.. c._comandi.Order()]);
+            [.. c._comandi.Order()])
+        {
+            // Una stringa già riconosciuta in un altro modo (nome semplice, password) vince.
+            NomiInStringa = [.. c._nomiInStringa.Values.OrderBy(n => n.IndiceToken)
+                .Where(n => !c._trovati.ContainsKey(n.IndiceToken) && !c._segreti.ContainsKey(n.IndiceToken))],
+            NonRiconosciuti = c.NonRiconosciuti(),
+        };
     }
 
     /// <summary>Le variabili si chiamano sempre con la @ davanti, comunque le restituisca ScriptDom.</summary>
@@ -109,7 +123,10 @@ public sealed class Classificatore : TSqlFragmentVisitor
                 Aggiungi(n.Name, Ruolo.Schema, ListeBase.SchemaPredefinito(n.Name.Value));
                 PrincipaleAmbiguo(n.Owner);
                 break;
-            case CreateDatabaseStatement n: AggiungiDatabase(n.DatabaseName); break;
+            case CreateDatabaseStatement n:
+                AggiungiDatabase(n.DatabaseName);
+                if (n.DatabaseSnapshot is not null) AggiungiDatabase(n.DatabaseSnapshot); // AS SNAPSHOT OF
+                break;
             case UseStatement n: AggiungiDatabase(n.DatabaseName); break;
             case DropObjectsStatement n: PrevediDrop(n); break;
 
@@ -183,7 +200,10 @@ public sealed class Classificatore : TSqlFragmentVisitor
             case SetVariableStatement n when n.Variable is not null: ValoreDaNome(n.Variable.Name, n.Expression); break;
             case SelectSetVariable n when n.Variable is not null: ValoreDaNome(n.Variable.Name, n.Expression); break;
             case ExecuteParameter { Variable: not null } n: ValoreDaNome(n.Variable.Name, n.ParameterValue); break;
-            case BooleanComparisonExpression n: ConfrontoConColonna(n); break;
+            case QuerySpecification n: ApriAmbito(n); break;
+            case BooleanComparisonExpression n: Confronto(n); break;
+            case InPredicate n: ConfrontoCon(n.Expression, n.Values); break;
+            case LikePredicate n: Somiglianza(n); break;
             case DeclareTableVariableBody n when n.VariableName is not null: AggiungiVariabile(n.VariableName, Ruolo.Variabile); break;
             case VariableReference n when !_variabiliDiSistema.Contains(n) && n.FirstTokenIndex >= 0:
                 var nomeVariabile = NomeVariabile(n.Name);
@@ -278,9 +298,11 @@ public sealed class Classificatore : TSqlFragmentVisitor
 
             // --- tipi di dato: non sono oggetti del cliente ---
             case UserDataTypeReference n:
-                _ignorati.Add(n.Name);
-                if (!n.Name.BaseIdentifier.Value.Equals("sysname", StringComparison.OrdinalIgnoreCase)) // sysname è di sistema
-                    _avvisi.Add(new Avviso($"Tipo definito dall'utente '{n.Name.BaseIdentifier.Value}' lasciato in chiaro.", n.StartLine));
+                if (n.Name.SchemaIdentifier?.Value.Equals("sys", StringComparison.OrdinalIgnoreCase) == true
+                    || TipiDiSistema.Contains(n.Name.BaseIdentifier.Value))
+                    _ignorati.Add(n.Name);
+                else
+                    Preved(n.Name, Ruolo.Oggetto); // tipo definito dall'utente: lo stesso nome che ha nel suo CREATE TYPE
                 break;
             case DataTypeReference n when n.Name is not null:
                 _ignorati.Add(n.Name);
@@ -289,6 +311,8 @@ public sealed class Classificatore : TSqlFragmentVisitor
             // --- ogni altro nome di oggetto: il ruolo previsto, oppure tabella/vista ---
             case SchemaObjectName n: ProcessaNome(n); break;
         }
+
+        VisitaAltri(nodo);
     }
 
     private void Preved(SchemaObjectName? nome, Ruolo ruolo)
@@ -305,6 +329,7 @@ public sealed class Classificatore : TSqlFragmentVisitor
             DropProcedureStatement => Ruolo.Procedura,
             DropFunctionStatement => Ruolo.Funzione,
             DropTriggerStatement => Ruolo.Trigger,
+            DropSequenceStatement or DropSecurityPolicyStatement or DropAssemblyStatement => Ruolo.Oggetto,
             _ => (Ruolo?)null,
         };
         if (ruolo is null) return;
@@ -316,9 +341,9 @@ public sealed class Classificatore : TSqlFragmentVisitor
         var nome = chiamata.ProcedureReference?.ProcedureReference?.Name;
         Preved(nome, Ruolo.Procedura);
 
-        if (nome?.BaseIdentifier is not { } id
-            || !ListeBase.OggettoDiSistema(Ruolo.Procedura, id.Value, nome.SchemaIdentifier?.Value))
-            return;
+        if (nome?.BaseIdentifier is not { } id) return;
+        var inDbSistema = nome.DatabaseIdentifier is { } db && ListeBase.DatabaseCentraleDiSistema(db.Value);
+        if (!inDbSistema && !ListeBase.OggettoDiSistema(Ruolo.Procedura, id.Value, nome.SchemaIdentifier?.Value)) return;
 
         // I parametri con nome di una procedura di sistema (@job_name = ...) sono di SQL Server, non del cliente.
         // Fa eccezione sp_executesql: @stmt e @params sono suoi, ma gli altri (@p = 1) sono i parametri del SQL
@@ -330,6 +355,13 @@ public sealed class Classificatore : TSqlFragmentVisitor
 
         // Le procedure di sistema per login, utenti e ruoli ricevono nomi e password come stringhe.
         if (ProcedureSicurezza.Firma(id.Value) is { } firma) ArgomentiSicurezza(chiamata, firma);
+
+        switch (id.Value.ToLowerInvariant())
+        {
+            case "sp_rename": Rinomina(chiamata); break;
+            case "sp_addextendedproperty" or "sp_updateextendedproperty": ProprietaEstesa(chiamata, conValore: true); break;
+            case "sp_dropextendedproperty": ProprietaEstesa(chiamata, conValore: false); break;
+        }
 
         SegnaComandi(chiamata, id.Value);
     }
@@ -387,6 +419,11 @@ public sealed class Classificatore : TSqlFragmentVisitor
                 case ArgSicurezza.Job: Stringa(valore, Ruolo.Job, false); break;
                 case ArgSicurezza.Password: NascondiSegreto(valore, TipoSegreto.Password); break;
                 case ArgSicurezza.Sid: NascondiSegreto(valore, TipoSegreto.Sid); break;
+                case ArgSicurezza.Oggetto: OggettoInStringa(valore, null); break;
+                case ArgSicurezza.Procedura: OggettoInStringa(valore, Ruolo.Procedura); break;
+                case ArgSicurezza.Schema: StringaConRuolo(valore, Ruolo.Schema); break;
+                case ArgSicurezza.File: StringaConRuolo(valore, Ruolo.File); break;
+                case ArgSicurezza.Altro: StringaConRuolo(valore, Ruolo.Oggetto); break;
             }
         }
     }
@@ -401,17 +438,6 @@ public sealed class Classificatore : TSqlFragmentVisitor
         var contenuto = NomiParlanti.Da(nomeVariabile);
         if (contenuto == Contenuto.Password) { NascondiSegreto(s, TipoSegreto.Password); return; }
         DaContenuto(s, contenuto);
-    }
-
-    /// <summary><c>WHERE database_name = 'Vendite'</c> (come in msdb.dbo.backupset): una colonna che si chiama come un database.</summary>
-    private void ConfrontoConColonna(BooleanComparisonExpression confronto)
-    {
-        if (confronto.ComparisonType != BooleanComparisonType.Equals) return;
-        var (colonna, valore) = confronto.FirstExpression is ColumnReferenceExpression c1 && confronto.SecondExpression is StringLiteral s1 ? (c1, s1)
-            : confronto.SecondExpression is ColumnReferenceExpression c2 && confronto.FirstExpression is StringLiteral s2 ? (c2, s2)
-            : (null, null);
-        if (colonna?.MultiPartIdentifier is not { Identifiers.Count: > 0 } mp || valore is null || valore.Value.Length == 0) return;
-        DaContenuto(valore, NomiParlanti.DaColonna(mp.Identifiers[^1].Value));
     }
 
     private void DaContenuto(StringLiteral s, Contenuto contenuto)
@@ -455,7 +481,21 @@ public sealed class Classificatore : TSqlFragmentVisitor
             DbccCommand.ShrinkFile => Ruolo.File,
             _ => (Ruolo?)null,
         };
-        if (ruolo is null || comando.Literals.Count == 0) return;
+        if (comando.Literals.Count == 0) return;
+
+        // DBCC CHECKTABLE('dbo.Ordini'), CHECKIDENT, SHOW_STATISTICS...: il primo argomento è una tabella.
+        if (comando.Command is DbccCommand.CheckTable or DbccCommand.CheckIdent or DbccCommand.CheckConstraints or DbccCommand.CleanTable
+                or DbccCommand.ShowStatistics or DbccCommand.ShowContig or DbccCommand.DBReindex or DbccCommand.IndexDefrag)
+        {
+            // CLEANTABLE e INDEXDEFRAG vogliono prima il database, poi la tabella.
+            var tabella = comando.Command is DbccCommand.CleanTable or DbccCommand.IndexDefrag ? 1 : 0;
+            if (tabella == 1 && comando.Literals[0].Value is StringLiteral db) StringaConRuolo(db, Ruolo.Database);
+            if (comando.Literals.Count > tabella && comando.Literals[tabella].Value is StringLiteral t) OggettoInStringa(t, null);
+            if (comando.Literals.Count > tabella + 1 && comando.Command != DbccCommand.CheckIdent
+                && comando.Literals[tabella + 1].Value is StringLiteral indice) StringaConRuolo(indice, Ruolo.Indice);
+            return;
+        }
+        if (ruolo is null) return;
 
         var sistema = ruolo == Ruolo.Database;
         switch (comando.Literals[0].Value)
@@ -562,6 +602,11 @@ public sealed class Classificatore : TSqlFragmentVisitor
                 case SecurityObjectKind.Role or SecurityObjectKind.ServerRole or SecurityObjectKind.ApplicationRole:
                     Principale(ultimo, Ruolo.RuoloDb);
                     break;
+                case SecurityObjectKind.AvailabilityGroup: Aggiungi(ultimo, Ruolo.GruppoDisponibilita, sistema: false); break;
+                default: // TYPE::, CERTIFICATE::, ENDPOINT::, SYMMETRIC KEY::...
+                    Altro(ultimo);
+                    if (nomi.Count >= 2) Aggiungi(nomi[^2], Ruolo.Schema, ListeBase.SchemaPredefinito(nomi[^2].Value));
+                    break;
             }
         }
         Colonne(bersaglio.Columns);
@@ -590,10 +635,7 @@ public sealed class Classificatore : TSqlFragmentVisitor
 
     private void ChiamataFunzione(FunctionCall chiamata)
     {
-        // DB_ID('Vendite'), DATABASEPROPERTYEX('Vendite', 'Status'): il primo argomento è un database.
-        if (chiamata.FunctionName?.Value is "DB_ID" or "HAS_DBACCESS" or "DATABASEPROPERTYEX" or "DATABASEPROPERTY"
-            && chiamata.Parameters.Count > 0 && chiamata.Parameters[0] is StringLiteral nomeDb && nomeDb.Value.Length > 0)
-            Stringa(nomeDb, Ruolo.Database, ListeBase.DatabaseDiSistema(nomeDb.Value));
+        ArgomentiFunzione(chiamata);
 
         // Solo le chiamate con prefisso (dbo.fnSconto(...)): senza prefisso sono funzioni predefinite (GETDATE...).
         if (chiamata.CallTarget is not MultiPartIdentifierCallTarget target || chiamata.FunctionName is null) return;

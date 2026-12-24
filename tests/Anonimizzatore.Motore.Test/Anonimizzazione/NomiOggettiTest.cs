@@ -78,7 +78,7 @@ public class NomiOggettiTest
     [InlineData("SELECT * FROM sysobjects;")]
     [InlineData("EXEC sp_executesql @sql;")]
     [InlineData("EXEC master.dbo.xp_cmdshell 'dir';")]
-    [InlineData("EXEC msdb.dbo.sp_add_operator @name = 'x';")]
+    [InlineData("EXEC msdb.dbo.sp_help_operator @operator_name = 'x';")]
     [InlineData("SELECT * FROM tempdb.sys.tables;")]
     [InlineData("USE master;")]
     [InlineData("SELECT * FROM sys.dm_exec_requests;")]
@@ -271,13 +271,14 @@ public class NomiOggettiTest
     }
 
     [Fact]
-    public void Tipo_definito_dall_utente_resta_in_chiaro_con_avviso()
+    public void Tipo_definito_dall_utente_ha_lo_stesso_nome_nel_create_type_e_dove_si_usa()
     {
         var esito = AnonimizzatoreScript
-            .Anonimizza(["DECLARE @c dbo.CodiceCliente;"], NuovoProfilo(), new MappaCliente()).Script[0];
+            .Anonimizza(["CREATE TYPE dbo.CodiceCliente FROM varchar(10);\nGO\nDECLARE @c dbo.CodiceCliente, @n sysname, @h hierarchyid;"],
+                NuovoProfilo(), new MappaCliente()).Script[0];
 
-        Assert.Equal("DECLARE @c dbo.CodiceCliente;", esito.Testo);
-        Assert.Contains("CodiceCliente", Assert.Single(esito.Avvisi).Messaggio);
+        Assert.Equal("CREATE TYPE dbo.obj_001 FROM varchar(10);\nGO\nDECLARE @c dbo.obj_001, @n sysname, @h hierarchyid;", esito.Testo);
+        Assert.Empty(esito.Avvisi);
     }
 
     // --- temporanee e profilo ---

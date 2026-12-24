@@ -30,6 +30,9 @@ public sealed class StatoApp(OpzioniApp opzioni, IProtezioneDati protezione)
     private readonly string _fileImpostazioni = Path.Combine(opzioni.CartellaDati, "impostazioni.json");
     private readonly SemaphoreSlim _una = new(1, 1);
     private List<ProfiloSalvato> _profili = [];
+
+    // Gli ultimi script anonimizzati, per profilo: al ritorno dice quali commenti c'erano davvero.
+    private readonly Dictionary<Guid, string> _ultimoTesto = [];
     private Guid? _correnteId;
 
     public event Action? Cambiato;
@@ -175,8 +178,17 @@ public sealed class StatoApp(OpzioniApp opzioni, IProtezioneDati protezione)
     {
         var profilo = _profili.FirstOrDefault(p => p.Profilo.Id == id);
         if (profilo is null) return;
-        profilo.Mappa.Rigenera();
-        await SalvaFileAsync(profilo);
+        await _una.WaitAsync(); // mai mentre un'anonimizzazione sta usando la stessa mappa
+        try
+        {
+            profilo.Mappa.Rigenera();
+            _ultimoTesto.Remove(id);
+            await Task.Run(() => _archivio.Salva(profilo));
+        }
+        finally
+        {
+            _una.Release();
+        }
         if (id == _correnteId)
         {
             Anonimizzato = null;
@@ -213,17 +225,22 @@ public sealed class StatoApp(OpzioniApp opzioni, IProtezioneDati protezione)
             Occupato = true;
             Cambiato?.Invoke();
 
+            // Una copia delle regole: nel frattempo l'utente può cambiarle nella pagina Profili.
+            var regole = corrente.Profilo.Copia();
+            var schema = corrente.Schema;
             var sessione = await Task.Run(() =>
             {
-                var risultato = AnonimizzatoreScript.Anonimizza(script, corrente.Profilo, corrente.Mappa, corrente.Schema);
-                var testo = TestoPerIA.Componi(risultato, corrente.Mappa, corrente.Schema, corrente.Profilo);
-                var schemaAllegato = corrente.Schema is null ? null : SchemaAnonimizzato.Genera(
-                    corrente.Schema, risultato.Script.Where(s => s.Testo is not null).Select(s => s.Testo!), corrente.Profilo, corrente.Mappa);
-                var controllo = ControlloAntiFuga.Verifica(script, risultato, corrente.Mappa, corrente.Profilo, schemaAllegato);
+                var risultato = AnonimizzatoreScript.Anonimizza(script, regole, corrente.Mappa, schema);
+                var testo = TestoPerIA.Componi(risultato, corrente.Mappa, schema, regole);
+                var schemaAllegato = schema is null ? null : SchemaAnonimizzato.Genera(
+                    schema, risultato.Script.Where(s => s.Testo is not null).Select(s => s.Testo!), regole, corrente.Mappa);
+                var controllo = ControlloAntiFuga.Verifica(script, risultato, corrente.Mappa, regole, schemaAllegato);
                 _archivio.Salva(corrente); // la mappa è cresciuta: i nomi nuovi devono restare
                 return new SessioneAnonimizzazione(script, risultato, testo, controllo, corrente.Profilo.Id);
             });
             Anonimizzato = sessione;
+            // Solo gli script: la legenda cita /* c001 */ come esempio.
+            _ultimoTesto[corrente.Profilo.Id] = string.Join('\n', sessione.Risultato.Script.Select(x => x.Testo));
         }
         finally
         {
@@ -246,7 +263,8 @@ public sealed class StatoApp(OpzioniApp opzioni, IProtezioneDati protezione)
         {
             Occupato = true;
             Cambiato?.Invoke();
-            var risultato = await Task.Run(() => new DeAnonimizzatore(corrente.Mappa).DeAnonimizza(risposta));
+            var inviato = _ultimoTesto.GetValueOrDefault(corrente.Profilo.Id, "");
+            var risultato = await Task.Run(() => new DeAnonimizzatore(corrente.Mappa).DeAnonimizza(risposta, inviato));
             Ripristinato = new SessioneRipristino(risposta, risultato, corrente.Profilo.Id);
         }
         finally

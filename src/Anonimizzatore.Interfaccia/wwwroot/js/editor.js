@@ -71,7 +71,7 @@ function registraTsql(monaco) {
   if (monaco.languages.getLanguages().some((l) => l.id === 'tsql')) return;
   monaco.languages.register({ id: 'tsql', extensions: ['.sql'], aliases: ['T-SQL', 'tsql'] });
 
-  const nomeAnonimo = /\b(?:srv|db|sch|dom|tbl|vw|usp|fn|trg|usr|rol|job|ix|pk|fk|df|ck|uq|al|dir|file|ip)_\d+\b/;
+  const nomeAnonimo = /\b(?:srv|db|sch|dom|ag|obj|txt|tbl|vw|usp|fn|trg|usr|rol|job|ix|pk|fk|df|ck|uq|al|dir|file|ip)_\d+\b/;
   const colonnaAnonima = /\bcol_[a-z][a-z0-9]*(?:_\d+)?_\d{3,}\b/;
   const variabileAnonima = /@[vp]_[a-z][a-z0-9]*(?:_\d+)?_\d{3,}\b/;
   const temporanea = /##?tmp_\d+\b/;
@@ -111,7 +111,12 @@ function registraTsql(monaco) {
         [/[/*]/, 'comment'],
       ],
       stringa: [
-        [/[^']+/, 'string'],
+        [/<password>/, 'segnaposto'],
+        [nomeAnonimo, 'nome-anonimo'],
+        [colonnaAnonima, 'nome-anonimo'],
+        [/[\w$@]+/, 'string'],
+        [/[^'\w$@<]+/, 'string'],
+        [/</, 'string'],
         [/''/, 'string.escape'],
         [/'/, 'string', '@pop'],
       ],
@@ -182,10 +187,11 @@ export function applicaTema() {
       'editorIndentGuide.background1': v('--border-subtle'),
       'scrollbarSlider.background': conAlfa(v('--text-secondary'), contrasto ? 0x99 : 0x55),
       'scrollbarSlider.hoverBackground': conAlfa(v('--text-secondary'), 0x88),
-      'diffEditor.insertedTextBackground': conAlfa(v('--status-success'), 0x33),
-      'diffEditor.removedTextBackground': conAlfa(v('--status-error'), 0x33),
-      'diffEditor.insertedLineBackground': conAlfa(v('--status-success'), 0x1a),
-      'diffEditor.removedLineBackground': conAlfa(v('--status-error'), 0x1a),
+      // Leggeri: sopra ci sta il grigio dei commenti, che deve restare leggibile (contrasto 4,5:1).
+      'diffEditor.insertedTextBackground': conAlfa(v('--status-success'), 0x22),
+      'diffEditor.removedTextBackground': conAlfa(v('--status-error'), 0x22),
+      'diffEditor.insertedLineBackground': conAlfa(v('--status-success'), 0x12),
+      'diffEditor.removedLineBackground': conAlfa(v('--status-error'), 0x12),
       'diffEditor.border': v('--border-subtle'),
     },
   });
@@ -259,7 +265,7 @@ export function mettiAFuoco(id) {
 // ---------------------------------------------------------------------------------------------------------------
 // Confronto affiancato
 
-export async function creaConfronto(elemento, originale, modificato) {
+export async function creaConfronto(elemento, originale, modificato, etichettaOriginale, etichettaModificato) {
   const monaco = await caricaMonaco();
   const id = prossimoId++;
 
@@ -274,6 +280,8 @@ export async function creaConfronto(elemento, originale, modificato) {
     renderIndicators: true,
     useInlineViewWhenSpaceIsLimited: false,
   });
+  diff.getOriginalEditor().updateOptions({ ariaLabel: etichettaOriginale });
+  diff.getModifiedEditor().updateOptions({ ariaLabel: etichettaModificato });
   const modelloOriginale = monaco.editor.createModel(originale ?? '', 'tsql');
   const modelloModificato = monaco.editor.createModel(modificato ?? '', 'tsql');
   diff.setModel({ original: modelloOriginale, modified: modelloModificato });

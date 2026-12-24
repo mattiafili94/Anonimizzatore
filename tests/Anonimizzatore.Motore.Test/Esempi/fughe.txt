@@ -1,0 +1,100 @@
+SELECT 1 FROM dbo.ZqT WHERE db_id('ZqDb')=1
+IF OBJECT_ID('dbo.ZqT') IS NOT NULL PRINT 1
+IF OBJECT_ID(N'ZqDb.dbo.ZqT','U') IS NOT NULL PRINT 1
+EXEC sp_rename 'dbo.ZqT', 'ZqT2'
+EXEC sp_rename 'dbo.ZqT.Col', 'Col2', 'COLUMN'
+EXEC sp_helptext 'dbo.ZqProc'
+EXEC sp_spaceused N'dbo.ZqT'
+EXEC sp_recompile 'ZqT'
+SELECT COL_LENGTH('dbo.ZqT','Col')
+SELECT IDENT_CURRENT('dbo.ZqT')
+SELECT OBJECTPROPERTY(OBJECT_ID('ZqT'),'IsTable')
+SELECT SCHEMA_ID('ZqSch'), USER_ID('ZqUser'), SUSER_ID('ZqLogin'), SUSER_SID('ZqDom\ZqUser')
+DBCC CHECKIDENT('dbo.ZqT', RESEED, 0)
+DBCC CHECKTABLE('dbo.ZqT')
+DBCC SHOW_STATISTICS('dbo.ZqT', IX_a)
+SELECT * FROM sys.tables WHERE name = 'ZqT'
+SELECT * FROM sys.databases WHERE name = N'ZqDb'
+SELECT * FROM sys.databases WHERE name IN ('ZqDb','ZqDb2')
+SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'ZqT'
+SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'ZqSch'
+SELECT * FROM msdb.dbo.sysjobs WHERE name = 'ZqJob'
+CREATE SYNONYM dbo.ZqSyn FOR ZqSrv.ZqDb.dbo.ZqT
+CREATE SEQUENCE dbo.ZqSeq AS int START WITH 1
+SELECT NEXT VALUE FOR dbo.ZqSeq
+CREATE TYPE dbo.ZqType FROM varchar(20)
+CREATE TYPE dbo.ZqTT AS TABLE (a int)
+DECLARE @t dbo.ZqTT
+CREATE TABLE dbo.ZqT (a int) ON [ZqFg]
+ALTER DATABASE ZqDb ADD FILEGROUP ZqFg
+CREATE PARTITION FUNCTION ZqPf (int) AS RANGE LEFT FOR VALUES (1)
+CREATE PARTITION SCHEME ZqPs AS PARTITION ZqPf ALL TO ([PRIMARY])
+CREATE CERTIFICATE ZqCert WITH SUBJECT = 'ZqSubject'
+CREATE CREDENTIAL ZqCred WITH IDENTITY = 'ZqDom\ZqUser', SECRET = 'Segreta1'
+CREATE SYMMETRIC KEY ZqKey WITH ALGORITHM = AES_256 ENCRYPTION BY CERTIFICATE ZqCert
+OPEN SYMMETRIC KEY ZqKey DECRYPTION BY CERTIFICATE ZqCert
+CREATE DATABASE AUDIT SPECIFICATION ZqAud FOR SERVER AUDIT ZqAudS ADD (SELECT ON dbo.ZqT BY public)
+CREATE EVENT SESSION ZqXe ON SERVER ADD EVENT sqlserver.sql_batch_completed
+CREATE ASSEMBLY ZqAsm FROM 'C:\ZqDir\ZqFile.dll'
+CREATE QUEUE dbo.ZqQueue
+CREATE SERVICE ZqSvc ON QUEUE dbo.ZqQueue
+CREATE FULLTEXT CATALOG ZqFt
+CREATE XML SCHEMA COLLECTION dbo.ZqXsd AS '<a/>'
+CREATE DATABASE ZqDb ON (NAME = ZqLog, FILENAME = 'D:\Data\ZqDb.mdf')
+CREATE DATABASE ZqSnap ON (NAME = ZqLog, FILENAME = 'D:\Data\ZqSnap.ss') AS SNAPSHOT OF ZqDb
+CREATE ENDPOINT ZqEp STATE=STARTED AS TCP (LISTENER_PORT=5022) FOR DATABASE_MIRRORING (ROLE=ALL)
+SELECT * FROM OPENROWSET('MSDASQL','ZqSrv';'ZqUser';'Segreta1','SELECT * FROM ZqDb.dbo.ZqT')
+SELECT * FROM OPENROWSET('SQLNCLI','Server=ZqSrv;UID=ZqUser;PWD=Segreta1','SELECT 1')
+SELECT * FROM OPENDATASOURCE('SQLNCLI','Data Source=ZqSrv;User ID=ZqUser;Password=Segreta1').ZqDb.dbo.ZqT
+SELECT * FROM OPENQUERY(ZqSrv, 'SELECT * FROM ZqDb.dbo.ZqT')
+EXEC ('SELECT * FROM ZqT') AT ZqSrv
+EXEC sp_serveroption 'ZqSrv','rpc out','true'
+EXEC sp_addlinkedsrvlogin 'ZqSrv','false',NULL,'ZqUser','Segreta1'
+EXEC sp_attach_db 'ZqDb','D:\Data\ZqDb.mdf'
+EXEC sp_detach_db 'ZqDb'
+EXEC sp_dboption 'ZqDb','read only','true'
+EXEC sp_renamedb 'ZqDb','ZqDb2'
+EXEC msdb.dbo.sp_send_dbmail @profile_name='ZqMail', @recipients='a@zqcorp.it', @subject='x', @query='SELECT * FROM ZqDb.dbo.ZqT'
+EXEC msdb.dbo.sysmail_add_account_sp @account_name='ZqAcc', @email_address='a@zqcorp.it', @mailserver_name='smtp.zqcorp.it', @username='ZqUser', @password='Segreta1'
+EXEC msdb.dbo.sp_add_operator @name='ZqOp', @email_address='a@zqcorp.it'
+EXEC msdb.dbo.sp_add_schedule @schedule_name='ZqSched'
+EXEC msdb.dbo.sp_add_proxy @proxy_name='ZqProxy', @credential_name='ZqCred'
+EXEC sp_addextendedproperty 'MS_Description','Tabella di Zqcliente','SCHEMA','dbo','TABLE','ZqT'
+DISABLE TRIGGER dbo.ZqTrg ON dbo.ZqT
+ALTER TABLE dbo.ZqT DISABLE TRIGGER ZqTrg
+ALTER TABLE dbo.ZqT CHECK CONSTRAINT FK_a
+ALTER TABLE dbo.ZqT SWITCH TO dbo.ZqT2
+ALTER SCHEMA ZqSch TRANSFER dbo.ZqT
+ALTER INDEX ALL ON ZqSch.ZqT REBUILD
+DROP INDEX ZqT.IX_a
+SET IDENTITY_INSERT dbo.ZqT ON
+BULK INSERT dbo.ZqT FROM 'C:\ZqDir\ZqFile.csv'
+TRUNCATE TABLE ZqDb..ZqT
+CREATE TRIGGER dbo.ZqTrg ON dbo.ZqT AFTER INSERT AS SELECT * FROM inserted
+SELECT dbo.ZqFn(1), ZqSch.ZqFn2(a) FROM ZqT
+SELECT ZqT.Col FROM ZqT
+WITH Cte AS (SELECT 1 a) MERGE dbo.ZqT AS t USING Cte s ON t.a=s.a WHEN MATCHED THEN DELETE;
+SELECT * FROM dbo.ZqT WITH (INDEX(IX_ZqT))
+SELECT * FROM ZqT FOR SYSTEM_TIME AS OF '2020-01-01'
+CREATE TABLE dbo.ZqT (a int, s datetime2 GENERATED ALWAYS AS ROW START, e datetime2 GENERATED ALWAYS AS ROW END, PERIOD FOR SYSTEM_TIME(s,e)) WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = dbo.ZqHist))
+EXEC xp_cmdshell 'net use \\ZqSrv\ZqShare /user:ZqDom\ZqUser Segreta1'
+EXEC xp_cmdshell 'sqlcmd -S ZqSrv -UZqUser -PSegreta1 -Q "SELECT 1"'
+EXEC xp_cmdshell 'bcp ZqDb.dbo.ZqT out C:\ZqDir\f.csv -T'
+DECLARE @s nvarchar(max) = N'SELECT * FROM ' + QUOTENAME('ZqT')
+KILL 55; ALTER LOGIN ZqLogin WITH PASSWORD = N'Segreta1' OLD_PASSWORD = N'Segreta2'
+BACKUP CERTIFICATE ZqCert TO FILE = 'C:\ZqDir\c.cer' WITH PRIVATE KEY (FILE='C:\ZqDir\k.pvk', ENCRYPTION BY PASSWORD='Segreta1')
+SELECT * FROM a WHERE PWDCOMPARE('Segreta1', h) = 1
+SELECT ENCRYPTBYPASSPHRASE('Segreta1', 'x')
+EXEC sp_setapprole 'ZqRole', 'Segreta1'
+CREATE SECURITY POLICY ZqSch.ZqPol ADD FILTER PREDICATE dbo.ZqFn(a) ON dbo.ZqT
+EXEC sp_configure 'show advanced options', 1; EXEC ZqProc
+IF EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[ZqSch].[ZqT]') AND type = 'U') DROP TABLE [ZqSch].[ZqT]
+ADD SENSITIVITY CLASSIFICATION TO dbo.ZqT.Col WITH (LABEL='x')
+EXEC xp_cmdshell 'powershell -Command "Invoke-Sqlcmd -ServerInstance ZqSrv -Database ZqDb -Username ZqU -Password Segreta1"'
+EXEC xp_cmdshell 'powershell -File x.ps1 -Path 10'
+EXEC xp_cmdshell 'sqlcmd -S ZqSrv -d ZqDb -Q "SELECT * FROM dbo.ZqNuova WHERE a = 1"'
+EXEC xp_cmdshell 'net use Z: \\ZqSrv\ZqShare Segreta1 /user:ZqDom\ZqUser /persistent:yes'
+CREATE CERTIFICATE ZqC WITH SUBJECT = 'Certificato Zq Spa'
+DECLARE @t dbo.ZqTipo; CREATE TYPE dbo.ZqTipo FROM varchar(10)
+EXEC('SELECT 1 /* l''ordine */ FROM ZqT -- fine')
+EXEC('EXEC(''SELECT 1 /* l''''ordine */ FROM ZqT -- fine'')')

@@ -19,6 +19,16 @@ public partial class App : Application
             return;
         }
 
+        // Un errore imprevisto non deve chiudere l'app di colpo: gli script negli editor non sono salvati su disco.
+        DispatcherUnhandledException += (_, errore) =>
+        {
+            errore.Handled = true;
+            MessageBox.Show(
+                "Si è verificato un errore imprevisto:\n\n" + errore.Exception.Message +
+                "\n\nSe l'app non risponde più, copia gli script che ti servono e riavviala. I profili sono salvati.",
+                "Anonimizzatore T-SQL", MessageBoxButton.OK, MessageBoxImage.Error);
+        };
+
         new MainWindow().Show();
     }
 
