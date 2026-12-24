@@ -162,10 +162,12 @@ internal static partial class AnonimizzatoreDocumenti
     {
         var opzioni = new XmlWriterSettings
         {
-            OmitXmlDeclaration = documento.Declaration is null, NewLineHandling = NewLineHandling.Entitize, NewLineChars = "\n",
+            OmitXmlDeclaration = true, NewLineHandling = NewLineHandling.Entitize, NewLineChars = "\n",
             CheckCharacters = false, Indent = aCapo,
         };
-        var sb = new StringBuilder();
+        // La dichiarazione si scrive a mano: XmlWriter metterebbe la codifica della memoria (utf-16) al posto di quella del documento.
+        var sb = new StringBuilder(documento.Declaration?.ToString());
+        if (aCapo && sb.Length > 0) sb.Append('\n');
         using (var scrittore = XmlWriter.Create(sb, opzioni)) documento.Save(scrittore);
         return sb.ToString();
     }

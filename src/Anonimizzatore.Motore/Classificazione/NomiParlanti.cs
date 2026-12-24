@@ -34,17 +34,21 @@ public static class NomiParlanti
     private static readonly HashSet<string> Escludi =
         ["path", "dir", "folder", "file", "cartella", "percorso", "url", "mail", "email", "note", "nota", "desc", "descr", "description", "msg", "message", "text", "testo", "list", "elenco"];
 
+    // @user_sql, @DbQuery, @JobCmd: l'ultima parola dice che dentro c'è del codice, non il nome di un utente o di un database.
+    private static readonly HashSet<string> Codice = ["sql", "tsql", "query", "stmt", "statement", "cmd", "command", "comando"];
+
     /// <summary>Il contenuto di una variabile o di una colonna, dal nome (con o senza <c>@</c>).</summary>
     public static Contenuto Da(string nome)
     {
         var parole = Parole.Dividi(nome.TrimStart('@'));
-        if (parole.Count == 0 || parole.Any(Escludi.Contains)) return Contenuto.Nessuno;
+        if (parole.Count == 0 || parole.Any(Escludi.Contains) || Codice.Contains(parole[^1])) return Contenuto.Nessuno;
         bool Ha(HashSet<string> insieme) => parole.Any(insieme.Contains);
 
         if (Ha(Password)) return Contenuto.Password;
-        if (Ha(Job)) return Contenuto.Job;
         if (Ha(Schema)) return Contenuto.Schema;
-        if (Ha(Login)) return Contenuto.Login;
+        if (Ha(Login)) return Contenuto.Login; // anche @JobOwner
+        // @JobName, @NomeJob: ma @JobCategory e @JobSubsystem ('CmdExec') non sono il nome di un job.
+        if (Ha(Job)) return parole[^1] is "job" or "name" or "nome" ? Contenuto.Job : Contenuto.Nessuno;
         if (Ha(Server)) return Contenuto.Server;
         if (Ha(Database)) return Contenuto.Database;
         return Contenuto.Nessuno;

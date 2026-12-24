@@ -64,6 +64,28 @@ public sealed partial class Classificatore
             }
     }
 
+    private static readonly HashSet<string> ParolePassword = new(NomeSql.Confronto) { "PASSWORD", "OLD_PASSWORD", "MEDIAPASSWORD", "PWD", "SECRET" };
+
+    /// <summary>
+    /// <c>PASSWORD = '...'</c>, <c>SECRET = '...'</c>, <c>[Password] = N'...'</c> ovunque compaiano. Lo si guarda nei token e non nell'albero, così vale
+    /// per ogni istruzione, anche rara (<c>OPEN MASTER KEY</c>, <c>BACKUP SERVICE MASTER KEY</c>, <c>COPY INTO</c>...).
+    /// </summary>
+    internal static void SegretiNeiToken(IList<TSqlParserToken> token, Action<int> trovato)
+    {
+        var eParola = false;   // l'ultimo token era una delle parole
+        var eUguale = false;   // ... seguita da "="
+        for (var i = 0; i < token.Count; i++)
+        {
+            var t = token[i];
+            if (t.TokenType is TSqlTokenType.WhiteSpace or TSqlTokenType.SingleLineComment or TSqlTokenType.MultilineComment) continue;
+            if (eUguale && (t.TokenType == TSqlTokenType.HexLiteral
+                            || (t.TokenType is TSqlTokenType.AsciiStringLiteral or TSqlTokenType.UnicodeStringLiteral && t.Text.TrimStart('N', 'n').Length > 2)))
+                trovato(i);
+            eUguale = eParola && t.TokenType == TSqlTokenType.EqualsSign;
+            eParola = t.TokenType is TSqlTokenType.Identifier or TSqlTokenType.QuotedIdentifier && ParolePassword.Contains(NomeSql.Normalizza(t.Text));
+        }
+    }
+
     /// <summary>Il secondo argomento di <c>OBJECT_ID</c> (<c>'U'</c>, <c>'P'</c>...): che tipo di oggetto è.</summary>
     private static Ruolo? RuoloDaTipo(string tipo) => tipo.Trim().ToUpperInvariant() switch
     {
@@ -92,6 +114,7 @@ public sealed partial class Classificatore
         Ruolo.Server or Ruolo.LinkedServer => ListeBase.ServerLocale(nome),
         Ruolo.Schema => ListeBase.SchemaPredefinito(nome),
         Ruolo.Login or Ruolo.Utente or Ruolo.RuoloDb => ListeBase.PrincipaleDiSistema(nome),
+        Ruolo.Oggetto => OggettoPredefinito(nome),
         _ => ListeBase.OggettoDiSistema(ruolo, nome, null),
     };
 
@@ -124,10 +147,12 @@ public sealed partial class Classificatore
                 -2 => Ruolo.Database,
                 _ => Ruolo.LinkedServer,
             };
-            var sistema = i == oggetto ? inDbSistema || ListeBase.OggettoDiSistema(r, nomi[i], schema)
-                : i < oggetto && DiSistema(r, nomi[i]);
+            var sistema = SoloSimboli(nomi[i]) ? true
+                : i == oggetto ? inDbSistema || (r == Ruolo.Oggetto && OggettoPredefinito(nomi[i])) || ListeBase.OggettoDiSistema(r, nomi[i], schema)
+                : i < oggetto && (DiSistema(r, nomi[i]) || (i == oggetto - 1 && i > 0 && ListeBase.SchemaDiSistemaIn(nomi[i - 1])));
+            var apici = NomeInStringa.Apici(testi[i].TrimStart());
             parti.Add(new ParteDiNome(testi[i],
-                new NomeTrovato(s.FirstTokenIndex, r, nomi[i], NomeInStringa.Apici(testi[i]), sistema)));
+                new NomeTrovato(s.FirstTokenIndex, r, apici == QuoteType.NotQuoted ? testi[i] : nomi[i], apici, sistema)));
         }
         _nomiInStringa.TryAdd(s.FirstTokenIndex, new NomeInStringa(s.FirstTokenIndex, parti));
     }

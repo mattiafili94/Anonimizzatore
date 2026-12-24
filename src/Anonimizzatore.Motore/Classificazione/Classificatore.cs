@@ -39,7 +39,10 @@ public sealed record RisultatoClassificazione(
     /// <summary>Le stringhe che sono per intero il nome di un oggetto, anche a più parti (<c>OBJECT_ID('dbo.Ordini')</c>).</summary>
     public IReadOnlyList<NomeInStringa> NomiInStringa { get; init; } = [];
 
-    /// <summary>Identificatori che nessuna regola ha riconosciuto: restano in chiaro e vanno segnalati.</summary>
+    /// <summary>Le stringhe che sono espressioni XQuery (argomenti di <c>value</c>, <c>nodes</c>...): non contengono percorsi di file.</summary>
+    public IReadOnlySet<int> XQuery { get; init; } = new HashSet<int>();
+
+    /// <summary>Identificatori che nessuna regola ha riconosciuto: sono tra i <see cref="Nomi"/> come oggetti, e vanno segnalati.</summary>
     public IReadOnlyList<(string Nome, int Riga)> NonRiconosciuti { get; init; } = [];
 }
 
@@ -71,10 +74,12 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
     }
 
     /// <summary>Classifica i nomi e i segreti di uno script, in ordine di posizione nel testo.</summary>
-    public static RisultatoClassificazione Classifica(TSqlFragment albero, Conoscenza conoscenza, PreAnalisi pre)
+    public static RisultatoClassificazione Classifica(TSqlFragment albero, Conoscenza conoscenza, PreAnalisi pre, IReadOnlySet<string>? aliasAltrove = null)
     {
-        var c = new Classificatore(conoscenza, pre);
+        var c = new Classificatore(conoscenza, pre) { _aliasAltrove = aliasAltrove };
         albero.Accept(c);
+        SegretiNeiToken(albero.ScriptTokenStream, i => c._segreti.TryAdd(i, new Segreto(i, TipoSegreto.Password)));
+        c.AggiungiNonRiconosciuti();
         return new RisultatoClassificazione(
             [.. c._trovati.Values.OrderBy(n => n.IndiceToken)], c._avvisi, [.. c._segreti.Values.OrderBy(s => s.IndiceToken)],
             [.. c._comandi.Order()])
@@ -82,7 +87,8 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
             // Una stringa già riconosciuta in un altro modo (nome semplice, password) vince.
             NomiInStringa = [.. c._nomiInStringa.Values.OrderBy(n => n.IndiceToken)
                 .Where(n => !c._trovati.ContainsKey(n.IndiceToken) && !c._segreti.ContainsKey(n.IndiceToken))],
-            NonRiconosciuti = c.NonRiconosciuti(),
+            XQuery = c._xquery,
+            NonRiconosciuti = c._nonRiconosciuti,
         };
     }
 
@@ -120,7 +126,7 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
             case FunctionStatementBody n: Preved(n.Name, Ruolo.Funzione); break;
             case TriggerStatementBody n: Preved(n.Name, Ruolo.Trigger); break;
             case CreateSchemaStatement n:
-                Aggiungi(n.Name, Ruolo.Schema, ListeBase.SchemaPredefinito(n.Name.Value));
+                if (n.Name is not null) Aggiungi(n.Name, Ruolo.Schema, ListeBase.SchemaPredefinito(n.Name.Value)); // CREATE SCHEMA AUTHORIZATION x
                 PrincipaleAmbiguo(n.Owner);
                 break;
             case CreateDatabaseStatement n:
@@ -132,7 +138,16 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
 
             // --- riferimenti a oggetti ---
             case ExecutableProcedureReference n: ChiamataProcedura(n); break;
+            case SchemaObjectFunctionTableReference n when EMetodoNodes(n.SchemaObject): // FROM t CROSS APPLY t.Dati.nodes('/a') x(n)
+                var parti = n.SchemaObject.Identifiers;
+                _ignorati.Add(n.SchemaObject);
+                Parola(parti[^1]);
+                Qualificatori([.. parti.SkipLast(2)]);
+                Aggiungi(parti[^2], Ruolo.Colonna, sistema: false);
+                XQuery(n.Parameters);
+                break;
             case SchemaObjectFunctionTableReference n: Preved(n.SchemaObject, Ruolo.Funzione); break;
+            case VariableMethodCallTableReference n: Parola(n.MethodName); XQuery(n.Parameters); break;
             case OpenQueryTableReference n when n.LinkedServer is not null:
                 Aggiungi(n.LinkedServer, Ruolo.LinkedServer, sistema: false);
                 break;
@@ -144,6 +159,9 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
             case FunctionCall n: ChiamataFunzione(n); break;
 
             // --- colonne ---
+            case ColumnReferenceExpression { ColumnType: not ColumnType.Regular, MultiPartIdentifier: { Identifiers.Count: > 0 } pseudo }: // c.$node_id, t.$IDENTITY
+                Qualificatori([.. pseudo.Identifiers.Where(i => !i.Value.StartsWith('$'))]);
+                break;
             case ColumnReferenceExpression { ColumnType: ColumnType.Regular, MultiPartIdentifier: { Identifiers.Count: > 0 } mp }:
                 Qualificatori([.. mp.Identifiers.SkipLast(1)]);
                 Aggiungi(mp.Identifiers[^1], Ruolo.Colonna, sistema: false);
@@ -435,6 +453,8 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
     private void ValoreDaNome(string? nomeVariabile, ScalarExpression? valore)
     {
         if (nomeVariabile is null || valore is not StringLiteral s || s.Value.Length == 0) return;
+        // sp_getapplock @LockOwner = 'Session': una parola di SQL Server, non un utente.
+        if (nomeVariabile.Equals("@LockOwner", StringComparison.OrdinalIgnoreCase)) return;
         var contenuto = NomiParlanti.Da(nomeVariabile);
         if (contenuto == Contenuto.Password) { NascondiSegreto(s, TipoSegreto.Password); return; }
         DaContenuto(s, contenuto);
@@ -531,15 +551,22 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
 
     private void Stringa(Literal? letterale, Ruolo ruolo, bool sistema)
     {
-        if (letterale is not StringLiteral { FirstTokenIndex: >= 0 } s || s.Value.Length == 0
+        if (letterale is not StringLiteral { FirstTokenIndex: >= 0 } s || string.IsNullOrWhiteSpace(s.Value)
             || s.Value.Contains("$(", StringComparison.Ordinal)) return;
+        if (!PuoEssereUnNome(s.Value)) return;
         _trovati.TryAdd(s.FirstTokenIndex,
-            new NomeTrovato(s.FirstTokenIndex, ruolo, s.Value, QuoteType.NotQuoted, sistema, DaStringa: true));
+            new NomeTrovato(s.FirstTokenIndex, ruolo, s.Value, QuoteType.NotQuoted, sistema || SoloSimboli(s.Value), DaStringa: true));
     }
+
+    /// <summary>Un nome di SQL Server ha al massimo 128 caratteri e sta su una riga: una stringa più lunga è un testo o del SQL.</summary>
+    internal static bool PuoEssereUnNome(string valore) => valore.Length <= 128 && !valore.AsSpan().ContainsAny('\r', '\n');
+
+    /// <summary><c>'?'</c> di sp_MSforeachdb, <c>'%'</c>: segnaposto e jolly, non nomi.</summary>
+    private static bool SoloSimboli(string nome) => !nome.Any(char.IsLetterOrDigit);
 
     private void NascondiSegreto(Literal? letterale, TipoSegreto tipo)
     {
-        if (letterale is { FirstTokenIndex: >= 0 })
+        if (letterale is { FirstTokenIndex: >= 0, Value.Length: > 0 })
             _segreti.TryAdd(letterale.FirstTokenIndex, new Segreto(letterale.FirstTokenIndex, tipo));
     }
 
@@ -621,7 +648,8 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
 
         if (nome.ServerIdentifier is { } server) Aggiungi(server, Ruolo.LinkedServer, sistema: false);
         if (nome.DatabaseIdentifier is { } db) AggiungiDatabase(db);
-        if (nome.SchemaIdentifier is { } sch) Aggiungi(sch, Ruolo.Schema, ListeBase.SchemaPredefinito(sch.Value));
+        if (nome.SchemaIdentifier is { } sch)
+            Aggiungi(sch, Ruolo.Schema, ListeBase.SchemaPredefinito(sch.Value) || ListeBase.SchemaDiSistemaIn(nome.DatabaseIdentifier?.Value));
 
         Ruolo ruolo;
         if (baseId.Value.StartsWith('#')) ruolo = Ruolo.Temporanea;
@@ -633,13 +661,42 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
         Aggiungi(baseId, ruolo, inDbSistema || ListeBase.OggettoDiSistema(ruolo, baseId.Value, schema));
     }
 
+    private readonly HashSet<int> _xquery = [];
+
+    /// <summary>Gli argomenti di <c>value</c>, <c>nodes</c>, <c>exist</c>...: espressioni XQuery (<c>//deadlock/victim-list</c>), non percorsi di file.</summary>
+    private void XQuery(IEnumerable<ScalarExpression> argomenti)
+    {
+        foreach (var s in argomenti.OfType<StringLiteral>().Where(s => s.FirstTokenIndex >= 0)) _xquery.Add(s.FirstTokenIndex);
+    }
+
+    /// <summary><c>t.Dati.nodes('...')</c>: il metodo del tipo xml, non una funzione <c>nodes</c> di uno schema.</summary>
+    private static bool EMetodoNodes(SchemaObjectName nome) =>
+        nome.Identifiers.Count >= 2 && nome.BaseIdentifier.Value.Equals("nodes", StringComparison.OrdinalIgnoreCase)
+        && !ListeBase.SchemaPredefinito(nome.Identifiers[^2].Value);
+
     private void ChiamataFunzione(FunctionCall chiamata)
     {
         ArgomentiFunzione(chiamata);
 
+        if (chiamata.CallTarget is ExpressionCallTarget or UserDefinedTypeCallTarget && chiamata.FunctionName is { } metodo
+            && ListeBase.MetodoDiOggetto(metodo.Value))
+        {
+            Parola(metodo); // @x.value('...', 'int'), geography::Point(...)
+            if (chiamata.CallTarget is ExpressionCallTarget) XQuery(chiamata.Parameters);
+        }
+
         // Solo le chiamate con prefisso (dbo.fnSconto(...)): senza prefisso sono funzioni predefinite (GETDATE...).
         if (chiamata.CallTarget is not MultiPartIdentifierCallTarget target || chiamata.FunctionName is null) return;
-        if (ListeBase.MetodoDiOggetto(chiamata.FunctionName.Value)) return;
+        if (ListeBase.MetodoDiOggetto(chiamata.FunctionName.Value))
+        {
+            // t.Dati.value(...), Dati.query(...): l'ultimo prefisso è la colonna, prima c'è la tabella.
+            var colonna = target.MultiPartIdentifier.Identifiers;
+            Parola(chiamata.FunctionName);
+            Qualificatori([.. colonna.SkipLast(1)]);
+            Aggiungi(colonna[^1], Ruolo.Colonna, sistema: false);
+            XQuery(chiamata.Parameters);
+            return;
+        }
 
         var prefissi = target.MultiPartIdentifier.Identifiers;
         var schema = prefissi[^1].Value;
@@ -662,6 +719,21 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
             return;
         }
 
+        // databases.name dopo FROM sys.databases: è la vista di sistema, non una tabella del cliente.
+        if (prefissi.Count == 1 && (_pre.DiSistema.Contains(ultimo.Value) || ListeBase.VistaDiCatalogo(ultimo.Value)) && !ENomeDiOggetto(ultimo.Value))
+        {
+            Aggiungi(ultimo, Ruolo.Tabella, sistema: true);
+            return;
+        }
+
+        // Nel SQL dinamico l'alias può essere dichiarato in un altro pezzo: qsq.query_id senza la sua FROM.
+        if (prefissi.Count == 1 && _aliasAltrove is not null && !ENomeDiOggetto(ultimo.Value)
+            && (_aliasAltrove.Contains(ultimo.Value) || SembraAlias(ultimo.Value)))
+        {
+            Aggiungi(ultimo, Ruolo.Alias, sistema: false);
+            return;
+        }
+
         var ruoloTabella = ultimo.Value.StartsWith('#') ? Ruolo.Temporanea : _conoscenza.RuoloComeTabella(ultimo.Value);
         var schema = prefissi.Count >= 2 ? prefissi[^2].Value : null;
         AggiungiPrefissi(prefissi, [ruoloTabella, Ruolo.Schema, Ruolo.Database, Ruolo.LinkedServer], schema);
@@ -677,7 +749,8 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
             var schema = i == 0 ? schemaPerSistema : null;
             var sistema = ruolo switch
             {
-                Ruolo.Schema => ListeBase.SchemaPredefinito(id.Value),
+                Ruolo.Schema => ListeBase.SchemaPredefinito(id.Value)
+                                || (i + 1 < prefissi.Count && ListeBase.SchemaDiSistemaIn(prefissi[^(i + 2)].Value)), // SSISDB.catalog
                 Ruolo.Database => ListeBase.DatabaseDiSistema(id.Value),
                 _ => ListeBase.OggettoDiSistema(ruolo, id.Value, schema),
             };
@@ -703,12 +776,17 @@ public sealed partial class Classificatore : TSqlFragmentVisitor
     private void Aggiungi(Identifier? id, Ruolo ruolo, bool sistema)
     {
         if (id is null || id.FirstTokenIndex < 0) return;
-        if (string.IsNullOrEmpty(id.Value)) return; // msdb..backupset: lo schema tra i due punti è vuoto
+        if (string.IsNullOrWhiteSpace(id.Value)) return; // msdb..backupset: lo schema tra i due punti è vuoto
         if (id.Value.Contains("$(", StringComparison.Ordinal)) return; // variabile SQLCMD: il nome vero è nella riga :setvar
-        _trovati.TryAdd(id.FirstTokenIndex, new NomeTrovato(id.FirstTokenIndex, ruolo, id.Value, id.QuoteType, sistema));
+        _trovati.TryAdd(id.FirstTokenIndex, new NomeTrovato(id.FirstTokenIndex, ruolo, id.Value, id.QuoteType, sistema || SoloSimboli(id.Value)));
     }
 
     /// <summary>Nome locale: alias, CTE o inserted/deleted. Se coincide con un oggetto vero non è considerato locale.</summary>
+    /// <summary>Gli alias dichiarati negli altri pezzi di SQL dello stesso script; <c>null</c> se questo non è SQL dinamico.</summary>
+    private IReadOnlySet<string>? _aliasAltrove;
+
+    private static bool SembraAlias(string nome) => nome.Length <= 4 && nome.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c));
+
     private bool ELocale(string nome) =>
         (_pre.Alias.Contains(nome) || _pre.Cte.Contains(nome) || NomiPseudoTabella.Contains(nome))
         && !ENomeDiOggetto(nome);

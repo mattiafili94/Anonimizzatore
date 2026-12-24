@@ -49,6 +49,14 @@ internal static partial class ElenchiInfrastruttura
         "srv", "dom", "ag", "txt", "dir", "ip", "mail", "sch", "tbl", "vw", "usp", "fn", "trg", "usr", "rol",
     };
 
+    /// <summary>
+    /// Un'etichetta di un host fatta di una parola qualsiasi (<c>api.fornitore.com</c>, <c>sql.acme.local</c>): dentro un host ha il suo nome
+    /// anonimo, ma altrove nel testo la stessa parola non è quel nome.
+    /// </summary>
+    public static bool ParolaComune(VoceMappa voce) =>
+        voce.Ruolo is Ruolo.Server or Ruolo.Dominio
+        && (ParoleGeneriche.Contains(voce.Originale) || voce.Originale.ToLowerInvariant() is "api" or "www" or "web" or "mail" or "info" or "smtp" or "ftp");
+
     public static readonly HashSet<string> DatabaseDiSistema = new(NomeSql.Confronto)
     {
         "master", "model", "msdb", "tempdb", "distribution", "mssqlsystemresource",
@@ -88,8 +96,16 @@ internal static partial class ElenchiInfrastruttura
     public static readonly HashSet<string> EtichetteCloud = new(NomeSql.Confronto)
     {
         "blob", "core", "windows", "database", "file", "queue", "table", "dfs", "web", "azure", "azurewebsites",
-        "azure-api", "azurecr", "amazonaws", "rds", "s3", "cloudapp", "cloudfront", "googleapis", "servicebus", "vault",
+        "azure-api", "azurecr", "amazonaws", "rds", "s3", "cloudapp", "cloudfront", "googleapis", "servicebus", "vault", "openai", "cognitiveservices",
     };
+
+    /// <summary>Siti pubblici che negli script compaiono come riferimento (documentazione, strumenti): non sono server del cliente.</summary>
+    [GeneratedRegex(@"^(?:(?:[\w\-]+\.)*(?:microsoft|msdn|technet)\.com" +
+        @"|(?:[\w\-]+\.)?(?:w3\.org|github\.com|githubusercontent\.com|stackoverflow\.com|stackexchange\.com|wikipedia\.org|hallengren\.com|sqlskills\.com" +
+        @"|brentozar\.com|firstresponderkit\.org|erikdarling\.com|erikdarlingdata\.com|whoisactive\.com|red-gate\.com|simple-talk\.com|mssqltips\.com" +
+        @"|sqlservercentral\.com|sqlblog\.org|sqlblog\.com|sommarskog\.se|sqlauthority\.com|opensource\.org|creativecommons\.org|gnu\.org|aka\.ms|tsqlt\.org))$",
+        RegexOptions.IgnoreCase)]
+    public static partial Regex SitoPubblico();
 
     /// <summary>Etichette tipiche di T-SQL che non sono mai parte di un host.</summary>
     public static readonly HashSet<string> EtichetteSql = new(NomeSql.Confronto)

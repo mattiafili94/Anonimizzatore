@@ -62,28 +62,17 @@ public static class ModalitaRiserva
         // Indici dei token che contano (senza spazi e commenti).
         var sig = Enumerable.Range(0, token.Count).Where(i => !Ignorabile(token[i])).ToList();
 
+        Classificatore.SegretiNeiToken(token, i => segreti[i] = new Segreto(i, TipoSegreto.Password));
+
         for (var k = 0; k < sig.Count; k++)
         {
             var idx = sig[k];
             var t = token[idx];
 
-            // Password e SID: PASSWORD = '...', SID = 0x...
-            if (k + 2 < sig.Count && token[sig[k + 1]].TokenType == TSqlTokenType.EqualsSign)
-            {
-                var valore = sig[k + 2];
-                var parola = t.Text;
-                var eStringa = token[valore].TokenType is TSqlTokenType.AsciiStringLiteral or TSqlTokenType.UnicodeStringLiteral;
-                var eEsadecimale = token[valore].TokenType == TSqlTokenType.HexLiteral;
-                if (parola.Equals("PASSWORD", StringComparison.OrdinalIgnoreCase) || parola.Equals("OLD_PASSWORD", StringComparison.OrdinalIgnoreCase)
-                    || parola.Equals("PWD", StringComparison.OrdinalIgnoreCase) || parola.Equals("SECRET", StringComparison.OrdinalIgnoreCase))
-                {
-                    if (eStringa || eEsadecimale) segreti[valore] = new Segreto(valore, TipoSegreto.Password);
-                }
-                else if (parola.Equals("SID", StringComparison.OrdinalIgnoreCase) && eEsadecimale)
-                {
-                    segreti[valore] = new Segreto(valore, TipoSegreto.Sid);
-                }
-            }
+            // SID = 0x... (le password le ha già trovate SegretiNeiToken)
+            if (k + 2 < sig.Count && token[sig[k + 1]].TokenType == TSqlTokenType.EqualsSign && token[sig[k + 2]].TokenType == TSqlTokenType.HexLiteral
+                && t.Text.Equals("SID", StringComparison.OrdinalIgnoreCase))
+                segreti[sig[k + 2]] = new Segreto(sig[k + 2], TipoSegreto.Sid);
 
             // @DBName = 'Vendite', DECLARE @pwd varchar(50) = '...': il nome della variabile dice che cosa contiene la stringa.
             if (EStringa(t) && k >= 2 && token[sig[k - 1]].TokenType == TSqlTokenType.EqualsSign && VariabilePrima(token, sig, k - 2) is { } variabile)
@@ -152,6 +141,17 @@ public static class ModalitaRiserva
                 continue;
             }
 
+            // FROM string_split(...), JOIN openjson(...): senza schema davanti è sempre una funzione di SQL Server. FROM inserted: in un trigger.
+            // ALTER DATABASE SCOPED CONFIGURATION, CREATE DATABASE AUDIT SPECIFICATION: parole chiave.
+            if (parti.Count == 1 && (
+                (precedente is TSqlTokenType.From or TSqlTokenType.Join && j + 1 < sig.Count && token[sig[j + 1]].TokenType == TSqlTokenType.LeftParenthesis)
+                || t.Text.ToLowerInvariant() is "inserted" or "deleted"
+                || (precedente == TSqlTokenType.Database && t.Text.ToUpperInvariant() is "SCOPED" or "AUDIT" or "ENCRYPTION")))
+            {
+                k = j;
+                continue;
+            }
+
             if (Contesti.TryGetValue(precedente, out var ruoloUltima))
             {
                 ClassificaNomeDiOggetto(token, parti, ruoloUltima, conoscenza, nomi);
@@ -192,7 +192,7 @@ public static class ModalitaRiserva
     private static void ConRuolo(TSqlParserToken t, int indice, Ruolo ruolo, Dictionary<int, NomeTrovato> nomi)
     {
         var valore = NomeDaStringa(t.Text);
-        if (valore.Length == 0 || valore.Contains("$(", StringComparison.Ordinal)) return;
+        if (string.IsNullOrWhiteSpace(valore) || valore.Contains("$(", StringComparison.Ordinal) || !Classificatore.PuoEssereUnNome(valore)) return;
         nomi.TryAdd(indice, new NomeTrovato(indice, ruolo, valore, QuoteType.NotQuoted, Classificatore.DiSistema(ruolo, valore), DaStringa: true));
     }
 
@@ -306,6 +306,7 @@ public static class ModalitaRiserva
     {
         if (EVariabileSqlcmd(t)) return;
         var nome = NomeSql.Normalizza(t.Text);
+        if (nome == t.Text && Classificatore.TipoDiSistema(nome)) return; // "date" senza parentesi quasi sempre è il tipo
         if (noti.TryGetValue(nome, out var voce))
             nomi.TryAdd(indice, new NomeTrovato(indice, voce.Ruolo, nome, Apici(t.Text), false));
         else if (inBlacklist(nome))

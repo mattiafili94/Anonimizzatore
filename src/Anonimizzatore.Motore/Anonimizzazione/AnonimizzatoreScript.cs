@@ -116,7 +116,18 @@ public static partial class AnonimizzatoreScript
         public ValoriDocumento Valori { get; } = new(mappa);
 
         /// <summary>I nomi in mappa per la sostituzione per dizionario: si rifà quando la mappa è completa.</summary>
-        public SqlDinamico.Dizionario Dizionario { get; set; } = new(mappa);
+        /// <summary>I nomi in mappa quando è stato fatto: si rifà quando ne arrivano altri.</summary>
+        public SqlDinamico.Dizionario Dizionario
+        {
+            get;
+            set
+            {
+                field = value;
+                VociNelDizionario = mappa.Voci.Count;
+            }
+        } = new(mappa);
+
+        public int VociNelDizionario { get; private set; } = mappa.Voci.Count;
     }
 
     /// <summary>Un testo T-SQL da anonimizzare.</summary>
@@ -195,8 +206,9 @@ public static partial class AnonimizzatoreScript
 
         // Giro 2: classificazione dei blocchi validi. Quelli con errori di sintassi non si buttano: si leggono i token
         // (modalità di riserva), ma dopo, quando i nomi degli altri blocchi sono già in mappa.
+        var alias = unita.Where(u => u.Pre is not null).SelectMany(u => u.Pre!.Alias).ToHashSet(NomeSql.Confronto);
         foreach (var u in unita.Where(u => u.Pre is not null))
-            u.Classificazione = Classificatore.Classifica(u.Letto.Albero, conoscenza, u.Pre!);
+            u.Classificazione = Classificatore.Classifica(u.Letto.Albero, conoscenza, u.Pre!, u.Padre is null ? null : alias);
 
         // Una stringa riconosciuta come nome o segreto (EXECUTE AS USER = '...') non è SQL, anche se per caso si legge.
         foreach (var u in unita.Where(u => u.Padre is not null))
@@ -364,7 +376,7 @@ public static partial class AnonimizzatoreScript
         // La rete di sicurezza: un nome che nessuna regola ha riconosciuto non resta in chiaro in silenzio.
         var ignoti = u.Classificazione.NonRiconosciuti.Where(n => !c.Liste.InWhitelist(n.Nome)).DistinctBy(n => n.Nome, NomeSql.Confronto).ToList();
         if (ignoti.Count > 0)
-            avvisi.Add(new Avviso("Nomi che non so classificare, lasciati in chiaro: " + string.Join(", ", ignoti.Select(n => n.Nome)) +
+            avvisi.Add(new Avviso("Nomi che non so classificare, sostituiti per prudenza con obj_NNN: " + string.Join(", ", ignoti.Select(n => n.Nome)) +
                                   ". Controlla che non rivelino nulla.", ignoti[0].Riga));
         AnonimizzaStringhe(u, testi, c, avvisi);
         avvisi.AddRange(u.AvvisiDelleFiglie);
@@ -394,6 +406,7 @@ public static partial class AnonimizzatoreScript
             if (!avvisi.Contains(avviso)) avvisi.Add(avviso);
         }
 
+        var daFinire = new List<(int Indice, string Prefisso, string Originale, string Testo)>();
         for (var i = 0; i < u.Letto.Token.Count; i++)
         {
             var token = u.Letto.Token[i];
@@ -448,13 +461,19 @@ public static partial class AnonimizzatoreScript
 
             // Una riga di comando (xp_cmdshell, passo di job CmdExec) è testo libero: uno spazio chiude il percorso.
             var analizzatore = eComando ? c.Infra.TestoLibero : c.Infra.Letterali;
-            var esito = analizzatore.Anonimizza(contenuto);
+            var esito = analizzatore.Anonimizza(contenuto, u.Classificazione.XQuery.Contains(i));
             foreach (var a in esito.Avvisi) Avvisa(a, token.Line);
 
-            // Per ultimo: nel testo che resta, i nomi già anonimizzati e le parole della blacklist (il resto non si tocca).
-            var finale = c.Termini.Sostituisci(esito.Testo, c.Dizionario);
-            if (!finale.Equals(stringa.Contenuto, StringComparison.Ordinal))
-                testi[i] = SqlDinamico.Ricompatta(stringa.Prefisso, finale);
+            daFinire.Add((i, stringa.Prefisso, stringa.Contenuto, esito.Testo));
+        }
+
+        // Per ultimo, quando tutte le stringhe hanno già dato i loro nomi (un server che compare solo in un percorso più avanti): nel testo che
+        // resta, i nomi già anonimizzati e le parole della blacklist. Il resto non si tocca.
+        if (daFinire.Count > 0 && c.Mappa.Voci.Count != c.VociNelDizionario) c.Dizionario = new SqlDinamico.Dizionario(c.Mappa);
+        foreach (var (i, prefisso, originale, testo) in daFinire)
+        {
+            var finale = c.Termini.Sostituisci(testo, c.Dizionario);
+            if (!finale.Equals(originale, StringComparison.Ordinal)) testi[i] = SqlDinamico.Ricompatta(prefisso, finale);
         }
     }
 
@@ -616,6 +635,11 @@ public static partial class AnonimizzatoreScript
     /// <summary>Rimette le parentesi o gli apici come nell'originale (e, per i nomi dentro una stringa, il prefisso N).</summary>
     private static string Riquota(string nuovo, NomeTrovato nome, string tokenOriginale)
     {
+        // Gli spazi in testa e in coda ('Ordini ') la mappa non li tiene: si rimettono qui, così il testo torna identico.
+        var testa = nome.Nome[..(nome.Nome.Length - nome.Nome.TrimStart().Length)];
+        var coda = nome.Nome[nome.Nome.TrimEnd().Length..];
+        nuovo = testa + nuovo.Trim() + coda;
+
         if (nome.DaStringa)
         {
             var prefisso = tokenOriginale.StartsWith('N') || tokenOriginale.StartsWith('n') ? tokenOriginale[..1] : "";

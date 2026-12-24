@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using Anonimizzatore.Motore.Infrastruttura;
 using Anonimizzatore.Motore.Lettura;
 using Anonimizzatore.Motore.Mappa;
 using Microsoft.SqlServer.TransactSql.ScriptDom;
@@ -30,7 +31,8 @@ internal static partial class SqlDinamico
         "select", "insert", "update", "delete", "merge", "exec", "execute", "create", "alter", "drop", "truncate",
         "declare", "set", "with", "use", "backup", "restore", "grant", "deny", "revoke", "if", "begin", "while",
         "print", "raiserror", "throw", "dbcc", "bulk", "open", "close", "fetch", "deallocate", "kill", "checkpoint",
-        "waitfor", "return", "goto", "commit", "rollback", "save", "enable", "disable", "rename", "update",
+        "waitfor", "return", "goto", "commit", "rollback", "save", "enable", "disable", "rename", "reconfigure",
+        "revert", "receive", "copy", "shutdown",
     };
 
     // Parole che fanno pensare a un pezzo di SQL costruito a mano, anche se non è valido da solo: le istruzioni più
@@ -47,7 +49,9 @@ internal static partial class SqlDinamico
     internal const string PrefissoParametri = "CREATE PROCEDURE sys.__anonimizzatore__ ";
     internal const string SuffissoParametri = " AS SELECT 1";
 
-    [GeneratedRegex(@"^\s*(?:(?:--[^\r\n]*(?:\r\n|\r|\n)|/\*.*?\*/)\s*)*(?<p>@?[A-Za-z_]+)", RegexOptions.Singleline)]
+    // I gruppi atomici (?>...) evitano di riprovare gli stessi commenti in tutti i modi possibili: senza, una stringa con molte
+    // righe di commento "--" e a capo di Windows bloccava l'app.
+    [GeneratedRegex(@"^(?>(?:\s+|--[^\r\n]*|/\*(?>.*?\*/))*)(?<p>@?[A-Za-z_]+)", RegexOptions.Singleline)]
     private static partial Regex PrimaParolaRegex();
 
     /// <summary>Divide un letterale stringa nel prefisso (<c>N</c> o vuoto) e nel contenuto, con gli apici raddoppiati tolti.</summary>
@@ -135,7 +139,7 @@ internal static partial class SqlDinamico
         {
             foreach (var voce in mappa.Voci)
             {
-                if (voce.Ruolo == Ruolo.Valore) continue; // un valore vale solo come stringa intera, non come nome
+                if (voce.Ruolo == Ruolo.Valore || ElenchiInfrastruttura.ParolaComune(voce)) continue; // un valore vale solo come stringa intera, non come nome
                 if (voce.Originale.Length < 2 || voce.Originale.Contains('\\') || voce.Originale.Contains(']')) continue;
                 _anonimi.TryAdd(voce.Originale, voce.Anonimo);
             }

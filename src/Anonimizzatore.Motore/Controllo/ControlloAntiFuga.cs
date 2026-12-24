@@ -58,12 +58,13 @@ public static partial class ControlloAntiFuga
                 ControllaDocumento(testo, i, ricerca, fughe);
                 continue;
             }
-            if (Riconoscitore.ContieneDocumento(scriptOriginali[i]))
+            var validoPrima = PrimoErrore(scriptOriginali[i]) is null;
+            // In uno script valido il pezzo di XML sta in una stringa: conta solo se porta dei dati, non se è il codice che lo cerca o lo compone.
+            if (Riconoscitore.ContieneDocumento(scriptOriginali[i]) && (!validoPrima || PezzoConDati().IsMatch(scriptOriginali[i])))
                 fughe.Add(new Fuga(TipoFuga.DocumentoNonLetto, GravitaFuga.Bloccante, "XML", i, 1,
                     "Dentro questo testo c'è un pezzo di piano di esecuzione, deadlock o evento: l'app non lo legge e i suoi nomi sono rimasti " +
                     "in chiaro. Incollalo da solo in un altro riquadro, a partire dal suo primo tag."));
 
-            var validoPrima = PrimoErrore(scriptOriginali[i]) is null;
             if (!validoPrima) ControllaLettura(scriptOriginali[i], i, fughe);
             ControllaTesto(testo, i, validoPrima, ricerca, fughe);
 
@@ -167,7 +168,7 @@ public static partial class ControlloAntiFuga
             fughe.Add(new Fuga(TipoFuga.ParolaBlacklist, GravitaFuga.Bloccante, nome, script, riga,
                 $"'{nome}' contiene una parola della blacklist."));
         }
-        else if (r.Originali.Contains(nome))
+        else if (r.Originali.Contains(nome) && !(testo == nome && Classificatore.TipoDiSistema(nome))) // "int" senza parentesi è un tipo, non un nome
         {
             // Una colonna, un alias o una variabile con lo stesso nome di un oggetto anonimizzato (restano in chiaro per scelta);
             // in modalità di riserva non si sa cosa sia: meglio fermarsi.
@@ -212,7 +213,7 @@ public static partial class ControlloAntiFuga
         foreach (Match m in ChiaveSegreta().Matches(testo))
         {
             var valore = m.Groups["v"].Value.Trim();
-            if (SegnapostoNoto(valore) || valore.StartsWith('@') || valore.Length == 0) continue;
+            if (SegnapostoNoto(valore) || valore.StartsWith('@') || PezzoDiCodice().IsMatch(valore)) continue;
             fughe.Add(new Fuga(TipoFuga.Segreto, GravitaFuga.Bloccante, m.Groups["k"].Value.ToUpperInvariant(), script,
                 Riga(rigaInizio, testo, m.Index), $"Sembra rimasta una password dopo {m.Groups["k"].Value.ToUpperInvariant()} (il valore non si mostra)."));
         }
@@ -252,8 +253,12 @@ public static partial class ControlloAntiFuga
         foreach (Match m in Ipv4().Matches(testo))
             if (m.Value.Split('.').All(p => int.Parse(p) <= 255) && m.Value is not ("0.0.0.0" or "127.0.0.1")) Avvisa(m.Value, m.Index, "un indirizzo IP");
         foreach (Match m in Url().Matches(testo))
-            if (!Regex.IsMatch(m.Value, @"://(?:srv|dom)_\d+", RegexOptions.IgnoreCase)) Avvisa(m.Value, m.Index, "un URL");
+            if (!Regex.IsMatch(m.Value, @"://(?:srv|dom)_\d+", RegexOptions.IgnoreCase) && !UrlPubblico(m.Value)) Avvisa(m.Value, m.Index, "un URL");
     }
+
+    private static bool UrlPubblico(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u) && Infrastruttura.ElenchiInfrastruttura.SitoPubblico().IsMatch(u.Host)
+        && !u.Host.Contains("github", StringComparison.OrdinalIgnoreCase);
 
     private static bool IbanValido(string iban)
     {
@@ -313,7 +318,7 @@ public static partial class ControlloAntiFuga
         {
             Blacklist = new Blacklist(profilo.Blacklist);
 
-            foreach (var voce in mappa.Voci.Where(v => v.Ruolo != Ruolo.Valore))
+            foreach (var voce in mappa.Voci.Where(v => v.Ruolo != Ruolo.Valore && !Infrastruttura.ElenchiInfrastruttura.ParolaComune(v)))
                 if (voce.Originale.Length >= 2 && !voce.Originale.Contains('\\') && !voce.Originale.Contains(']'))
                     Originali.Add(voce.Originale);
             if (Originali.Count > 0)
@@ -338,6 +343,14 @@ public static partial class ControlloAntiFuga
     }
 
     // --- espressioni regolari ---
+
+    // SQL dinamico che compone "PASSWORD = " e poi una variabile o una funzione: il valore non è scritto qui. Oppure LIKE 'PASSWORD=0x%'.
+    [GeneratedRegex(@"^['""\s]*(?:$|\+\s*(?:N?'|[@(]|[\w.\[\]]+\s*\()|(?:0x)?%)", RegexOptions.IgnoreCase)]
+    private static partial Regex PezzoDiCodice();
+
+    // Un elemento di un piano, di un deadlock o di un evento con un attributo che ha un valore (non un namespace).
+    [GeneratedRegex(@"<(?:\w+:)?(?:StmtSimple|QueryPlan|RelOp|Object|ColumnReference|process|frame|event|action|data|objectlock|keylock|pagelock)\b[^<>]*?\s(?!xmlns)[\w:]+\s*=\s*""[^""'+<>]*\w[^""'+<>]*""", RegexOptions.IgnoreCase)]
+    private static partial Regex PezzoConDati();
 
     [GeneratedRegex(@"^/\*\s*c\d{3,}\s*\*/$", RegexOptions.IgnoreCase)]
     private static partial Regex SegnapostoCommento();

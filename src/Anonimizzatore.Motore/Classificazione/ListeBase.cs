@@ -10,7 +10,7 @@ public static class ListeBase
 {
     private static readonly HashSet<string> SchemiPredefiniti = new(NomeSql.Confronto)
     {
-        "dbo", "sys", "INFORMATION_SCHEMA", "guest",
+        "dbo", "sys", "INFORMATION_SCHEMA", "guest", "cdc",
     };
 
     // Negli schemi "sys" e "INFORMATION_SCHEMA" ogni oggetto è di sistema.
@@ -22,7 +22,25 @@ public static class ListeBase
     private static readonly HashSet<string> DatabaseSistema = new(NomeSql.Confronto)
     {
         "master", "model", "msdb", "tempdb", "distribution", "mssqlsystemresource",
+        // creati dai componenti di SQL Server o dal servizio cloud
+        "SSISDB", "ReportServer", "ReportServerTempDB", "rdsadmin",
+        // parole che gli script di manutenzione di Ola Hallengren accettano al posto di un database
+        "SYSTEM_DATABASES", "USER_DATABASES", "ALL_DATABASES", "AVAILABILITY_GROUP_DATABASES",
     };
+
+    // Strumenti pubblici che quasi ogni DBA installa: il nome non rivela nulla e all'IA dice subito che cosa fanno.
+    private static readonly HashSet<string> StrumentiPubblici = new(NomeSql.Confronto)
+    {
+        "IndexOptimize", "DatabaseBackup", "DatabaseIntegrityCheck", "CommandExecute", "CommandLog", "QueueDatabase",
+        "xp_backup_database", "xp_restore_database", "xp_ss_backup", "sqlbackup", "sysdiagrams", // Litespeed, SQL Safe, Redgate, diagrammi di SSMS
+        "sp_WhoIsActive", "sp_ineachdb", "sp_foreachdb", "sp_AllNightLog", "sp_DatabaseRestore", "sp_kill",
+        "sp_QuickieStore", "sp_QuickieCache", "sp_PressureDetector", "sp_HumanEvents", "sp_HumanEventsBlockViewer",
+        "sp_HealthParser", "sp_LogHunter", "sp_IndexCleanup", "sp_PerfCheck", "sp_QueryReproBuilder",
+    };
+
+    private static bool StrumentoPubblico(string nome) =>
+        StrumentiPubblici.Contains(nome) || nome.StartsWith("sp_Blitz", StringComparison.OrdinalIgnoreCase)
+        || nome.StartsWith("sp_sqlskills_", StringComparison.OrdinalIgnoreCase);
 
     // Viste di compatibilità senza schema (sysobjects, syscolumns...): ancora molto usate negli script vecchi.
     private static readonly HashSet<string> VisteLegacy = new(NomeSql.Confronto)
@@ -42,6 +60,22 @@ public static class ListeBase
         "restorefilegroup", "suspect_pages", "logmarkhistory", "sysssispackages", "sysdac_instances",
     };
 
+    // Viste di catalogo che si usano come prefisso di colonna senza "sys." davanti (objects.name, partitions.rows), anche in un pezzo di SQL
+    // dinamico dove la FROM non si vede.
+    private static readonly HashSet<string> VisteCatalogo = new(NomeSql.Confronto)
+    {
+        "databases", "objects", "all_objects", "columns", "all_columns", "indexes", "index_columns", "partitions", "allocation_units", "schemas",
+        "types", "sql_modules", "foreign_keys", "foreign_key_columns", "key_constraints", "check_constraints", "default_constraints",
+        "extended_properties", "master_files", "database_files", "filegroups", "data_spaces", "partition_schemes", "partition_functions",
+        "stats_columns", "server_principals", "database_principals", "database_role_members", "server_role_members", "database_permissions",
+        "server_permissions", "linked_servers", "configurations", "index_resumable_operations", "column_store_row_groups",
+    };
+
+    /// <summary>Una vista di sistema usata come prefisso di una colonna: <c>objects.name</c>, <c>dm_exec_requests.session_id</c>, <c>query_store_plan.plan_id</c>.</summary>
+    public static bool VistaDiCatalogo(string nome) =>
+        VisteCatalogo.Contains(nome) || VisteLegacy.Contains(nome) || nome.StartsWith("dm_", StringComparison.OrdinalIgnoreCase)
+        || nome.StartsWith("query_store_", StringComparison.OrdinalIgnoreCase);
+
     private static readonly string[] PrefissiProcedureSistema =
     [
         "sp_help", "sp_cursor", "sp_trace_", "sp_xml_", "sp_cdc_", "sp_fulltext_", "sp_replication", "sp_repl",
@@ -60,7 +94,7 @@ public static class ListeBase
         "sp_addlogin", "sp_droplogin", "sp_adduser", "sp_dropuser", "sp_grantdbaccess", "sp_revokedbaccess",
         "sp_change_users_login", "sp_changedbowner", "sp_password", "sp_defaultdb", "sp_defaultlanguage",
         "sp_serveroption", "sp_linkedservers", "sp_addserver", "sp_dropserver", "sp_attach_db", "sp_detach_db",
-        "sp_refreshview", "sp_refreshsqlmodule", "sp_recompile", "sp_updatestats", "sp_createstats", "sp_autostats",
+        "sp_server_diagnostics", "sp_refreshview", "sp_refreshsqlmodule", "sp_recompile", "sp_updatestats", "sp_createstats", "sp_autostats",
         "sp_tableoption", "sp_dboption", "sp_depends", "sp_columns", "sp_tables", "sp_stored_procedures",
         "sp_fkeys", "sp_pkeys", "sp_statistics", "sp_databases", "sp_datatype_info", "sp_sproc_columns",
         "sp_special_columns", "sp_server_info", "sp_describe_first_result_set",
@@ -97,8 +131,12 @@ public static class ListeBase
     private static readonly HashSet<string> MetodiDiOggetto = new(NomeSql.Confronto)
     {
         "value", "query", "nodes", "exist", "modify",
-        "GetAncestor", "GetDescendant", "GetLevel", "GetRoot", "IsDescendantOf", "Read", "Reparent", "ToString",
+        "GetReparentedValue", "GetAncestor", "GetDescendant", "GetLevel", "GetRoot", "IsDescendantOf", "Read", "Reparent", "ToString",
         "Parse", "Lat", "Long", "Z", "M", "Point", "Reduce",
+        "HasM", "HasZ", "MakeValid", "MinDbCompatibilityLevel", "BufferWithTolerance", "BufferWithCurves", "CurveToLineWithTolerance",
+        "AsGml", "AsTextZM", "AsBinaryZM", "GeomFromGml", "NumRings", "RingN", "ReorientObject", "EnvelopeAngle", "EnvelopeCenter",
+        "Filter", "InstanceOf", "IsNull", "IsValidDetailed", "ShortestLineTo", "UnionAggregate", "CollectionAggregate",
+        "ConvexHullAggregate", "EnvelopeAggregate",
     };
 
     /// <summary>
@@ -182,7 +220,11 @@ public static class ListeBase
 
     /// <summary>master, msdb, model: gli oggetti che ci stanno dentro sono tutti del sistema (tempdb no: ci stanno anche oggetti dell'utente).</summary>
     public static bool DatabaseCentraleDiSistema(string database) =>
-        NomeSql.Normalizza(database).ToLowerInvariant() is "master" or "msdb" or "model";
+        NomeSql.Normalizza(database).ToLowerInvariant() is "master" or "msdb" or "model" or "ssisdb" or "rdsadmin";
+
+    /// <summary>Vero se in questo database anche gli schema sono di Microsoft: <c>SSISDB.catalog</c>, <c>rdsadmin.dbo</c>.</summary>
+    public static bool SchemaDiSistemaIn(string? database) =>
+        database is not null && NomeSql.Normalizza(database).ToLowerInvariant() is "ssisdb" or "rdsadmin";
 
     public static bool DatabaseDiSistema(string database) => DatabaseSistema.Contains(NomeSql.Normalizza(database));
 
@@ -193,12 +235,14 @@ public static class ListeBase
         if (schema is not null && SchemiSoloSistema.Contains(NomeSql.Normalizza(schema))) return true;
 
         nome = NomeSql.Normalizza(nome);
+        if (ruolo is Ruolo.Procedura or Ruolo.Tabella or Ruolo.Vista && StrumentoPubblico(nome)) return true;
         return ruolo switch
         {
             Ruolo.Procedura => ProcedureSistema.Contains(nome)
                                || PrefissiProcedureSistema.Any(p => nome.StartsWith(p, StringComparison.OrdinalIgnoreCase)),
-            Ruolo.Funzione => FunzioniSistema.Contains(nome),
-            Ruolo.Tabella or Ruolo.Vista => VisteLegacy.Contains(nome) || TabelleMsdb.Contains(nome)
+            Ruolo.Funzione => FunzioniSistema.Contains(nome) || nome.StartsWith("dm_", StringComparison.OrdinalIgnoreCase)
+                              || nome.Equals("fn_diagramobjects", StringComparison.OrdinalIgnoreCase),
+            Ruolo.Tabella or Ruolo.Vista => nome.StartsWith("dm_", StringComparison.OrdinalIgnoreCase) || VisteLegacy.Contains(nome) || TabelleMsdb.Contains(nome)
                                             || nome.StartsWith("sysmail_", StringComparison.OrdinalIgnoreCase)
                                             || nome.StartsWith("log_shipping_", StringComparison.OrdinalIgnoreCase),
             _ => false,
@@ -207,5 +251,5 @@ public static class ListeBase
 
     /// <summary>Metodo di un tipo (es. <c>value</c> di XML): da non scambiare per una funzione utente.</summary>
     public static bool MetodoDiOggetto(string nome) =>
-        MetodiDiOggetto.Contains(nome) || nome.StartsWith("ST", StringComparison.Ordinal);
+        MetodiDiOggetto.Contains(nome) || (nome.StartsWith("ST", StringComparison.Ordinal) && nome.Length > 2 && char.IsUpper(nome[2]) && nome.Any(char.IsLower));
 }
