@@ -20,12 +20,18 @@ public enum TipoDocumento
     /// <summary>Eventi di Extended Events.</summary>
     ExtendedEvents,
 
+    /// <summary>La griglia dei risultati copiata da SSMS (celle separate da tabulazioni): <c>sp_WhoIsActive</c>, <c>sp_Blitz</c>, DMV...</summary>
+    Griglia,
+
+    /// <summary>Messaggi di SQL Server: ERRORLOG, storico dei job, errori, <c>STATISTICS IO</c>, <c>DBCC</c>.</summary>
+    Messaggi,
+
     /// <summary>Un altro XML.</summary>
     XmlSconosciuto,
 }
 
 /// <summary>
-/// Riconosce i documenti XML di SQL Server. Letto come T-SQL un XML passerebbe quasi tutto in chiaro (per ScriptDom gli attributi tra
+/// Riconosce i documenti XML, le griglie e i messaggi di SQL Server. Letto come T-SQL un XML passerebbe quasi tutto in chiaro (per ScriptDom gli attributi tra
 /// virgolette sono identificatori), quindi va deciso <b>prima</b> di chiamare il motore degli script.
 /// </summary>
 public static partial class Riconoscitore
@@ -33,7 +39,8 @@ public static partial class Riconoscitore
     public static TipoDocumento Riconosci(string testo)
     {
         ArgumentNullException.ThrowIfNull(testo);
-        if (!Inizio().IsMatch(testo)) return TipoDocumento.Sql; // nessuno script T-SQL inizia con "<nome"
+        if (!Inizio().IsMatch(testo)) // nessuno script T-SQL inizia con "<nome"
+            return LettoreMessaggi.Riconosce(testo) ? TipoDocumento.Messaggi : LettoreGriglia.Riconosce(testo) ? TipoDocumento.Griglia : TipoDocumento.Sql;
 
         return PrimoElemento().Match(testo).Groups["n"].Value.ToLowerInvariant() switch
         {

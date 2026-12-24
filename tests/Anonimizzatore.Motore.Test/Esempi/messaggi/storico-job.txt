@@ -1,0 +1,15 @@
+Date		24/12/2026 02:00:00
+Log		Job History (Carico Notturno Acme)
+
+Step ID		2
+Server		SRVACME01\VENDITE
+Job Name		Carico Notturno Acme
+Step Name		Carica Ordini
+Duration		00:00:07
+Sql Severity	14
+Sql Message ID	2627
+Operator Emailed	
+Retries Attempted	0
+
+Message
+Executed as user: ACMEDOM\svc_acme. Violation of PRIMARY KEY constraint 'PK_Ordini'. Cannot insert duplicate key in object 'dbo.Ordini'. The duplicate key value is (4711, Rossi). [SQLSTATE 23000] (Error 2627).  The step failed.

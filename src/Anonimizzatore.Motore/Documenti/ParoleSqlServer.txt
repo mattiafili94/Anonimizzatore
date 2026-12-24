@@ -1,0 +1,646 @@
+__ __getxpversion _bin2 _blkioptr _date _ex _lsn _msg _msgs _page _pgid _readonly_database_statistic _rid _sc _ts _utf8 _xid a a1 aad abandoning abbastanza abbia abbiano
+abbreviare abilita abilitare abilitarla abilitarlo abilitata abilitate abilitati abilitato abilitazione ability able abnormal abnormally abort abort_after_wait aborted
+aborting about above absent absolute absolutely abstract accanto acccesso accede accedendo accedere accedervi accedono accelerated accelerato accent accentati accept
+accept_eula acceptable accepted acceptex accepting accepts acceptsecuritycontext accertarsi acceso access accesscheckresult accessed accesses accessi accessibile
+accessibili accessible accessing accesso accessor accetta accettabile accettano accettare accettate accettati accettato accetterà accidentale accoda accodamento accodando
+accodare accodata accodati accodato accommodate accompany accompanying accomplished accoppiamento accoppiare accoppiato according accordingly account accounted accounts
+accurately accurato ack acknowledge acknowledged acknowledgement acknowledges acl acquire acquirecredentialshandle acquired acquiring acquisire acquisita acquisite
+acquisiti acquisito acquisizione across act acting action actions activate activated activating activation active active_secondary active_start_time actively activities
+activity acts actual actually ad adal adaptive adatta adatto add add_to_active_directory added adding addition additional additional_info additions additive additonal
+address addressed addresses addressing adds addserver adeguare adeguata adeguato adequate adhere adhoc adiacente adjacent adjust adjusted adjustment admin administraive
+administration administrative administratively administrator administratoren administrators ado adottato adr advance advanced advantage advice advisor adw
+aead_aes_256_cbc_hmac_sha_256 aes affect affected affecting affects affermativo affidabili affinché affinity affinity64 affinità after ag again against age aged agent
+agent_id agent_jobid agent_type agente agenti agents aggiorna aggiornabile aggiornabili aggiornamenti aggiornamento aggiornando aggiornare aggiornarla aggiornarlo
+aggiornata aggiornate aggiornati aggiornato aggiunge aggiungendo aggiungere aggiungerla aggiungerle aggiungerlo aggiungerne aggiungervi aggiungi aggiungono aggiunta
+aggiunte aggiunti aggiuntiva aggiuntive aggiuntivi aggiuntivo aggiunto aggrega aggregare aggregata aggregate aggregated aggregates aggregati aggregation aggregato
+aggregazione aggregazioni agid agire agli agm agnostic agnostica ago agreed agreement ahead ai ai_advice ai_payload ai_prompt ai_raw_response aid aimodel aka al albero
+alcun alcuna alcune alcuni alert alerting alerts alfabetici algorithm algoritmo alias aliased aliases aliasing aligned all all_errormsgs all_sparse_columns alla alle
+allega allegare allegati alleviate allineamento allineata allineate allineati allineato allo alloc allocare allocata allocate allocated allocati allocating allocation
+allocation_units allocations allocationsize allocato allocator allocatore allocazione allocazioni allotted allow allow_anonymous allow_connections allow_dts
+allow_enclave_computations allow_initialize_from_backup allow_page_locks allow_partition_realignment allow_partition_switch allow_pull allow_push allow_queued_tran
+allow_row_locks allow_snapshot_isolation allow_sync_tran allowable allowed allowing allows almeno almost along alphabetic already also alt_snapshot_folder alta alter
+alterare alterata alteration altered altering alternate alternativa alternative alternatively alternativi alternativo alters although alto altra altre altri altrimenti
+altro always alwayson alwayson_health amazon ambiente ambienti ambigua ambiguity ambiguità ambiguo ambiguous ambito ammetta ammette ammettere ammettono amministrativa
+amministrative amministrativo amministratore amministratori amministrazione amnesia among amount amounts amp ampio an anali analisi analizzare analizzata analizzate
+analizzati analizzato analizzatore analogo analysis analytics analyze analyzed analyzer analyzing anche anchor ancillary ancora and andare andata andato andranno anello
+anni annidamento annidata annidate annidati annidato anno annotated annotato announce annullamento annullano annullare annullarle annullata annullate annullato annuncio
+anomala anomalo anonima anonime anonimi anonimo anonymous another ansi ansi_null_dflt_off ansi_null_dflt_on ansi_nulls ansi_padding ansi_warnings anti anticipare anticipo
+any anymore anyone anysimpletype anything anytype anyway anziché aoag aofci apart apartment aperta aperte aperti aperto apertura api app appartenente appartenenti
+appartenenza appartenere appartenga appartengono appartiene appdomain appear appearing appears appena append appended appending appendonlystorageunit applica applicabile
+applicable applicare applicarlo applicarne applicata applicate applicati application applications applicato applicazione applicazioni applied applies apply applying
+apportare apportata apportate approach approached approle appropriata appropriate appropriately appropriati appropriato approssimativo approx approx_count_distinct
+approximate approximately apps apr aprire aprirla ar arbitraggio arbitrario arbitrary arbitration archi architecture architettura archive archivia archiviare archiviata
+archiviate archiviati archiviato archiviazione archivio arco are area aren argomenti argomento argument arguments arith_abort arithabort arithignore arithmetic aritmetico
+around array arrestare arrestarlo arrestata arrestate arrestati arrestato arresto arrivare arrivato arrived arrivo article article_resolver articles artid as asc
+ascending ascii ascolto asimmetrica asimmetriche asincrona asincrone asincroni asincrono ask asked asleep aspect aspetto asse assegna assegnando assegnare assegnata
+assegnate assegnati assegnato assegnazione assegnazioni assemblies assembly assente assenti assenza assert assertion asserzione assess assessment assi assicurarsi assign
+assigned assigning assignment assignments assigns assistance assistant assistente assistenza associandolo associare associata associate associated associati association
+associato associazione associazioni assoluto assumed assunto assword asymmetric async async_network_io asynchronous asynchronous_commit asynchronously asynctransport at
+atomic atomico atomize atomizzare attacco attach attach_query_result_as_file attached attaching attachment attachmentencoding attachments attack attempt attempted
+attempting attempts attendere attendibile attendibili attendibilità attention attenzione attesa attese attestation attestazione attinente attiva attivandone attivano
+attivare attivarlo attivata attivate attivati attivato attivazione attive attivi attività attivo attlist attraverso attribute attributename attributes attributi
+attribution attributo attribuzione attuale attualmente attuare au audit audit_record_offset auditing audits aug aumentare aumentato aumenteranno aumento ausiliaria
+autenticatori autenticazione authentic authenticate authenticated authentication authenticators authenticode authority authorization authorize authorized auto
+auto_create_statistics auto_fix autoadmin autocleanup autocommit autodrop autofirmato autofix autogenerated autogrow autogrow_all_files autogrow_single_file autogrown
+autogrowth automated automatic automatica automatically automaticamente automatiche automatici automatico automation automazione autonoma autonome autonomo autore
+autoreferenziale autoreferenziali autorità autorizzare autorizzati autorizzato autorizzazione autorizzazioni autostart autostarted auxiliary availabilability availability
+availability_groups availability_mode availability_replicas available available_memory_kb availaiblity availbility avanzamento avanzata avanzato avendo aver average
+averagecpu averageduration averagereads averagereturnedrows averagewrites averaging avere aveva avg avg_elapsed_time avgmaxmemorygrant avgspills avoid avoided avoiding
+avranno avrebbe avrebbero avrà avuto avvenire avvia avviando avviare avviata avviate avviati avviato avvierà avvio avvisi avviso awakened awakening away awe awesome
+awkward awoke axes axis azione azioni azure azureactivedirectory azureactivedirectoryservice azureattestservice
+azurermsqlmanagedinstancetransparentdataencryptioncertificate b back backdoor backed background backpointer backslash backup backup_begin_time backup_devices
+backup_duration backup_file_name backup_finish_date backup_set_id backup_set_uuid backup_size backup_start_date backupdevicetype backupdirectory backups backupset
+backupsetdatabasename backupsetdate backupsetmediasetid backupsetuuid backuptourl backupuris backward backwards bad bag balanced balancer banda bandwidth barra barring
+basano basata basate basati basato base base64 base64encoded based baseline basic basis basso batch batched batches batchid batching bcp bcrypt be bearer became because
+become becomes been before began begin begin_dialog begin_update beginning begins begun behalf behave behaves behavior behaviors behind being believe belong belonged
+belonging belongs below ben benchmark benefit benign best better between beyond bi bidirectional bidirezionale big bigger bigint bilanciamento billing binari binaria
+binarie binaries binario binary binarychecksum bind binding bindings bindtoken binn bit bitlength bitmap bitmask blanks blittable blitz blitzcache blitzindex blitzwho
+blob blob_storage blobs bloccare bloccata bloccate bloccati bloccato blocchi blocco block blocked blockers blocking blocking_session_id blockingmode blocks blocksize blog
+bobmgr body bol bone bookmark books boolean booleano boost boot bootpage boots borderline bordi both bother bottiglia bottleneck bottlenecks bound boundary bounded bounds
+box boxcars bozza bp bpe bpes branch brand breaches break breaker breaking breve brevi brick brick_id brickid bricks bridge brief bring bringing bringthepain broadcast
+broken broker broker_instance brokerconfiguration brought browse browse_information_mode browser btree bucket bucket_count bucketizer buf buffer buffers bufno bug build
+building buildout builds built builtin bulk bulk_operation_page bulkadmin bump business businesslogicmodule businesslogicsupport busta busy but butt by byok bypass
+bypassed bypassing byte bytes bytes_read bytes_written c c2 ca cache cache_window cached cached_execution_parameters cached_parameter_info cachestore caching cal calcola
+calcolare calcolata calcolate calcolati calcolato calcoli calcolo calculated calculates calculation calculations caldo calendar calendario call callback called caller
+calling calls calo cambi cambiare cambiate cambiato cambio came campi campione campo can canale canali cancel canceled cancellare cancellarlo cancellation cancellato
+cancellazione cancelled cancelletto cancelling candidate candidates candidati canexitloop cannot canonica canonical cap capabilities capacity capacità capitalization
+capped capture capture_instance captured captured_column_list captured_columns captured_columns_list captures capturing carattere caratteri caratterizzate caratterizzati
+cardinality cardinalità care careful caricamenti caricamento caricare caricata caricati caricato carichi carico carriage carry cartella cartelle cartesian cas cascade
+cascaded cascading case cases casi caso cast casuale catalog catalog_collation catalog_default catalogdb cataloghi catalogo catalogs catastrophic catch catch_up catchup
+categoria categorie categories category category_id categoryname catena catene caught causa causando causano causare causata causati causato cause caused causes causing
+caution cci cdata cdc cdc_jobs ce ceda cede cell cella center central_agg centric cer cerca cercando cercapersone cercare cercato ceritificate cert certain certi
+certificare certificate certificates certificati certificato certificazione certify cfree chain chaining chains challenge chance change change_active change_columns
+change_tables change_tracking_context change_tracking_hardened_cleanup_version change_tracking_is_column_in_mask change_tracking_tables changed changes changetable
+changing channel char character characters charindex chars charset che check check_constraints check_expiration check_id check_policy checkalloc checkcatalog
+checkconstraints checkdatabase checkdate checkdates checkdb checked checkfilegroup checkid checkident checking checkpoint checkpointing checkpoints checkprocedurecache
+checks checksum checksums checktable checkup checkuserdatabaseobjects chiama chiamando chiamante chiamare chiamarla chiamata chiamate chiamato chiave chiavi chiedere
+chiesto child children chiudere chiuderlo chiuderà chiusa chiuse chiuso chiusura chiusure choice choices choose chose chosen chunk chunked chunking chunks ci ciascun
+ciascuna cicli ciclici ciclico ciclo cidr cifra cifre cinque cipher ciphers circa circolare circolari circostanza circostanze circular circumstances citing ciò ckptid
+claimed clash clashes class classe classes classi classic classica classid classification classifications classificato classificazione classificazioni classified
+classifier clause clauses clausola clausole clcid clean cleaned cleaner cleaning cleanly cleantable cleanup cleanup_policy cleanupconversations clear cleared clearing
+clears clerk clflush click clickable clicktoseecommmand clicktoseedetails client client_app client_interface_name client_option_ clients clock clonato clonazione clone
+cloned clonedatabase clones cloni cloning close closed closer closesocket closing cloud clouddb clr clsid cluadmin clusapi cluster cluster_type clustered clustering clwb
+cm cmdlet cmdshell cmemthread cms cnt cntr cntr_delta cntr_type cntr_value co coalesce cocreateguid coda code codepage codes codice codici codifica codificare codificata
+codificato codifiche coerente coerenti coerenza coesistere coexist coherence coherency coincide coincidono coinitialize coinitializeex coinvolgono coinvolti coinvolto col
+col_name colid collapsed collate collate_filename collaterale collaterali collation collations collect collected collecting collection collection_mode collections
+collector collects collegamenti collegamento collegare collegarla collegarsi collegata collegate collegati collegato colli colmetadata coloffset colon colonna colonne
+colons cols column column_list column_name column_set columnar columns columnset columnstore columnstore_archive colunmns colv com comandi comando combinare combinarla
+combinata combinate combination combinations combinato combinazione combinazioni combine combined combining come comes coming comma command command_id commands commas
+comment commenti commento comments commit commits committable committed committing common communicate communicating communication communications community compact
+compaction compaiano comparable comparand comparator compare compared comparing comparire comparison compat compatibile compatibili compatibility compatibility_level
+compatibilitylevel compatibilità compatibiliy compatible compattare compattarlo compattazione compensate compensate_for_errors compensation compensazione compflags
+compilando compilare compilata compilate compilati compilation compilations compilato compilatore compilazione compilazioni compile compiled compiler compiles compiling
+complessa complesse complessi complessiva complesso completa completamente completamento completare completata completate completati completato complete completeauthtoken
+completed completes completi completing completion completo complex complexity compliance compliant complicated component componente componenti components comporta
+comportamenti comportamento comportano comportare comportato comporteranno comporterebbe comporterà composed composing composite composizione composta composte composti
+composto compound compresa comprese compresi compreso compress compress_all_row_groups compressa compresse compressed compressed_backup_size compressi compressing
+compression compression_delay compressione compresso comprimere compromette compromettere compromettono compromises computation computational computations compute
+computed computer computer_name_format computing comunicare comunicazione comunicazioni comunque con concat concat_null_yields_null concatenamento conceal concede
+concedere concerning concessa concesse concessione concesso concisa concluso concorrente concorrenza concurrency concurrent concurrent_c concurrentpfsupdate condition
+conditional conditions condividere condivisa condivisi condivisione condivisioni condiviso condizionale condizionali condizione condizioni conf conferma confidential
+confidentiality config configurabili configurable configurandolo configurare configurarlo configurata configurate configurati configuration configurations configurato
+configurazione configurazioni configure configured configuring confirm conflict conflict_logging conflicted conflicting conflicts conflitti conflitto conform conformance
+conforme conformi conformità confrontabile confrontabili confrontare confrontata confrontati confrontato confronto confusing congiuntamente conjunction connect connected
+connecting connection connection_options connections connectivity connects connessa connesse connessi connessione connessioni connesso connette connettersi connettività
+conoscere conoscerne consecutive consecutivi conseguenza conseguenze consenso consensus consenta consentano consente consenti consentire consentirne consentirà consentita
+consentite consentiti consentito consentiva consentono conservare conservata conservazione consider considerare considerata considerations considerato considered
+consiglia consigliabile consigliata consist consiste consistency consistent consisting consists console consolidamento consolidate consolidated consolidating
+consolidation consolidato constant constantly constants constrained constraining constraint constraints construct constructed constructing construction constructor
+constructors constructs consult consultare consume consumed consumer consuming consumption contact contacted contacting contain contained container containerid
+containername containers containing containment contains containstable contatore contatori contattare conteggi conteggio contemporaneamente contenente contenenti
+contenere conteneva contenga contengano contengono contenitore contenitori content contention contents contenute contenuti contenuto contesa contesti contesto context
+context_info context_switches context_switches_delta contexts contiene contigui contiguous continua continuare continuation continuazione continue continue_after_error
+continued continueranno continuerà continues continuing continuo continuous contract contraddizioni contradictions contrario contrassegnare contrassegnarla contrassegnata
+contrassegnate contrassegnati contrassegnato contrassegni contrassegno contribute contributions controfirma controfirmare controfirmati control controlla controllare
+controllata controllati controllato controlled controller controlli controlling controllo controls contstraint convalida convalidare convalidarlo convalidata convalidato
+convention conventional convenzionale convenzione convergence convergenza conversation conversation_handle conversations conversazione conversazioni conversing conversion
+conversione conversioni conversions convert converte converted converting convertire convertirli convertirlo convertissue convertita convertiti convertito converts cookie
+cool coordinamento coordinating coordination coordinator coperto copia copiabile copiabili copiare copiate copie copied copies coppia coppie copy copy_only copying
+copyright core cores cornice corpo corporation correct corrected correcting corrective correctly correctness correggere correggerla correggerle correggerli correggerlo
+correggerne correggibile correlata correlate correlated correlati correlation correlato correlazione corrente correntemente correnti correponding correspond corresponding
+corresponds corretta correttamente corrette correttezza corretti correttiva correttive corretto correzione corrisponda corrispondano corrisponde corrispondente
+corrispondenti corrispondenza corrispondenze corrispondere corrispondeva corrispondono corrupt corrupted corruption corso corta cost costante costanti costi costituire
+costituisce costituiscono costituita costituito costo costruire costruito costrutti costrutto costruttore costruttori costruzione costs così could couldn count count_big
+counter counter_join counter_name counters countersign countersignature countersigned counting counts cover coverage covered covering cpu cpu_delta cpumssincewaitscleared
+cpus cpuweight cr crash crashed crashing crawl crawls crc crea creare crearla crearle crearli crearlo crearne creata create create_date created createinfosetreaderex
+creates createsocket creati creating creation creation_disposition creation_script creato creator creatore creazione credential credentials credentialsecret credenziale
+credenziali creerà crescente crescita criteri criteria criterio critica critical critici critico crittografare crittografarlo crittografata crittografate crittografati
+crittografato crittografia crittografico crittografie crl crlf cronologia cross crossdbcount crossdbexists crypthographic crypto cryptoapi cryptographic cryptograpihic cs
+csi csn css csv ctas cte ctes ctotal ctr ctrl cube cui cultura culture cumulative cumulativo current currentcomponentfullname currentcomponentname currently currlsn
+cursor cursor_close_on_commit cursore cursorfetch cursori cursorplan cursors cursorstmt custom custom_script customizable customized cut cutoff cxpacket cycle cycles
+cyclic d da dac dacinstance daemon dagli dai daily dal dall dalla dalle dallo damage damaged dangerous dangerously danneggiamenti danneggiamento danneggiare danneggiata
+danneggiate danneggiati danneggiato danno dashboard data data_compression data_export data_flush_interval_seconds data_source dataaccesskind database database_files
+database_guid database_id database_mirroring database_name database_principal_id database_snapshot database_user_name databaseid databasename databases databases_files
+databese datafiletype dataflow datagram datalogical1 datalogical16 datalogical2 datalossevent dataphysical1 dataphysical16 dataphysical2 datasets datasize1 datasize16
+datasize2 datasource datatype datatypes datawarehouse datawarehousing date date_format dateadd datediff datefirst dateformat dateime datepart dateparts datetime datetime2
+datetimeoffset dati dato dax day days days_of_week daysuptime db db_ddladmin db_name db_owner dba dbadmin dbas dbatools dbcc dbcontrol dbcreator dbcs dbid dbinfo dblog
+dbm dbm_monitor dbmail dbmaintenance dbmanager dbms dbname dbo dbobject dbowner dbprop_changeinsertedrows dbprop_maxpendingrows dbrecover dbreindex dbrepair dbs dbtable
+dbts dc_admin dcap dcom dd ddl de deactivate deactivated deactivation dead deadlock deadlock_graph deadlock_group deadlock_priority deadlock_type deadlocked
+deadlockfindings deadlocking deadlocks deadlocktbl deallocare deallocata deallocate deallocated deallocations deallocato deallocazioni debug debugger debugging dec
+december decentralized decentralizzata decided deciding decimal decimale decimali declaration declarations declare declared declares decode decodifica decodificare
+decoding decompress decompressed decompression decompressione decompresso decomprimere decrease decreased decrementation decremento decrittografare decrittografata
+decrittografati decrittografato decrittografia decrypt decrypted decrypting decryption decryptor dedicata dedicate dedicated dedicati deduce deduced dedurre deep deeper
+deeply default default_schema defaulting defaultname defaults defect defected defection defective defer deferred define defined defines defining definire definirlo
+definiscono definita definite definiti definition definitions definitiva definitivo definito definizione definizioni deflation defrag deframmentazione defunct degli
+degradation degrade degree degree_of_parallelism dei dek del del_cmd delay delayed delega delegata delegated delegation delete delete_after_upload delete_existing
+delete_tracking deleted deleted_rows deletefile deletes deleting deletion delfile delimitate delimitati delimitatore delimitatori delimited delimiter delimiters deliver
+delivered delivery dell della delle dello delta demand denied denominata denominate denominati denominato denominazione denote density densità deny depend dependencies
+dependency dependent depending depends deploy deployed deploying deployment deprecata deprecated deprecati deprecation deprecato deprecazione depth deregister
+deregistered deriva derivata derivate derivati derivation derivato derivazione derivazioni derived derives deriving desc descendant describe describing description
+descriptor descritte descrittivo descrittore descrittori descriva descrivere descrizione deserialize deserializzazione desidera desiderano desiderata desiderate
+desiderato design designare designarla designate designated designating designation designato designazione desired desired_state despite desription dest_db dest_object
+dest_table destinatario destinate destination destination_folder destination_object destination_owner destinato destinazione destinazioni destined destra destroy
+destroyed destroys destructor detach detached detaching detail detailed details detailsint detect detected detection detects determinare determinarne determinato
+determine determined determinerà determines determining deterministic deterministica deterministically deterministiche deterministici deterministico detours dettagli
+dettagliata dettagliate dettagliati dettagliato deve developer development deviazioni device devices devono dg dhags dhcp di diagnose diagnosed diagnosing diagnostic
+diagnostica diagnosticare diagnostici diagnostics dialog dialoghi dialogo dialogs dialup dic dicembre dichiara dichiarare dichiarata dichiarate dichiarati dichiarato
+dichiarazione dichiarazioni dictionaries dictionary did didn difettosa diff diffcompressedsizembavg diffcompressedsizembmax diffcompressedsizembmin differ difference
+differences different differente differential differential_base_guid differential_base_lsn differently differenza differenze differenziale differenziali differing
+differisce differita differs diffmbpsavg diffmbpsmax diffmbpsmin diffs diffsizembavg diffsizembmax diffsizembmin diffusione dig digit digitale digitally digitalmente
+digits dimension dimensione dimensioni dimensions diminuire diminuisca dinamica dinamiche dinamici dinamico dipenda dipende dipendenza dipendenze dipendere dipendono
+direct direction directional directive directives directly directories directory directory_name diretta direttamente dirette direttiva direttive diretto direzione diritti
+disabilita disabilitare disabilitarla disabilitarlo disabilitata disabilitate disabilitati disabilitato disabilitazione disabiliti disable disable_def_cnst_check
+disable_outofpartition_subscriber_changes disabled disables disabling disallow disallow_results_from_triggers disallowed disallowing disallows disaster disattivandone
+disattivare disattivata disattivate disattivati disattivato disattivazione disclosure disco disconnect disconnected disconnecting disconnessa disconnesse disconnessione
+disconnesso disconnette disconnettere discontinued discover discovered discovery discrepancy discrepanza disinstallare disinstallazione disjoined disk dismount dismounted
+dispari dispatch dispatcher dispatching display displayed displaying displays dispone disponga dispongano dispongono disponibile disponibili disponibilità disporre
+dispositivi dispositivo disposizione disrupt dist_backup_lsn dist_last_lsn distante distinct distinguerli distinguish distinta distinto distinzione distribuire
+distribuirlo distribuita distribuite distribuiti distribuito distributed distributed_agg distributed_network_name distribution distribution_db distributions distributor
+distributor_password distributors distribuzione distrutta distruttore diventa diventare diventata diventato diventerà diventi diversa diverse diversi diverso divide
+dividere dividing division divisione dizionari dizionario dll dlls dm dm_cdc_errors dm_cdc_log_scan_sessions dm_exec_describe_first_result_set_for_object
+dm_exec_procedure_stats dm_exec_query_stats dm_exec_sessions dm_exec_trigger_stats dm_fts_index_keywords dm_fts_index_keywords_by_document
+dm_fts_index_keywords_by_property dm_fts_index_keywords_position_by_document dm_operation_status dm_os_ring_buffers dm_os_schedulers dm_xe_database_sessions dmf dmfs dmk
+dml dmo dms dmv dmvs dns do docid docs doctype document documentate documentati documentation documentazione documented documenti documento documents does doesn doing dom
+domain domande domenica dominio don done doomed door dop dopo dosguard dot dotate dotato double doubt dove dover dovranno dovrebbe dovrebbero dovrà dovuta dovuto down
+downgrade downgraded downgrading downlevel download downloaded downloading dpages dr draft drained dramatically dri drive driven driver drivers drives drop drop_existing
+drop_push dropcleanbuffers dropdev dropextendedproc dropped dropping drops dta dtc dtd dtds dts dts_package_location dts_package_name dts_package_password dtu dtus dtutil
+dubbio due dump dumped dumper dumps duplicare duplicata duplicate duplicated duplicates duplicati duplication duplicato duplicazione durability durabilità durable durante
+durata duration durationweight durevoli during dvm dw dword dwu dynamic dynamic_filter_hostname dynamic_filter_login dynamic_snapshot_jobid dynamic_snapshot_jobname
+dynamic_snapshot_location dynamicactivation dynamically dynamicfileallocationdetectionunderlock e each earlier early easier easy eccessiva eccessive eccessivo eccesso
+eccezione eccezioni ed edge edge_id edgetable edit edition editions editor edizione edizioni edrop eds effect effecting effective effectively effects effetti effettiva
+effettivamente effettive effettivi effettivo effetto effettua effettuando effettuare effettuarne effettuata effettuate effettuato efficient efficiente efforts either ekm
+elabora elaborando elaborare elaborarlo elaborata elaborate elaborati elaborato elaboratore elaborazione elaborazioni elapsed elapsed_time elapsedseconds elastic elastici
+elastico element elementi elemento elements elencare elencati elencato elenchi elenco elettronica elevata elevate_ elevate_online elevate_resumable elevated elevati
+elevato eligible elimina eliminabile eliminando eliminandoli eliminare eliminarla eliminarlo eliminata eliminate eliminated eliminati eliminating elimination eliminato
+eliminazione eliminazioni eliminerà else em email emailbody emailprofile emailrecipients emails emailsubject embedded emergency emergenza emettere emittente emptiable
+empty emptyfile en enable enable_level enabled enabled_for_internet enableforcenobackupdeactivation enables enabling enclave enclaves enclavi encode encoded encoding
+encodings encompassed encounter encountered encounters encrypt encrypted encrypting encryption encryption_algorithm encryptions encryptor encryptor_name encryptor_type
+end end_lsn end_update ended ending endoint endpoint endpoints endpointurl ends enforce enforced enforcement enforces enforcing engine engineedition english enlist
+enlisted enlistment enlistments enough enque enqueue enqueued enqueueing enrolled ensure ensures enter entered entering enterprise entire entities entitize entity entità
+entrambe entrambi entrare entrata entri entries entro entry enum_type enumerare enumerate enumeration enumerations enumerazione enumerazioni envelope environment
+environments eor epoch equal equality equals equivalent equivalente era erano erased eredita erorrcode errata errate errati errato erroneamente erroneous error
+error_broker error_code error_message error_number errorcode errore errorfile errorfile_data_source errorfile_secret errori errorlog errorlogs errors es esadecimale
+esadecimali esaminare esattamente esaurita esauriti esaurito esca escalation escalations escape esci escludere escluderla escludono esclusa esclusi esclusione esclusiva
+esclusivamente esclusivo escluso esecuzione esecuzioni esegua eseguano esegue eseguendo esegui eseguibile eseguire eseguirla eseguirlo eseguirne eseguirà eseguita
+eseguite eseguiti eseguito eseguono esempio esista esistano esiste esistente esistenti esistenza esistere esistete esistono esito espandere espansione espanso especially
+esplicita esplicitamente esplicite espliciti esplicito espone espongono esportare esportazione esposti esposto espressione espressioni essa essendo essential essenziale
+esser esserci essere esserlo essersi esservi essi esso est establish established establishing establishment estende estendere estendibilità estensione estensioni esterna
+esterne esterni esterno estero estesa estese estesi esteso estimate estimated estimated_completion_time estimates estimation estimator estimators estrarre estratte
+estratto estrattore estrazione estremamente etc eterogenea eterogenee eterogenei eterogeneo etichetta etichette etw eula euristica evaluate evaluated evaluating
+evaluation evaluator evalute even evenly event event_date event_file event_info eventi eventlog evento events eventual eventuale eventuali ever every everything evict
+evicted evicting eviction evitando evitare exactly examine examined example exceed exceeded exceeding exceeds excel except exception exceptional excess excessive
+excessively exchange exchanged exciting exclude excluded excluding exclusion exclusive exclusively exe exec execresult execret execs executable execute execute_query_as
+execute_query_database executed executes executing execution execution_count execution_data_taps executioncount executions executionsperminute executionweight exhausted
+exhaustion exhaustive exisiting exist existed existence existent existing existing_db exists exit exited exiting exits expand expanded expanding expansion expect
+expectancy expected expecting expects expensive experience experienced experiencing expert expiration expired expires explain explanation explicit explicitly exploit
+exploration export exported exporting expose exposed exposes exposing express expression expressions extend extended extends extensibility extensible extension extensions
+extensively extent extents external external_access external_group external_user externalmailqueue extra extract extracted extracting extractor extremely f fa fabric
+faccia facet facets faceva facoltativamente facoltative facoltativi facoltativo fact factor factors facts fail fail_unsupported failed failing failover failover_mode
+failovers failpoint fails failsafe failure failures fake fall fallback falling false famiglia families family fanno fantasma far faranno fare farvi fase fashion fasi fast
+fast_forward faster fastfirstrow fat fatal fatti fatto fattore fattori fatturazione fault fcb fci fdhost feature featureextack features feb fedauth
+fedauth_web_token_failure federata federate federated federated_service_account federating federation federations federativa federativo federato federazione federazioni
+feriale festivo fetch fetched fetches fetching few fewer fiber fido field field_terminator fields fieldterminator figlio figure file file_format file_id file_idex
+file_nnn file_snapshot file_stream filegroup filegroups filegrowth fileid filelistonly filelogicalname filemark filename filepath filer files filesteam filestram
+filestream filestream_on filestreaminfo filesystem filetable filetable_directory filetable_namespace filetables fill fillfactor filling fillrow fillrowmethodname fills
+filter filter_clause filter_type filterdata filtered filtering filtername filters filtrare filtrata filtrate filtrati filtrato filtri filtro final finale finali finalità
+finalizer finalizers finalizzati finalizzato finalizzatore finalizzatori finalizzazione finally finché find finding finding_group findinggroup findings findingsgroup
+findlogin fine finestra finire finish finished finishes finishing finita finite finito fino fips fire fire_triggers fired firewall firing firma firmare firmate firmati
+firmato firme first first_family_number first_lsn first_recovery_fork_guid first_request_start_time first_row firstiam firstrow fisica fisiche fisici fisico fissa fissato
+fisso fit fits five fix fix_parameter_sniffing fixed fixed_server_role fixedvlfsize fixes fixing fixquorum flag flagged flags flat flessibile flexible flight flip float
+floating flow flush flush_interval_seconds flushed flushing flussi flusso fmp fmtonly fn fn_cdc_get_max_lsn fn_cdc_get_min_lsn fn_dump_dblog fn_get_audit_file
+fn_listextendedpropert fn_listextendedproperty fn_trace_gettable fn_whatever fn_xe_file_target_read_file focus focused foglia folder folders folding folks follow followed
+following follows fondamentale footers footprint for forbidden force force_delete force_invalidate_snapshot force_reinit_subscription force_service_allow_data_loss forced
+forced_grant_count forceplan forcequorum forces forcescan forceseek forcing foreign foreign_key_name fork fork_point_lsn forks form forma formal formale format
+format_type formatfile formati formato formats formattare formattata formattate formattati formattato formattatore formattazione formatted formatter formatting forme
+formed formedness former formulazione fornire fornisce fornita fornite forniti fornito forward forwarded forwarder forwarding forxml forza forzando forzare forzarne
+forzata forzatamente forzato forzatura forzeranno fosse found four fractional fractiondigits fragid fragment fragmentation fragmented fragments frame framework
+frammentata frammentate frammentazione frammenti frammento frase frasi frazionaria free freed freeproccache freestaleversionspace freesystemcache freetext freetexttable
+freq_interval freq_recurrence_factor freq_relative_interval freq_type frequencies frequency frequent frequente frequentemente frequenti frequently frequenza frequenze
+freshness friendly frkcomponents from front frontend frozen ft ftdata ftp_address ftp_port full full_backup_freq_type full_or_fast fullcompressedsizembavg
+fullcompressedsizembmax fullcompressedsizembmin fullmbpsavg fullmbpsmax fullmbpsmin fullscan fullsizembavg fullsizembmax fullsizembmin fulltext fulltext_catalogs
+fulltext_indexes fulltext_stoplists fulltextdefaultpath fulltexttable fully func function functional functionality functioning functions funge fungere funziona funzionale
+funzionalità funzionamento funzionante funzionanti funzionare funzione funzionerà funzioni fuori further fuso futura future futureonly futuri futuro fuzzy fwlink g gain
+gam gap gaps garantire garbage gareway gate gateway gather gatherer gathering gating gb gc gdr gen gen4 gen5 genera general generale generali generally generalmente
+generando generare generata generate generated generates generati generating generation generato generator generatore generazione genere generic generica generici
+generico genstatus genuine geo geodr geografia geografica geografico geography geometria geometry georestore gerarchia gerarchici gestione gestire gestisce gestiscono
+gestita gestite gestiti gestito gestore gestori get get_filestream_transaction_context get_new_rowversion getbuf getchecksum getdate getlasterror getnext gets getter
+getting getutcdate getwhereaboutssize ghost ghosted ghosts ghz gi gib gigabyte gigabytes gigahertz giornaliero giorni giorno giu giuliano give given giving già gli glm
+glmserver global globale globali globally globalquery go goal goals goes going gone good got goto governor gpm grab grado grafico grafo gram gramma grammi grams grande
+grandi grandpa grant grant_memory_kb grant_time grantable granted granted_memory granted_memory_kb grantee_count granting grantor grants granular granulare granularity
+granularità graph graphical graphs gratuito grave gravità greater gregorian gregoriano group group_id group_name grouped grouping grouping_id groupname groups groupstats
+grow growing grows growth growths gruppi gruppo guarantee guard guess guessing guest guid guida guidance guidata guide guided guidelines guides gurdian ha had hadoop hadr
+hadr_database_wait_for_transition_to_versioning hadron half halted hand handle handled handler handles handling handshake hanno happen happened happening happens hard
+harden hardened hardware hardwaregeneration harm harmful has has_backup_checksums has_bulk_logged_data has_notification has_unchecked_assembly_data hash hashed hashes
+hashing hashpages hasn hatype have having he head headed header headeronly headers health healthy heap heaps heard heartbeat heartbeat_interval heartbeats heartbreak
+heavily heavy hekaton held help helper helpful helptopics hence here heterogeneous heuristic hex hexadecimal hey hh hidden hide hides hiding hierarchical hierarchy
+hierarchyid high highavailabilityroledesc higher highest hijri hint hinted hinting hints histogram history history_retention_period hit hive hklm hkrecoverylsn
+hktruncationlsn hmac hobt hoc hold holding holdlock holds holdup honor hop hope hopefully hops horizontal horrific host host_name hosted hosting hostname hosts hot hotfix
+hotpatch hour hours how however howtostopit hpc hrepl hrepl_publisher hresult hrs hsm html http httpapi https hub huge hung hvci hybrid hyper hyperextension hyperscale
+hypervisor hyphen hypothetical i iam ibrido iclrappdomainresourcemonitor id idea ideal_memory_kb idempotent idempotente ident_current identical identiche identici
+identico identifica identificare identificata identificate identification identificato identificatore identificatori identificazione identified identifier identifiers
+identify identifying identities identity identity_insert identity_range identitymanagementoption identityrangemanagementoption identityrangemangementoption identità idle
+idle_secondary idonea idonee idoneo idref idrefs ids if ifi ifiallfailed ifilter ifilters ifireaddmvfailed ifisetting ignora ignorable ignorare ignorata ignorate ignorati
+ignorato ignore ignore_constraints ignore_distributor ignore_dup_key ignore_remote_distributor ignored ignorerà ignores ignoring iidfromstring iif il illegal illimitata
+image immagine immediata immediatamente immediate immediate_sync immediately immediato immesso immettere impact impacted impatto impede impedire impedirebbe impedirebbero
+impedirà impedisca impedisce impedisco impediscono impersonate impersonated impersonating impersonation impiegando impiegano impiegato implement implementa implementata
+implementation implementato implementazione implemented implementing implements implica implicano implications implicazioni implicit implicit_conversion_info
+implicit_tran implicit_transactions implicita implicitamente implicite implicitly implicito implies imply imporre import importance importando important importante
+importanti importato importazione imported importing imposed impossibile impossibilità impossible imposta impostando impostare impostarla impostarle impostarli impostata
+impostate impostati impostato impostazione impostazioni imposte imposti imposto imprecisa imprecise impreciso imprevista impreviste imprevisti imprevisto improperly
+improve improved in inaccessibile inaccessibili inaccessible inaccettabili inaccurate inactive inatteso inattiva inattive inattivi inattività inattivo inbound incarnation
+incentrata incentrati incentrato incident incidente includa includano include include_event_description included includendo includere includerla includerlo includes
+includi including includono inclusa incluse inclusi inclusion inclusione inclusive incluso incoerente incoerenti incoerenza incoerenze incoming incomparable incompatibile
+incompatibili incompatible incompleta incomplete incompletely incompleti incompleto inconsistencies inconsistency inconsistent incontrati incorporata incorporated
+incorporati incorporato incorrect incorrectly increase increased increasing increment incremental incrementale incrementali incrementation incremented incrementi
+incremento increments incrociato independent independent_agent index index_columns index_id index_name index_resumable_operations index_usage_stats indexability
+indexdefrag indexed indexer indexes indexing indexkey_property indica indicando indicano indicare indicate indicated indicates indicati indicating indicato indicator
+indicatore indicatori indicators indice indices indici indicizzabilità indicizzare indicizzata indicizzate indicizzati indicizzato indicizzatore indicizzazione indietro
+indipendente indipendentemente indipendenti indipendenza indirect indirectly indiretta indirettamente indirizzamento indirizzare indirizzarlo indirizzato indirizzi
+indirizzo indispensabile individua individual individually individuare individuata individuati individuato individuazione induced ineachdb inefficient ineligible
+inequality inesistente inference inferenza inferiore inferiori inferred infine infinita infinite infinito influence influenzare influire influisce influiscono info
+infomsgs informa information information_schema informational informativo informazione informazioni informing infrastructure infrastruttura inglese ingresso inherits
+inhibit inhibited ini init initate initconfig initdata initerrlog initeventlog initial initial_file_name initialise initialization initialize initialized
+initializesecuritycontext initializing initiate initiated initiating initiator initonly inizi inizia iniziale iniziali inizializzare inizializzarla inizializzarlo
+inizializzata inizializzate inizializzati inizializzato inizializzazione inizialmente iniziano iniziare inizierà inizio injected injection inline inlineable inlining
+innalzamento innanzitutto inner innerexecret inoltrare inoltrata inoltrati inoltrato inoltre inoltro inproc input input_data_1 input_data_1_order_by_columns
+input_data_1_partition_by_columns inputbuffer inputs inputtype ins_cmd inscolumnlist insecurely insensitive inserendoli inserimenti inserimento inserire inseriscono
+inserita inserite inseriti inserito insert inserted inserting insertion inserts inside insieme inspect inspected instabile instability install installare installarla
+installarle installata installate installati installation installations installato installazione installazioni installed installing instance instance_id instance_name
+instancefailovergroups instanceguid instances instant instantiate instantiation instead instmdw instruction instructions instrumentation insufficient insufficiente
+insufficienti insuficient int int32 integer integers integrare integrata integrated integrati integration integrato integrazione integrity integrità integro intel
+intelligence intend intende intended intensiva intensive intent intera interaction interactive interazione interconnected interconnesse interessa interessare interessati
+interfacce interfaccia interface interfaces interfere interferire interferisce interi interleave interleaved intermedi intermediate interna internal internal_tables
+internalbasetable internally internamente interne internet interni interno intero interpretato interpreted interr interrompere interromperlo interrotta interrotte
+interrotti interrotto interrupted interruzione intersect interval interval_length_minutes intervalli intervallo intervals intervention intervento intestazione
+intestazioni intitiator into intraprendere intrinsic introdotta introdotte introdotti introduce introduced introducing introduzione inutilizzabile inutilizzabili
+inutilizzata invalid invalidando invalidare invalidate invalidated invalidating invalidato invariant invariante invariati invariato invece investigate investigated
+investigating investigation investigatory invia inviando inviare inviata inviate inviati inviato invio invisibili invisible invlid invocation invoke invoked invokes
+invoking involve involved involves involving io io_stall_read_ms io_stall_write_ms ios ip ipaddress ipall ipc ipersiststream ipotetici ipotetico ipv4 ipv6 irowsetnotify
+irps irpsauth irpspropbag irpsvalidatedpropertybag irrecoverable irrelevant irreversibile is is_cdc_enabled is_copy_only is_damaged is_directory is_implicit_transaction
+is_in_sysxact is_incremental is_initiator is_ms_shipped is_password_protected is_readonly is_reloadable is_request_granted is_single_user is_small is_snapshot
+is_tracked_by_cdc isbyteordered iscontinuous isdeferred isdeterministic isfederatedadminlogin isfixedlen isfixedlength isforcedterminate isinsparsefile isn isnull
+isolamento isolate isolated isolati isolation isolation_level isql isrecursivetriggersenabled issue issued issuer issuers issues issuing istanza istanze istogrammi
+istruzione istruzioni iswindowsoperatingsystem it italian italiano item itemid itempath items itemtype iterated iterati iterating iteration iterazione its itself iv ix
+ix_servername_wait_type_checkdate_includes jan japanese_140 jdbc job job_id job_login job_name job_tracker_location job_type jobs jobstep jobstep_uid jobsteps join
+join_articlename join_unique_key joined joining joinkey joins jolly json json_modify jul julian july jump jun junk just k kb kbps keep keep_cdc keep_partition_changes
+keepfulltextindexfile keepidentity keeps kept kerberos kernel key key_encryptions keyid keys keyset keyword keywords kids kill killed killer kind kit know knowing
+knowledge known kpid ktm kuwaiti kuwaitiano l la label labels lack lacks lag lan language languages large larger largest larghezza lasciando lasciato last
+last_batch_completed last_batch_started last_dop last_family_number last_grant_kb last_ideal_grant_kb last_lsn last_node last_recovery_fork_guid last_request_start_time
+last_reserved_threads last_tran_started last_used_grant_kb last_used_threads lastcompletiontime lasted lastexecutiontime lastrow lastwriter latch latches latency latenza
+later laterale latest lati lato latter launch launched launcher launchpad lavoro lax laxly layer layout layoutkind lazy lcid lck_m_r ldf le lead leading leads leaf learn
+learning lease leasing least leaves leaving left legacy legal legati leggere leggerla leggerlo leggermente leggibile leggibili len lenght length lengths lenta lento less
+let lets letta letter lettera letterale letterali lettere letters letti letto lettore lettura letture level level0type level1type levels lf li liberare liberata liberi
+libero libraries library libreria librerie license licensed licenses licensing licenza licenze life lifetime lightweight like likelihood likely limit limita limitano
+limitare limitata limitati limitation limitations limitato limitazione limite limited limiti limits line linea lineage linee lingua linguaggio lingue linguistic
+linguistica linguistico link linkage linked linkid links linux list listed listen listener listeners listening listenonallips lists literal literals little live
+live_parameter_info live_query_plan livelli livello lives ll lo load loadable loaded loading loads lob lobdata lobs loc local local_and_remote local_only localadmins
+localdefault locale localeid localgroup locali localized localizzata localizzate localizzatore locally localmente localservername locate located locating location
+locations locator lock lock_mode lock_timeout lockdown locked locking lockres locks log log_backup_freq log_file_size log_severity log_used logbased
+logcompressedsizembavg logcompressedsizembmax logcompressedsizembmin logged logging logging_level logic logica logical logical_reads_mb logical_writes_mb logically
+logicalop logiche logici logico login login_name login_time loginfo loginname logins loglogical logmbpsavg logmbpsmax logmbpsmin logmessage logon logop logphysical
+logreader logs logshipping logsize logsizembavg logsizembmax logsizembmin logwriter long longer longest longtermretentionbackup look looking lookout looks lookup lookups
+loop loopback looping loops loro lose loses loss lost lot lots low lowend lower lowercase lru lsa lsn lsn_time_mapping lsninfo lsns ltd lts lug luglio lunga lunghe
+lunghezza lunghezze lungo m m1 ma macchine machine machine_name made mag magabyte maggior maggiore maggiori magic mai mail mailformat mailitem_id mails mailserver_type
+main maintain maintained maintaining maintains maintenance maiuscole major make makes making malformed malfunctioning manage managed management managepermission manager
+manages managing manca mancano mancante mancanti mancanza mancata manchi mandatory mandatorycomponent manifest manifesto manipolazione manipulate manipulation manner mano
+mantenere mantenuta mantenuti mantenuto mantiene manual manualboth manuale manualfilter manuali manually manualmente manualview manufacturer manutenzione many map mappa
+mappato mappe mapped mapper mapping mappings maps mar margin mark markdown marked marking marks mars marshal marshaling marshallers marshalling maschera mascherate
+mascherati mask masked masking massima massime massimo master master_files masterdb masterdbid masterfiles mat match matched matches matching materialization materialized
+materializing materializzata materializzate materializzazione matrice matrix matter max max_concurrent_dynamic_snapshots max_connections max_deep_data max_distretention
+max_dop max_duration max_files max_grant_kb max_ideal_grant_kb max_length max_outstanding_io_per_volume max_path max_plans_per_query max_queue_readers
+max_reserved_threads max_rollover_files max_spills max_storage_size_mb max_target_memory_kb max_used max_used_grant_kb max_used_memory max_used_memory_delta
+max_used_threads maxbytesize maxcmdsintran maxdop maxed maxexclusive maxgrantkb maxid maximum maximumlag maxinclusive maxlen maxlength maxoccurs maxqueryduration
+maxrecursion maxreturnedrows maxscans maxservermemory maxsize maxspills maxtrans maxtransfersize maxusedgrantkb may mb mbs mci mdac mdf mds mdwdatabase mdwinstance mdy
+mean meaning means meant measured meccanismo mechanism media media_set_guid media_set_id medianame mediante medio medium meet meets megabyte megabytes megahertz member
+memberid membername members membership membertype membri membro memento memoria memorizza memorizzare memorizzata memorizzate memorizzati memorizzazione memory
+memory_info memory_optimized memory_optimized_data memory_optimized_filegroup memory_usage memtoleave meno mensile mentioned mentre merge merge_job_login
+merge_job_password merged merges merging mese mesi mess message message_type_name messages messaggi messaggio messing messo met meta metadata metadata_sequence_generator
+metadati metaproperty metaproprietà metatype method methods metodi metodo metric metrica metriche metrics mf mga mhz mi mic microsoft middle might migliorare migrate
+migrated migration migration_state migrazione millisec millisecond millisecondi millisecondo milliseconds mime min min_deep_data min_distretention min_dop min_grant_kb
+min_ideal_grant_kb min_reserved_threads min_spills min_used_grant_kb min_used_threads minexclusive mingrantkb mini minid minidump minima minimal minimally minime minimi
+minimization minimize minimized minimizer minimizing minimo minimum minimums mininclusive minlength minoccurs minor minore minori minorversionname minreturnedrows
+minservermemory minspills minus minuscole minusedgrantkb minute minutes minuti minuto mirror mirror_address mirrored mirroring mirroring_state_desc mirrors misaligned
+misc misconfigured mismatch mismatched mismatches mismatching missed misses missing missing_indexes miste misti misto misura misurato mitigate mittente mix mixed mixing
+mm mobile modalità mode model modelli modello models modes modi modifica modificando modificare modificarla modificarle modificarlo modificarne modificata modificate
+modificati modification modifications modificato modifiche modified modifies modify modifying modo module module_or_batch modules moduli modulo modulus molti molto moment
+momento money monitor monitoraggio monitorare monitoring monster montaggio montare montato month monthly months more mosaico most motivi motivo motore mount mounted move
+moved movement mover moves moving mp ms ms_shipped msagentparameterlist msc msdaora msdb msdb_role msdbid msdbms msdistribution_agents msdtc msftesql msg msgnum msgtext
+msinfo msmerge_articleresolver msmerge_contents msmerge_genhistory msmerge_identity_range msmerge_subscriptions msmerge_tombstone msmq msrepl_tran_version
+mssincewaitscleared mssnapshot_history mssql mssql_collation mssql_eng003165 mssql_sa_password mssqlserver mssqlserverdistributor mssqlsvc mssqlsystemresource
+mssubscription_properties mstvfs msx msxmlsql msxoperator mtf much multi multicast multiple multipli multiplo multiserver multiset multistatement multistringa multiuser
+multiutente must must_change mutator mutatore mutatori mutators mutex mutually mvid n na name named names namespace namespacename namespaces naming nascondere nascosta
+nascosti nastri nastro nativa native native_compilation natively nativo nature nc nchar ncname nd ndata ne near nearly necessari necessaria necessariamente necessarie
+necessarily necessario necessary necessità need needed needing needs nega negare negata negate negativa negative negativi negativo negato negazione negli negotiate
+negotiated negotiating negotiation negoziato negoziazione nei neither nel nell nella nelle nello neseguire ness nessun nessuna nessuno nest nested nesting net netbios
+netsend netstat network networking networks neutral neutro never new new_broker new_owner_login_name newer newline newlines newly newname newsequentialid newsize next
+next_candidate_for_memory_grant nice nickname nif night nil nillable nmtoken nmtokens nnn nnome no no_buffering no_column no_encryption no_index no_infomsgs
+no_of_log_files no_querystore no_statistics no_truncate nocheck nocount node node_id nodeconfiguration nodecontext nodeid nodes nodi nodo noexec noexpand noise nolock
+nome nome_cluster_wsfc_remoto nome_elenco_proprietà nome_gruppo nome_parametro nome_tabella nomearchiviazione nomecontenitore nomeserver nomeutente nomi non
+non_transacted_access nonappendable nonce nonché nonclustered nondefault nondeterministic none noneedtoclickme nonempty nonessential nonexistant nonexistent nonindexed
+nonlogged nonnegative nonnull nonnullable nonoverlapping nonpartitioned nonpersisted nonqualified nonrecoverable nonsense nonserializedattribute nonunique nor norecompute
+norecovery norma normal normale normalization normalizzazione normally nosync not nota notation note notevole nothing noti noticeable notifica notificare notificata
+notification notifications notifiche notified notify notify_email_operator_id notify_netsend_operator_id notify_page_operator_id noto nov now nowait nparameter nplease
+nse nsg nt nt_domain nt_user_name ntdll ntext ntfs ntile ntlm ntstatus ntusername null null_values nulla nullability nullable nullhklsn nullif nulls num_of_reads
+num_of_writes numa numanode number numbered numberofdistinctplans numberofplans numbers numerate numeri numeric numeric_roundabort numerica numeriche numerico numero
+numerose nuova nuovamente nuove nuovi nuovo nvarchar né o obbligatori obbligatoria obbligatorio obiettivi obiettivo objdate object object_id object_name object_names
+object_version_lsn objective objectname objects objectschemaname objecttype objid objname objtype observation observed obsoleta obsolete obsoleti obsoleto obtain obtained
+obtaining occasione occorrenza occorrenze occupata occupato occur occurred occurrence occurrences occurring occurs ocp oct octal ocurred odbc odd ods of off
+off_without_data_recovery offending offer offerta official offline offload offload_server offloaded offre offset often oggetti oggetto ogni ognuna oh ok old older oldest
+oldname oldsize ole oledb oltp oltre oltrepassare omesso omettere omission omissione omit omitted omitting omplete on on_failure once ondemand one ones ongoing online
+only onto oops op opcode open open_tran_count open_transaction_count opendatasource opened opening openjson openquery openrowset opentran opentransactioncount openxml
+operand operandi operando operands operare operate operates operating operation operation_messages operation_mode operational operations operationtype operativa operative
+operativo operatoin operator operatore operatori operators operava operazione operazioni opportunità oppure opserver optimally optimistic optimization optimizations
+optimize optimize_for_sequential_key optimized optimizer option optional optional_command_line optionally options optname optype opzione opzioni or ora oracle oracleadmin
+oraoledb orario order ordered ordering orderings ordinal ordinale ordinali ordinals ordinamenti ordinamento ordinare ordinata ordinate ordinati ordinato ordine ordpath
+ore orfane orfani orfano org organization organizzazione origin original original_publisher originale originali originalloginname originally originariamente originate
+originated originating originating_server originating_server_id originator originatordb originatordbversion originatorid originatorpublicationid origine origini
+orizzontale orizzontali orphan orphaned orphans ortografia os oserror osf ospita ospitare ospitata ospitate ospitato ospiti osservato ossia other otherwise ott ottale
+ottali ottenendo ottenere ottenuti ottenuto ottimale ottimali ottimistica ottimistico ottimizzare ottimizzata ottimizzate ottimizzati ottimizzato ottimizzazione our
+ourvaultname_yourkeyname_yourkeyversion out outage outages outbound outcome outcomes outdated outer outer_command outgoing outlined output output_file_name outputs
+outputservername outputtablename outputting outputtype outside outstanding over overall overflow overflowed overhead overlapped overlapping overlaps overload overloaded
+overridden override overrides overriding overstates overview overwrite overwriting overwritten ovvero own owned owner owner_activity owner_login_name owner_merging
+owner_mode owner_sid owner_spilling owner_waiter_activity owner_waiter_type owner_waiting_to_close owners ownership owning owns p p2p p2p_conflictdetection_policy
+pacchetti pacchetto pack package packages packagetype packed packet packets pad_index padded padding padre page page_checksum paged pageid pageiolatch pager pages pagina
+pagine pain painting pair paired pairing pairs pal panel pannello panoramica parallel parallela parallele paralleli parallelism parallelismo parallelo param
+paramarrayattribute parameter parameter_name parameter_type parameter_value parameterization parameterizations parameterize parameterized parameters parametri
+parametrizzare parametrizzazione parametro params parent parent_object_name parentesi parenthesis pari paritipant parola parole parse parsed parseonly parser parsing part
+parte partecipa partecipano partecipante partecipanti partecipare partecipazione partecipi parti partial partially particella particelle participant participate
+participates participating particle particolare particolarmente particular partire partition partition_number partition_options partition_range partitioned partitioning
+partitions partizionamento partizionare partizionata partizionate partizionati partizionato partizione partizioni partner partners partnership partono parts party
+parziale parziali parzialmente pass passaggi passaggio passare passata passati passato passed passerà passes passi passing passport password passwords past paste pat
+patch patching path pathname paths patindex pattern patterns pausa pause paused paused_resumable_index_abort_duration pausing paxos paxostag payload pc pct pdw pe peer
+peers peggiorare pending people per percent percent_complete percentage percentages percentcpu percentcpubytype percentduration percentdurationbytype percentexecutions
+percentexecutionsbytype percentile percentmemorygrantused percento percentreads percentreadsbytype percentuale percentuali percentwrites percentwritesbytype perché
+percorsi percorso perdere perdita perduti perf_average_bulk perf_average_fraction perf_counter_bulk_count perf_counter_rawcount perf_large_raw_base perfmon perform
+performance performed performing performs perhaps period periodi periodo periods perm permanent permanente permanently permissible permission permission_set
+permissioncolumnlist permissionobjectname permissions permissive permissivo permit permitted persa perse persi persist persiste persisted persisted_sample_percent
+persistence persistent persistent_log_buffer persistente persistenti persistenza persisting persists perso personal personale personalizzabile personalizzabili
+personalizzata personalizzate personalizzati personalizzato personificazione pertanto pertinente però pes peso pfs ph phantom phase phrase phrases physical physical_io
+physical_io_delta physical_reads physical_reads_delta physical_reads_mb physicalname physicalop physicalpathname physmaster pi piani pianificare pianificata pianificate
+pianificato pianificazione pianificazioni piano piattaforma piattaforme piccola piccole piccolo pick picked picks pid piecemeal piena pieno piggybacking pile pinvokeimpl
+pipe pipeline pipename pipes pit pitr pivot più pk pk1 place placed placement places plan plan_handle plan_id plan_name planaffectingconvert plancreationtime
+plancreationtimehours plangenerationnum planguide planhandle planned planning plans platform platforms please plus pmem pmm pmon pmonprior pnt po poiché point pointed
+pointer pointers pointing points poison polaris police policies policy polite polling pollinginterval polybase pool pooling pools poor poorly popolamenti popolamento
+popolare populate populated populating population populations porre port porta portal portale portando portare portata portati portato porte portion ports porzione
+position positiva positive positivi positivo posizionato posizione posizioni possa possano possibile possibili possibilities possibilità possible possibly possono post
+post_script posta posted posticipare posticipata posticipate posticipato posto posts potential potentially potenza potenziale potenzialmente poter potere poterlo
+potessero potranno potrebbe potrebbero potrà pound power powerscheme powershell pr practical pre pre_creation_cmd pre_creation_command preaccesso preallocati
+preallocation preamble preambolo precaution preceda precede precedence precedente precedentemente precedenti precedenza precedere precedes preceding precedono precisa
+precise precisi precision precisione precompute precomputed predefined predefinita predefinite predefiniti predefinito predicata predicate predicates predicati predicato
+predict preemptive preesistenti prefaulter preferito preferred prefissi prefisso prefix prefixed prefixes prelevato preliminare preliminari prelogin premaster premature
+premission premium premuto prendere prenotare prenotazione preparare prepararne preparata preparate preparato preparazione prepare prepared preparing prerequisite
+prerequisites prerequisito presence present presenta presentano presentare presente presenti presenza preserve pressure prestazione prestazioni presto presuppone
+presupposto pretds7 prev prevede prevedono prevenire prevent prevented preventing prevents previous previously prevista previste previsti previsto prevlsn prevpagelsn
+pricing prima primari primaria primarie primario primary primarynodeid primarypru prime primitive primitives primo principal principal_id principale principali principals
+print printed prints printstack prior priorities prioritized priority priorità prism prisma priva privata private privato prive priveleges privi privilege privileges
+privilegi privilegio privo prob_match probabile probabilità probabilmente probably probe probing problem problema problematic problemi problems proc procedere procederà
+procedura procedure procedures proceed proceeding process processcontents processed processes processi processing processing_order processo processor processore
+processori processors procname procs procurarsi prodotte produce produced producer produces producing product production productversionmajor productversionminor
+produttore produzione professional profile profile_id profile_name profile_type profiler profilo profondità profondo progetti progetto progid program program_name
+programma programming programname progress prohibit prohibited proibito proiezione project projection proleptic prolettico prolog prologo prolungata promemoria promossi
+promosso promote promoted promoting prompt promptly prompts promuovere pronta pronto propaga propagare propagata propagate propagated propagating propagation propagato
+propagazione proper properly properties property property_list_id property_list_name propertyname proposed proposing proposta proposto propri proprietari proprietaria
+proprietario proprietà proprio proseguimento proseguire proseguirà prossima prossime prossimi prossimità protect protected protection protector protectors proteggere
+protetta protette protetti protetto protezione protocol protocolli protocollo protocols protratta prova provando provare provato provide provided provider
+provider_key_name providers provides providing proviene provision provisioned provisioning provoca provocato provocherebbe proxy proxy_id proxyoverridesupport prudent
+pseudocolonna pseudocolonne pseudocolumn pseudocolumns pub pub_identity_range pubblica pubblicare pubblicarla pubblicarlo pubblicata pubblicate pubblicati pubblicato
+pubblicazione pubblicazioni pubbliche pubblici pubblico pubid public publication publication_compatibility_level publications publish published published_in_tran_pub
+publisher publisher_database_id publisher_db publisher_login publisher_password publisher_security_mode publisher_type publishers publishing pulire pulita pulito pulitura
+pulizia pull punta puntano puntare puntatore puntatori punteggio punti punto puntuale pure purely purge purged puro purpose purposes push pushdown pushes pushing put
+putting può pvk pvs q qds qname qualche quale quali qualificare qualificate qualificati qualificato qualificatore qualified qualifier qualify quality qualità qualsiasi
+quando quantificatore quantifier quantità quanto quattro quella quelle quelli quello queries query query_capture_mode query_capture_policy query_cost query_hash
+query_hint query_id query_memory_grant_used_memory_kb query_plan query_plan_hash query_resource_semaphore_used_memory_kb query_store query_store_query_text query_text
+query_text_snippet query_tuning_mode querycontextattributes queryhash querying queryinterface queryplan queryplancost queryplanfiltered queryplanhash querytext
+querytraceon querytype quest questa queste questi questione questions questo queue queue_activation queue_delay queue_id queue_type queued queueing queues queuing quicker
+quickly quiesce quiesced quindi quit quorum quot quota quotation quote quote_identifier quoted quoted_identifier quotename r2 r_rowsperread racchiusi raccoglie
+raccogliere raccolta raccolte radice raggiungano raggiunge raggiungere raggiungibile raggiungimento raggiunta raggiunto raggruppamenti raggruppamento raggruppare
+ragionevole raid raise raised raiserror rallentare ram ramo ran randomized range range_end range_end_op range_start range_start_op ranges rango rank ranking ranu rapido
+rappresenta rappresentano rappresentare rappresentati rappresentato rappresentazione rare raro rate rates rather ratio raw rbio rbpex rc rc4 rcsi rd rdbms rds rdsadmin re
+reach reachable reached reaching read read_committed_snapshot read_only read_only_routing_list read_only_routing_url read_write read_write_filegroups
+read_write_routing_url readable readahead readcommittedlock reader readext readfileex readhandler reading readonly readpast reads reads_delta readtext readuncommitted
+readweight ready real reallocate really realtà reanalyze reanalyzing reapply rearranging reason reasonable reasons reassign reassigned reattach reauthenticated
+reauthenticating reauthentication reauthentification reauthorizing reboot rebuild rebuild_system_databases rebuilding rebuilds rebuilt recalculation recapitare
+recapitarlo recapito receieved receive received receives receiving recent recente recenti recently reclaim reclaimed reclaiming recognizable recognized recollated
+recollating recommend recommendations recommended recommends recompilation recompilations recompile recompiled recompiles recompiling recompute reconcile reconciled
+reconciliation reconciling reconfig reconfiguration reconfigure reconfigured reconfiguring reconnect reconstruct record recorded recorder recording records recover
+recoverability recoverable recovered recovering recoverlsn recovers recovery recovery_model recovery_pending recreate recreated recuperare recuperarlo recuperata
+recuperate recuperati recuperato recuperi recupero recurs recursion recursive recycled red redeclared redefine redefined redefining redefinition redesign redirect
+redirected redirected_publisher redirection redirector redistribute redo redoing redone reduce reduced reducing redundancy redundant reencryption reenlist reenter
+reestablish reestablished reexecute ref refer reference referenced references referencing referential referenziale referenziali referred referring refers refine reflect
+reflects reformat refresh refreshed refresher refreshing refused regarding regardless regclosekey regdeletevalue regenerated regenerating regeneration region register
+registered registered_search_properties registered_search_property_lists registering registrano registrare registrarle registrarsi registrata registrate registrati
+registration registrato registrazione registro registry registryreader regola regolare regolazione regole regopenkeyex regqueryvalueex regread regsetvalueex regular
+regularly reimmettere reimpostando reimpostare reimpostata reimpostate reimpostato reimpostazione reindex reindicizzare reindirizzamento reindirizzata reindirizzato
+reinforce reinitalize reinitialization reinitialize reinitialized reinitializes reinitializing reinizializza reinizializzare reinizializzarla reinizializzata
+reinizializzate reinizializzato reinizializzazione reinstall reinstallare reintegrazione reissue reissuing reject_sample_value reject_type reject_value rejected rejects
+relate related relation relational relationship relationships relativa relativamente relative relativi relativo relay relazionale relazionali relazione relazioni release
+released releases releasing relevant reliability reliable relies reload reloadable relocate relocations relop rely remain remained remaining remap remapped remapping
+remota remota_data_archive_override remote remote_data_archive remote_data_archive_override remote_data_archive_tables remote_object_name remote_only remote_schema_name
+remote_wsfc_cluster_name remotely remotename remoteserver remoti remoto remounted removable removal remove removed removes removing remserver rename renamed renaming
+rende render rendere renderebbe renderli renderlo rendono renewal renter reoccurring reoccurs reopen reorganization reorganize reorganized reorganizing repair repaired
+repairing repairs repartition repeat repeatable repeatable_read repeatableread repeated repeatedly repl repl_freq replace replaced replacement replacing replay
+replbeginlsn repldone replica replica_server_name replicaid replicare replicas replicata replicate replicate_ddl replicated replicatedmaster replicates replicati
+replicating replication replicato repliche reply repopulated report reported reporting reports reposition repository represent representation represented representing
+represents republish republished republisher republishers republishing request request_cpu_time request_id request_logical_reads request_physical_reads request_time
+request_writes requested requested_memory requested_memory_kb requesting requests require required required_memory_kb required_synchronized_secondaries_to_commit
+requirement requirements requires requisiti requisito rerun rerunning resa rescan rese reseeding resend resent reservation reserve reserve_disk_space reserved
+reserved_dictionary_mb reset resetconnectionkeepdtcxact resetconnectionkeeplocalxact resets resetting reside resides residual residuo resilient resiliente resize
+resolution resolutions resolvable resolve resolved resolved_wildcard_virtual_column_ resolver resolver_clsid resolver_info resolves resolving resort resource resource_id
+resource_pool_name resource_semaphore_id resource_semaphore_query_compile resourcedb resourcemanager resourceprovider resources respect respective respectively respinta
+responder responding responsabile response responsible rest restare restart restart_all_fdhosts restarted restarting restartposition restarts resterà restituibili
+restituiranno restituire restituisca restituisce restituiscono restituita restituite restituiti restituito resto restoration restore restored restorepending restores
+restoring restrict restricted restricted_user restricting restriction restrictions restrictive restricts restringere restrittivo restrizione restrizioni resubmit
+resubmitting result resulted resulting results resultset resultsets resumable resumably resume resumed resuming resutils resync resync_date_str resync_type resynchronize
+resynchronized retain retained rete retention retention_days rethrow reti retire retired retried retries retrieval retrieve retrieved retrieving retry retrying return
+returned returning returns reuse reuse_system_databases reused revalidated revalidating revalidation reversibile revert reverted revertible reverting review reviewing
+revise revision revisione revoca revocare revocation revocato revoke revoked rewind rewindonly rewrite rewriting rewritten rg riabilitare riaggiungerla riallocare
+riapplicare riaprirlo riassegnare riassegnati riattivare riattivato riattivazione riautenticare riautenticazione riautorizzare riautorizzazione riavviare riavviarlo
+riavviata riavviate riavviati riavviato riavvierà riavvio ribadire ricalcolo ricaricabile ricaricare ricerca ricercare ricerche riceve ricevere riceverà ricevi ricevuta
+ricevute ricevuti ricevuto ricezione richiama richiamare richiamata richiamato richiamo richiede richiedendo richiedere richiederebbe richiedevano richiedono richiesta
+richieste richiesti richiesto riciclata ricollegando ricollegare ricollegarlo ricompila ricompilare ricompilarla ricompilarlo ricompilata ricompilate ricompilazione
+riconciliare riconciliate riconciliazione ricondurre riconfigurare riconfigurato riconfigurazione riconnettere riconnetterlo riconnettersi riconoscibile riconoscimento
+riconosciuta riconosciute riconosciuto ricontrollare riconvalida riconvalidare riconversione ricopre ricorsione ricorsioni ricorsiva ricorsive ricorsivi ricorsivo
+ricostruire ricostruito ricrea ricreare ricrearla ricrearlo ricreata ricreate ricreati ricreato ricrittografare rid ridefinire ridefinizione ridenominare ridenominazione
+ridichiarato ridimensionamento ridimensionare ridistribuirlo ridlist ridondanza ridotta ridotte ridotto riducendone ridurne ridurre riduzione riempimento rientra
+rientrano rientrare rientri rientrino riesce riesecuzione rieseguire rieseguita rieseguito riferimenti riferimento riferisce rifiutata rifiutate rifiutato rifletta
+riflette riflettono riformattare riformulare riga rigenerare rigenerazione righe right rights rigidi riguardanti rilasciare rilasciata rilasciato rilascio rilevamento
+rilevare rilevarne rilevata rilevate rilevati rilevato rileverà rilocare rilocazioni rimanda rimandano rimanente rimanenti rimanere rimarranno rimarrà rimasta rimaste
+rimasti rimasto rimontato rimossa rimosse rimossi rimosso rimovibile rimozione rimuove rimuovendo rimuovere rimuoverla rimuoverle rimuoverli rimuoverlo rimuoverne ring
+ring_buffer_type ring_buffer_xe_log rinnovo rinomina rinominare rinominarla rinominarlo rinominate rinominati rinominato riorganizzare riorganizzato riorganizzazione
+riparare riparazione ripartire ripartizionare ripartizione ripete ripetere ripetibile ripetizione ripetuta ripetuti ripopolare ripopolarlo ripopolato riporta riportandolo
+riportare riportarlo riportata riportati riprendere riprenderlo riprenderà ripresa ripresi ripreso ripristina ripristinabile ripristinabili ripristinando ripristinare
+ripristinarlo ripristinata ripristinate ripristinati ripristinato ripristini ripristino riproduzione riprogettare riprovare riprovata ripubblicare ripubblicazione rischi
+rischio riscontra riscontrato riscritta riscrittura riscrivere riservare riservata riservate riservatezza riservati riservato risiede risiedere risiedono risincronizzare
+risincronizzato risincronizzazione risk risolta risolte risolti risolto risoluzione risolvere risolverlo risolversi risolvibile risorsa risorse rispetta rispettare
+rispettivi rispettivo rispetto risponde risposta risposto ristabilita risulta risultano risultante risultanti risultare risultati risultato risulteranno risulterà
+ritardata ritardo ritentata ritentato ritiene ritirare ritirato ritiro ritorno riuscire riuscirà riuscita riuscite riusciti riuscito riutilizzare riutilizzato rivedere
+rivolgersi rm rm_resolve rmid robust rocket role role_name rolename roles roll rollback rolled rollforward rolling rollover rollup room root roster rotates rotation
+rotazione round roundabort roundtrip route routes routine routines routing rovesciata row row_group_id row_number row_terminator rowcount rowcount_only rowcounts rowdates
+rowdump rowfilter rowgroup rowgroup_id rowgroups rowguid rowguidcol rowid rows rowset rowsetbulk rowsetcolumn rowsetid rowsetnewss rowsets rowstore rowterminator rpc
+rpcss rpo rps rsa rsfx rsvd rtm rto rtrim rule rulename rules run run_at_distributor run_date run_status run_time rundate runnable running runs runtime runtimelineage
+runtimes ruoli ruolo rwvc s sa sabato safe safe_cleanup_version safely safety said salt salvage salvare salvataggio same sample sample_query_plan sampled sampling saranno
+sarebbero sargable sargables sarà satisfied satisfies satisfy saturday save saved savepoint savepoints saving savings sawa say sbloccare sbloccati sbloccato sbs sc scade
+scadenza scadenze scaduta scadute scaduti scaduto scala scalabilità scalar scalare scalari scale scall scambiate scambio scan scanned scanner scanning scans scansione
+scaricamento scaricare scaricata scaricate scaricato scegliere scelta scenario scheda schedule schedule_id schedule_name schedule_uid scheduled scheduler schedulers
+schedules scheduling scheduling_option schema schema_and_data schema_name schema_only schema_option schema_replication schemabinding schemabound schemas schemata scheme
+schemes schemi scollegamento scollegando scollegare scollegarlo scollegato sconosciuta sconosciuti sconosciuto sconsigliata scope scoped scopi scoping scopo scoprire
+score scoring scorrere scorrimento scratch script scripted scripting scripts scritta scritti scritto scrittura scritture scrivere scrivibile scroll sds se search searched
+searches searching sebbene sec second seconda secondari secondaria secondarie secondaries secondario secondary secondi secondo seconds secret secrets secs section sector
+securable secure secured security security_mode see seed seeded seeding seeding_mode seeing seek seeks seem seems seen segement segment segmenti segmentid segmento
+segments segnala segnalare segnalate segnalati segnalato segnalazione segnale segnali segnalibro segni segno segreti segreto seguente seguenti seguiranno seguire seguita
+seguiti seguito seguono sei select selectcolumnlist selected selecting selection selections selective selector selects selettivi selettivo selettore selezionando
+selezionare selezionata selezionate selezionati selezionato selezione selezioni self semantic semantica semantically semantiche semantickeyphrasetable semantico semantics
+semanticsimilaritydetailstable semanticsimilaritytable sembra sembrano semi semicolon semicolons semplice semplicemente semplici semplificare sempre send sender sending
+sends sensibile sensitive sensitivity sent senza sep separano separare separatamente separate separated separately separati separating separato separator separatore
+separazione sequence sequenced sequenceid sequences sequential sequenza sequenze seqval serde_method serial serialdesiredmemory serializable serializartion serialization
+serialize serialized serializing serializzabile serializzare serializzate serializzati serializzato serializzazione serially serialrequiredmemory serie series serious
+serve served server server_agent server_customized_logging_level server_group_id server_id server_name server_type serverless servername serverproperty servers service
+service_name servicebroker servicelevelobjective servicename services servizi servizio session session_cpu session_id session_logical_reads session_logical_reads_mb
+session_physical_reads session_physical_reads_mb session_timeout session_writes session_writes_mb sessione sessioni sessions set setauthpolicy sets setsize settable
+setter setters settimana settimanale settimane setting settings settore setup setuser sev several severe severity sezione sgam sgx sha1 shadow shape shard_map_manager
+shard_map_manger shard_map_name sharded sharding sharding_column_name share shared shared_memory shares sharing shipped shipping short shortage shortcut shortening
+shorter shortest shortest_path should shouldn show show_statistics showcontig showing shown showplan shows shrink shrinkdatabase shrinkdb shrinkfile shrinking shrinks
+shrunk shuffled shut shutdown shutdown_agent shutdowns shutting si sia siano sibling siblings sicura sicure sicurezza sicuri sicuro sid side sign signal
+signal_wait_time_ms signaled signaling signalprivatetenantringready signature signatures signed significant significativa significative signing signs silenced silo
+silo_to_pdb simboli simbolo similar simmetrica simmetriche simple simpler simpletype simplify simulare simulate simulated simulation simulato simulator simulatore
+simulazione simultanea simultanee simultanei simultaneo simultaneous simultaneously since sincrona sincrone sincroni sincronizzare sincronizzarli sincronizzata
+sincronizzate sincronizzati sincronizzato sincronizzazione sincrono single single_blob single_clob single_lob single_nclob single_user singleton singola singolarmente
+singole singoli singolo sinistra sinonimi sinonimo sintassi sintomo sistema sistemi site site_name sitting situation situato situazione six size size_based_cleanup_mode
+sized sizeondiskmb sizes sizing skewed skip skipchecks skiperrors skipped skipping skipvalidatelogins skipxpcmdshell sku sleeping sleepy slept sliding slightly slo slog
+slot slotid slots slow slower slowly sm small smalldatetime smaller smallint smallmoney smart smk smo smontare smontato sname snapshot snapshot_in_defaultfolder
+snapshot_materialization snapshot_storage_option snapshotrestorephase snapshots sni sniffing sniinitialize sniinitializelistener so soap socket sockets soddisfa
+soddisfano soddisfare soddisfarla soddisfatta soddisfatte soddisfatti soddisfi soft software soggetto soglia sola sole soli solo soltanto solution soluzione soluzioni
+solve some somebody someone something sometimes somma sondaggio sono soon sorry sort sort_in_tempdb sorted sorting sortorder sorts sorveglianza sospendere sospensione
+sospesa sospesi sospeso sospetta sospetti sospetto sostituire sostituita sostituito sostituzione sotto sottoalbero sottoattività sottochiave sottoclasse sottocomando
+sottocontenitore sottodirectory sottoelemento sottoentità sottopiano sottoposta sottoposte sottoposti sottoposto sottoquery sottoscritti sottoscrittore sottoscrittori
+sottoscrive sottoscrivendo sottoscrivere sottoscrizione sottoscrizioni sottosistema sottosistemi sottostante sottostanti sottotipo sounds source source_key source_name
+source_object source_schema sources sovrappone sovrapposizioni sovrapposte sovrapposti sovrapposto sovrascritta sovrascritti sovrascritto sovrascrittura sovrascrivendo
+sovrascrivere sp sp1 sp_add_agent_parameter sp_add_jobserver sp_add_trusted_assembly sp_addarticle sp_adddistpublisher sp_adddistributor sp_adddynamicsnapshot_job
+sp_addextendedproperty sp_addlinkedserver sp_addlinkedsrvlogin sp_addlogin sp_addlogreader_agent sp_addmergearticle sp_addmergefilter sp_addmergelogsettings
+sp_addmergepublication sp_addmergepullsubscription_agent sp_addmessage sp_addpublication sp_addpublication_snapshot sp_addpublisher sp_addqreader_agent sp_addremotelogin
+sp_addserver sp_addsubscriber sp_addsubscription sp_addtabletocontents sp_addtype sp_addumpdevice sp_adjustpublisheridentityrange sp_articlecolumn sp_articlefilter
+sp_articleview sp_attach_subscription sp_autostats sp_availability_group_command_internal sp_bindefault sp_bindrule sp_bindsession sp_blitz sp_blitzbackups sp_blitzcache
+sp_blitzfirst sp_blitzindex sp_blitzlock sp_blitzwho sp_cdc_add_job sp_cdc_change_job sp_cdc_cleanup_change_table sp_cdc_disable_table sp_cdc_help_change_data
+sp_cdc_help_change_data_capture sp_cdc_scan sp_cdc_vupgrade sp_certify_removable sp_change_subscription_properties sp_changearticle sp_changedistpublisher
+sp_changemergearticle sp_changemergefilter sp_changemergelogsettings sp_changemergepublication sp_changemergepullsubscription sp_changemergesubscription
+sp_changepublication sp_checknames sp_cleanup_temporal_history sp_cloud_add_partition sp_cloud_delete_partition sp_cloud_scope_database sp_configure
+sp_configure_peerconflictdetection sp_control_dbmasterkey_password sp_control_plan_guide sp_create_file_statistics sp_create_removable sp_createagentparameter
+sp_createorphan sp_cursor sp_cursoropen sp_cursoroption sp_cursorprepare sp_db_enable_clustered_columnstores sp_db_vardecimal_storage_format sp_dbcmptlevel
+sp_dbmmonitoraddmonitoring sp_dbmmonitorchangemonitoring sp_dbmmonitorupdate sp_dboption sp_dbremove sp_define_log_shipping_monitor sp_delete_targetserver
+sp_describe_first_result_set sp_describe_parameter_encryption sp_describe_undeclared_parameters sp_detach_db sp_detach_schedule sp_drop_file_statistics sp_dropdistributor
+sp_dropdynamicsnapshot_job sp_dropextendedproc sp_dropextendedproperty sp_dropmergearticle sp_dropmergefilter sp_dropmergelogsettings sp_dropmergepublication
+sp_dropmergepullsubscription sp_dropmessage sp_dropserver sp_enclave_send_keys sp_estimate_data_compression_savings sp_execute sp_execute_external_script
+sp_filestream_configure sp_flush_ct_internal_table_on_demand sp_fulltext_database sp_fulltext_service sp_get_database_scoped_credential
+sp_get_jobs_database_scoped_credential sp_getagentparameterlist sp_getbindtoken sp_getqueuedrows sp_grant_login_to_proxy sp_grant_proxy_to_subsystem
+sp_grant_publication_access sp_help_fulltext_catalog_components sp_help_fulltext_system_components sp_helparticle sp_helpdistpublisher sp_helpdistpublishers sp_helplogins
+sp_helpmergearticle sp_helppublication sp_helpreplicationdb sp_helpserver sp_helptracertokens sp_ihsetxactbatching sp_indexoption sp_link_publication
+sp_mergearticlecolumn sp_mergecleanupmetadata sp_mergecompletecleanup sp_mergemetadataretentioncleanup sp_mergepreparecleanup sp_mergesubscription_cleanup
+sp_migrate_user_to_contained sp_mscdc_capture_job sp_msmark_proc_norepl sp_mstran_is_snapshot_required sp_msupdategenhistory sp_persistent_version_cleanup
+sp_post_msx_operation sp_quickiestore sp_rda_reauthorize_db sp_reassign_proxy sp_refresh_heterogeneous_publisher sp_refresh_parameter_encryption sp_refreshsqlmodule
+sp_register_custom_scripting sp_registercustomresolver sp_reinitmergesubscription sp_rename sp_repladdcolumn sp_replcmds sp_repldone sp_repldropcolumn sp_replflush
+sp_replhelp sp_replicationdboption sp_replmonitorsubscriptionpendingcmds sp_replshowcmds sp_requestpeerresponse sp_reserve_http_namespace sp_reset_connection
+sp_resetconnection sp_resetstatus sp_revoke_publication_access sp_server_diagnostics sp_set_firewall_rule sp_set_partition sp_set_session_resource_group sp_setapprole
+sp_settriggerorder sp_show_file_statistics sp_showinitialmemo_xml sp_showmemo_xml sp_showrowreplicainfo sp_subscription_cleanup sp_tableoption sp_update_schedule
+sp_updateextendedproperty sp_vupgrade_replication sp_wait_for_database_copy_sync sp_xml_preparedocument sp_xml_removedocument sp_xp_cmdshell_proxy_account space spaces
+spanning spans sparse spatial spawn spawning spazi spaziale spaziali spazio spec special speciale speciali specialized specific specifica specificando specificano
+specificare specificarlo specificata specificate specificati specification specifications specificato specifiche specifici specifico specified specifies specify
+specifying speed speeds spelled spender spent spesi spesso spid spiegazione spill spilled spilling spills split splits spn spns spool spools sposta spostabile spostamento
+spostano spostare spostata spostati spostato spotlight sprecato sql sql_command sql_dependencies sql_handle sql_handles sql_latin1_general_cp1_ci_as sql_text sql_variant
+sqlagent sqlagentoperatorrole sqlclr sqlcollationversion sqlcommand sqlcompareoptions sqlconnection sqlctr sqldbtype sqldecimal sqldumper_errorlog
+sqldw_columnstore_memory sqldw_loglimit sqlfacetattribute sqlfunctionattribute sqlhandle sqlint32 sqlkiwi sqlncli sqlnumeric sqloledb sqlos sqlpath sqlperf sqlpipe
+sqlplan sqlscriptdowngrade sqlserver sqlserveragent sqlservr sqlsortid sqlstate sqltdebyokgeodr sqltdebyoksetup sqltdebyoksoftdelete sqltypes sqluserdefinedtype ss ssas
+ssd ssis ssis_admin ssisdb ssl ssms sspi ssrs st sta stabilire stabilita stabilite stabilito stability stable stack stacking stage stage_only staging stale
+stale_capture_policy_threshold stale_query_threshold_days stalled stalls stampa stampato standalone standard standby stanno stanza star stardate stare start start_lsn
+start_time startdate started starting starts starttime startup starve stat stata state statement statement_end_offset statement_start_offset statementcheckname
+statementendoffset statements statementstartoffset states stati static statica statically statiche statici statico statistic statistica statistical_semantics statistiche
+statistics statistics_incremental statistics_norecompute statisticsname stato stats stats_stream status statusonly stava stay stderr stdout stella stemmer step step_id
+step_name steps stessa stesse stessi stesso stile still stima stimata stimato stmt sto stolen stop stopat stoplist stoplist_id stoplists stopped stopping stops stopword
+stopwords storage storagename store stored stores storing strategy stream stream_blob_columns streaming streaming_statistics streams streamsize stretch stretched strict
+string string_agg string_delimiter stringa stringhe strings stringtoexecute striping stripped strong strongly structural structurally structure structured structures
+strumentazione strumenti strumento struttura strutturale strutturata strutturato strutture stuck studio stuff stvf style su sua sub sub_element subaggregates subclass
+subcommand subdirectories subentities subito subject subkey submit submitted submitting subnet subnets suboptimal subplan subproc subqueries subquery subregion subscribe
+subscribed subscriber subscriber_db subscriber_login subscriber_password subscriber_provider subscriber_security_mode subscriber_type subscriber_upload_options
+subscriberdb subscribers subscribing subscription subscription_type subscriptions subscriptionstreams subscriptiontype subsequent subsequently subset subset_filterclause
+subsets substatus substitute substituted substituting substitution substring subsystem subsystems subtype succedere succeed succeeded success successful successfully
+successiva successive successivi successivo successor such sudden suddividerla sue suffer suffering sufficient sufficiente sufficientemente sufficienti sufficiently
+suffisso suffix suggested suggestion suggestions suggests sugli sui suitable sul sull sulla sulle sullo sum summary sunday suo suoi supera superamento superano superare
+superata superate superato supererebbe supererà superi superiore superiori supplemental supplied supply supplying support support_options supporta supportano supportare
+supportata supportate supportati supportato supported supporti supporting supportino supporto supports supports_net_changes supposed suppported suppress suppressed sure
+surgery surpasses surprise survived suser suser_sname suspect suspect_pages suspected suspend suspended suspicious sussistano sviluppo svolte svuotabile svuotato swapping
+switch switched switches switching sybase symbol symbols symcrypt symmetric symptom synapse sync sync_method sync_mode sync_object sync_type synchrinization
+synchronization synchronize synchronized synchronizes synchronizing synchronous synchronous_commit syncing synonym synonyms syntax sys sysadmin sysadmin_only sysadmins
+sysallocunits sysarticles sysarticleupdates sysdatatypemappings sysfiles1 sysjobs syslanguages syslogical sysmail_mailitems sysmail_send_retries sysmail_start_sp
+sysmergearticles sysmergeschemachange sysname sysoriginatingservers sysoriginatingservers_view sysphysical syspolicy_event_queue sysreplicationalerts sysschedules
+sysserver syssize syssubsystems system system_time system_versioning systemdataaccesskind systems systranschemas sysusers sì t t1617 t4634 tab tabella tabelle table
+table_name tablegroup tablename tables tablesample tablespace tablock tabular tag tagid tagname tags tail take taken takes taking tal tale tali tampered tap tape tapes
+tardi target target_memory_kb target_name target_server_groups target_servers targeted targeting targets tariffario task taskid tasks tb tcm tcma tcp tcpkeepalive tde tds
+tdssniclient team technical techniques tecniche tecnico telemetria telemetry tell telling tells temp tempdb tempdb_allocations tempdb_allocations_delta
+tempdb_allocations_mb tempdb_current tempdb_current_delta tempestivamente tempi template tempo temporal temporale temporali temporanea temporaneamente temporanee
+temporanei temporaneo temporarily temporary temporizzato temporizzazione tenant tenantid tenere tenta tentando tentare tentata tentativi tentativo tentato tentava tenterà
+tentino tenuta term termina terminal terminale terminano terminare terminarla terminata terminate terminated terminates terminati terminating termination terminato
+terminator terminatore terminatori terminators terminazione terminazioni termine terminerà termini terms terrible terse terzo tessellation test testare testato tested
+testing testo tests text textimage_on textinfoflags textptr textsize texttimestamp th than thank thanks that the their them themselves then theoretical there thereby
+therefore thesaurus these they thing things think thinks third thirdparty_flag this thoroughly those though thread threaded threading threadpool threads threatens three
+threshold threshold_alert throttling through throughput throw throwerror thrown thumbprint thus ti tib ticket tie tier tiered tiers ties till time time_zone timed
+timeline timely timeout timeout_error_count timeout_exceeded timeout_sec timeouts timer times timestamp timestamps timezone timing timings tinyint tipi tipiche tipizzata
+tipizzate tipizzati tipizzato tipizzazione tipo tipo_parametro tips tls tm to together toghether token tokenization tokenizer tokenizzazione tokens tolerant tolleranza
+tombstone tombstones too took tool tools top top_n_by_rank top_session_waits topic topics topmost topologia topologie topologies topology torn torn_page_detection total
+total_compile_cpu_time_ms total_elapsed_time total_execution_cpu_time_ms total_logical_reads total_logical_writes total_memory_kb total_rows total_spills
+total_worker_time totalcpu totaldigits totalduration totale totali totalreads totalreturnedrows totals totalspills totalwrites touched tr tra tracce traccia trace
+traceflag traceoff traceon tracer traces tracestatus tracing track tracked tracking tracks tradeoff traffic traffico trail trailing tramite tran tran_log_writes
+tran_start_time trancount tranne trans transact transacted transaction transaction_count transaction_id transaction_isolation_level transaction_name transactional
+transactionally transactions transazionale transazionali transazione transazioni transfer transferred transferring transform transformable transformation transformations
+transient transition transitioned transitioning transitoria transitorio transizione translate translations transmission transmit transmitted transmitter transparent
+transport trascorsi trascorso trasferimento trasferire trasferito trasformabili trasformare trasformarla trasformazione trasmessa trasmesso trasmissione trasparenti
+trasporto tratta trattarsi tratti trattini trattino trcflg_auto_partition_replicate tre treat tree trend tried tries trigger trigger_name trigger_nestlevel triggered
+triggering triggers triggertype trim trimming trip tripping trivial trn tronca troncamento troncare troncata troncati troncato troppa troppe troppi troppo troubleshoot
+troubleshooting trova trovano trovare trovarsi trovata trovate trovati trovato trovi true truncate truncated truncating truncation trust trusted trustworthy try trying
+tsd tsql tsx ttl tuc tune tuning tuple tuple_id turn turned turning turns tutta tuttavia tutte tutti tutto tvf tvfs twice two txbegin txend txf
+txf_replication_record_write type typed typedesc types typical typically tyring ubuntu ucs udf udfs udp udr udt udtextensions ufficiale ufficiali ufficio uguaglianza
+uguale uguali uh uid ulteriore ulteriori ultima ultimate ultime ultimi ultimo ums un una unable unacceptable unavailable unbind unbound unbounded unc unchanged unchecked
+unclosed uncommittable uncommitted uncompress uncompressed uncorrectable undeclared undefined undeployed under underlying understanding undo undocumented undoing
+unencrypted unevenly unexpected unexpectedly unfiltered unfortunately unhandled unhash unhealthy unica unicamente uniche unici unico unicode uniform uniforme
+unimplemented unindexed uninitialized uninstall unintentional unintentionally union unione unioned unioni unions unique uniqueidentifier uniquely uniqueness uniquifiers
+unire unit unita unite uniti unito units unità univoca univoche univoci univocità univoco unjoined unknown unless unlimited unlinked_reorg_page unlinking unload unloaded
+unlock unlocked unmanaged unmatched unmodified unmovable unnamed unnecessary unnest uno unparameterized unpaused unpersisted unpivot unpredictably unprocessed unprotect
+unpublish unreachable unrecognizable unrecognized unrecoverable unreferenced unregistered unrepairable unreserve unresolved unresponsive unrestored unsafe unsecured
+unsent unsequenced unset unsigned unsound unspecified unsplit unstable unsubscribing unsuccessful unsupport unsupported unsynced unterminated until untrusted untyped
+untypedatomic unusable unused unusual unusually unwanted uow up upcoming upd_cmd updatable update update_flag_list update_mask update_mode update_one updateable updated
+updates updatetext updateusage updating upgrade upgraded upgrading upload upload_first upload_interval upload_options uploading uploads upon upper uppercase upset uptime
+upto uri uris url urls us us_english usa usability usabilità usable usage usando usano usare usarla usarli usarlo usata usate usati usato uscire uscita use use_ftp
+use_partition_groups use_type_default used used_memory used_memory_delta usedb useful usefulness user user_domain user_id user_name user_password userdb userdefinedtype
+username users userscripts userstore_tokenperm usertype uses using usino uso usually usualownerofjobs ut utc utente utenti utf utf8 util utile utili utilities utility
+utilità utilization utilizza utilizzabile utilizzabili utilizzabilità utilizzando utilizzano utilizzare utilizzarla utilizzarlo utilizzata utilizzate utilizzati
+utilizzato utilizzi utilizzino utilizzo v v1 v12 v4 va vai valid valida validate validate_subscriber_info validated validatemethodname validateticketwithauthpolicy
+validating validation valide validi validity validità valido valore valori value value_delta value_in_use value_per_second valued values valutare valutazione vanno var
+varabile varbinary varchar vardecimal varia variabile variabili variable variables variance variant variant_false variation varie varying vault vault_key_version vbs
+vcall vcore vdi ve vecchia vecchie vecchio vector vedere velocità venga vengano vengono venire veniva verbose verifica verificando verificare verificarsi verificasse
+verificata verificate verificati verification verificatisi verificato verifiche verifichi verified verifier verify verify_clone verifying verifyonly verinstallfile
+verranno verrebbe verrebbero verrà versa version version80 version_info versioncheck versioncheckmode versiondate versione versioned versioni versionid versioning
+versions verso verspecificrootdir versus vertical verticale verticali vertically very vettore vi via vice vicenda viceversa vicino victim viene view viewed viewer views
+vincolanti vincolata vincolati vincolato vincoli vincolo viola violano violated violates violati violation violato violazione virgola virgole virgoletta virgolette
+virtual virtual_device virtuale virtuali virtualization virtualizzazione visibile visibility visibilità visible visitare vista viste visual visualizing visualizzare
+visualizzarlo visualizzati visualizzato visualizzatore visualizzazione vittima vldb vlf vm vnet vnn voce voci void volta volte volume volumes volumi volunteers votes voti
+vs vss vulnerability vulnerabilità vuole vuota vuote vuoti vuoto w3 wait wait_at_low_priority wait_info wait_order wait_resource wait_stats_capture_mode wait_time
+wait_time_ms wait_type waitable waitcategory waiter waiter_count waiter_merging waiter_mode waiter_owner_activity waiter_spilling waiter_waiter_activity
+waiter_waiter_type waiter_waiting_to_close waiters waitfor waiting waiting_tasks_count waits waittime waittype waking want warm warning warnings warrant was wasn wasted
+water watermark way ways we weaker web webmethod webserver week weekday weekend weekly weeks weight weird welcome well went were weren what whatever when whenever where
+whether which while whitelist whitespace who whole whose why wide widechar wider width wildcard wildcards will win32 window windowed windowing windows winfab winfs wins
+winsock wish with with_log within without without_array_wrapper witness wizard wk wmi wmi_namespace wmi_query won wonky word wordbreaker words work workaround workarounds
+worker workfile workfiles workflow working workload workload_group_name workloads works workspace workstation worktable worktables worry worst worth would wow64
+wpr_bucket_table wrap wrapping writable write writeable writefileex writelog writepage writer writes writes_delta writetext writeweight writing written wrk wrong wrote
+wsastringtoaddress wsdl wsfc www x x1 x10 x10000000 x2 x20 x20000000 x2000000000 x4 x40 x4000 x40000000 x409 x64 x8 x80 x8000 x80000000 x86 xact xact_abort xact_seqno
+xact_seqno_end xact_seqno_start xactset xactsetjobinterval xd xdb xdbhost xdes xdr xe xel xevent xlog xml xmldata xmldb xmldecl xmldt xmlnamespaces xmlnoderefs xmlns
+xmlrw xmlschema xmltext xmlunnest xodbc xodbcwrapper xp xp_cmdshell xp_readerrorlog xp_regread xp_sqlmaint xpath xplog70 xpress xps xpsqlbot xpstar xquery xs xsd xsi
+xsinil xsn xtp xtp_object_id y ydm year years yes yet yielded yielding yields you your your_script yourkeyname yourkeyversion yourself yourvaultname
+yourvaultname_yourkeyname_yourkeyversion yy yyyy z zero zona zone zones è ì

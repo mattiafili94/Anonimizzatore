@@ -22,6 +22,10 @@ L'app non si collega mai al server: ti dà una query da eseguire in SSMS, e tu i
 - Query Store, Extended Events e deadlock: nella scheda Anonimizza premi "Da SQL Server", scegli che cosa ti serve, copia la query,
   eseguila in SSMS, apri la cella del risultato, copia tutto e incolla. Le query leggono soltanto. Serve SQL Server 2019 o successivo.
 - Permessi: Query Store chiede VIEW DATABASE STATE nel database; Extended Events e deadlock chiedono VIEW SERVER STATE.
+- Griglie di risultati (sp_WhoIsActive, sp_who2, sp_Blitz, DMV): in SSMS clic destro sulla griglia > "Copy with Headers", poi incolla. Senza le
+  intestazioni l'app non sa che cosa contengono le colonne e tutti i testi diventano val_001. I piani dentro le celle si tolgono: incollali a parte.
+- ERRORLOG, storico dei job, messaggi di errore, STATISTICS IO, DBCC: copia il testo e incollalo. Dai comunque un'occhiata al risultato: un nome
+  uguale a una parola comune (per esempio una tabella "Report"), scritto senza apici, può restare in chiaro.
 - Se l'app dice che il risultato è tagliato: in SSMS, Tools > Options > Query Results > SQL Server > Results to Grid, metti
   "Unlimited" per "XML data", apri una nuova finestra di query e riprova.
 - Se l'app dice che il testo è troppo lungo per l'IA: abbassa @Quante o @Quanti nelle prime righe della query.

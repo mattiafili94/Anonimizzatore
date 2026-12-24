@@ -11,4 +11,8 @@
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Documenti/ParoleSqlServer.txt" LogicalName="ParoleSqlServer.txt" />
+  </ItemGroup>
+
 </Project>

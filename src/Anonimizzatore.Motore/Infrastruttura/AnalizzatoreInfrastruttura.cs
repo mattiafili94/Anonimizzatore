@@ -41,16 +41,7 @@ public sealed partial class AnalizzatoreInfrastruttura
     {
         ArgumentNullException.ThrowIfNull(testo);
         var piano = new Piano();
-
-        // L'ordine conta: ciò che è trovato prima "prenota" il suo intervallo e i rilevatori successivi lo saltano.
-        TrovaUrl(testo, piano);
-        TrovaEmail(testo, piano);
-        TrovaPercorsiUnc(testo, piano);
-        TrovaPercorsiLocali(testo, piano);
-        TrovaPercorsiUnix(testo, piano);
-        TrovaStringheConnessione(testo, piano);
-        TrovaIp(testo, piano);
-        TrovaHost(testo, piano);
+        TrovaTutto(testo, piano);
 
         var sb = new StringBuilder(testo.Length);
         var sostituzioni = new List<Sostituzione>();
@@ -66,6 +57,28 @@ public sealed partial class AnalizzatoreInfrastruttura
         sb.Append(testo, cursore, testo.Length - cursore);
 
         return new RisultatoInfrastruttura(sb.ToString(), sostituzioni, piano.Avvisi);
+    }
+
+    private void TrovaTutto(string testo, Piano piano)
+    {
+        // L'ordine conta: ciò che è trovato prima "prenota" il suo intervallo e i rilevatori successivi lo saltano.
+        TrovaUrl(testo, piano);
+        TrovaEmail(testo, piano);
+        TrovaPercorsiUnc(testo, piano);
+        TrovaPercorsiLocali(testo, piano);
+        TrovaPercorsiUnix(testo, piano);
+        TrovaStringheConnessione(testo, piano);
+        TrovaIp(testo, piano);
+        TrovaHost(testo, piano);
+    }
+
+    /// <summary>Dove <see cref="Anonimizza"/> troverebbe qualcosa, senza cambiare niente e senza mappa.</summary>
+    internal static IEnumerable<(int Inizio, int Fine)> Posizioni(string testo, bool testoLibero = true)
+    {
+        var analizzatore = new AnalizzatoreInfrastruttura(new MappaCliente(), new OpzioniInfrastruttura(testoLibero));
+        var piano = new Piano { SoloPosizioni = true };
+        analizzatore.TrovaTutto(testo, piano);
+        return piano.Pezzi.Select(p => (p.Inizio, p.Fine));
     }
 
     /// <summary>

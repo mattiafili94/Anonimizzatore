@@ -45,6 +45,35 @@ public static partial class ControlloAntiFuga
         foreach (var ripetuto in avvisi.Except(avvisi.DistinctBy(f => (f.Tipo, f.Valore.ToLowerInvariant())))) fughe.Remove(ripetuto);
     }
 
+    /// <summary>Griglie e messaggi: il risultato si divide di nuovo in pezzi, come se fosse appena stato incollato.</summary>
+    private static void ControllaPezzi(string testo, TipoDocumento tipo, int indice, Ricerca r, List<Fuga> fughe)
+    {
+        Segreti(testo, indice, 1, fughe);
+        var diviso = TestoAPezzi.Leggi(testo, tipo);
+        var visti = new HashSet<(Campo, string)>();
+        foreach (var p in diviso.Pezzi)
+        {
+            var valore = diviso.Valore(p);
+            if (valore is ValoriDocumento.Rimosso or ValoriDocumento.PasswordSegnaposto || !visti.Add((p.Campo, valore))) continue;
+
+            var trovate = new List<Fuga>();
+            if (p.Campo is Campo.Prosa or Campo.Percorso) CercaInTesto(valore, indice, 0, "il testo", r, trovate, datiPersonali: false);
+            else if (p.Campo == Campo.Password || (p.Campo == Campo.Dato && !ValoreAmmesso(valore) && !NomeAnonimoConTestoAttorno(valore)))
+                trovate.Add(new Fuga(TipoFuga.ValoreInChiaro, GravitaFuga.Bloccante, valore, indice, 0,
+                    p.Campo == Campo.Password ? "Sembra rimasta una password (il valore non si mostra)."
+                        : $"Il testo «{(valore.Length > 40 ? valore[..40] + "…" : valore)}» è rimasto in chiaro."));
+            else if (p.Campo != Campo.Dato) ControllaCampo(p.Campo, valore, 0, indice, r, trovate);
+            fughe.AddRange(trovate.Select(f => f with { Riga = p.Riga, Valore = p.Campo == Campo.Password ? "" : f.Valore }));
+        }
+    }
+
+    // LIKE '%val_001%', "db_01_FULL": ciò che resta intorno al nome anonimo sono parole di SQL Server.
+    private static bool NomeAnonimoConTestoAttorno(string valore) =>
+        NomeAnonimoOvunque.IsMatch(valore) && ParoleSqlServer.TutteNote(NomeAnonimoOvunque.Replace(valore, " ").Replace('_', ' '));
+
+    private static readonly System.Text.RegularExpressions.Regex NomeAnonimoOvunque =
+        new(@"(?<![\p{L}\p{N}])" + NomiAnonimi.Forma + @"(?![\p{L}\p{N}])", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
     private static void ControllaCampo(Campo campo, string valore, int errore, int indice, Ricerca r, List<Fuga> fughe)
     {
         if (campo == Campo.Sconosciuto)
@@ -61,7 +90,8 @@ public static partial class ControlloAntiFuga
 
         // Dove il campo dice che è una tabella, un database... il nome vero non può essere una colonna lasciata in chiaro.
         var nomeCerto = campo is Campo.Server or Campo.Database or Campo.Schema or Campo.Tabella or Campo.Procedura or Campo.Funzione or Campo.Trigger
-            or Campo.TabellaRemota or Campo.Oggetto or Campo.TabellaConPunti or Campo.ProceduraConPunti or Campo.Modulo or Campo.Login or Campo.Sessione;
+            or Campo.TabellaRemota or Campo.Oggetto or Campo.TabellaConPunti or Campo.ProceduraConPunti or Campo.Modulo or Campo.Login or Campo.Sessione
+            or Campo.Job or Campo.File or Campo.RuoloDb or Campo.GruppoDisponibilita;
         ControllaTesto(valore, indice, !nomeCerto, r, fughe);
 
         // Campi con una forma precisa: se non l'hanno più, qualcosa è rimasto.

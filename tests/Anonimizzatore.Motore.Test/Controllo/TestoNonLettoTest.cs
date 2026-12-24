@@ -26,11 +26,7 @@ public class TestoNonLettoTest
     }
 
     [Theory]
-    [InlineData("session_id\tlogin_name\n58\tZqMario")]
-    [InlineData("2026-12-20 02:00:11.34 spid58 Starting up database 'ZqVendite'.")]
-    [InlineData("Msg 547, Level 16, State 0, Procedure dbo.usp_Zq, Line 12")]
-    [InlineData("Table 'ZqOrdini'. Scan count 1, logical reads 30211.")]
-    [InlineData("(120 rows affected)\nTable 'ZqOrdini'. Scan count 1, logical reads 30211.")]
+    [InlineData("Buongiorno, sul server ZQSQL01 la tabella ZqOrdini è lenta: che cosa controllo?")]
     [InlineData("$cred = New-Object PSCredential('zq_admin', (ConvertTo-SecureString 'ZqSegreta1!' -AsPlainText -Force))")]
     [InlineData("{ \"ConnectionStrings\": { \"Zq\": \"Server=ZQSQL01;Password=ZqSegreta1!;\" } }")]
     public void Un_testo_che_non_e_TSql_blocca_la_copia(string testo)

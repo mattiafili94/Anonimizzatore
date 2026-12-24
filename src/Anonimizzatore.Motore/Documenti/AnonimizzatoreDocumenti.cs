@@ -19,7 +19,8 @@ namespace Anonimizzatore.Motore.Documenti;
 /// <c>CREATE VIEW</c> in uno script serve anche a capire il piano;</item>
 /// <item>si riscrivono gli altri campi e l'XML si ricompone; un campo che non conosciamo si toglie, con un avviso.</item>
 /// </list>
-/// Si leggono i piani di esecuzione, Query Store, gli Extended Events e i deadlock. Gli altri XML non si restituiscono: meglio niente che nomi in chiaro.
+/// Si leggono i piani di esecuzione, Query Store, gli Extended Events e i deadlock; griglie e messaggi non sono XML, ma fanno la stessa strada
+/// (<see cref="TestoAPezzi"/>). Gli altri XML non si restituiscono: meglio niente che nomi in chiaro.
 /// </summary>
 internal static partial class AnonimizzatoreDocumenti
 {
@@ -29,6 +30,7 @@ internal static partial class AnonimizzatoreDocumenti
         var esiti = new ScriptAnonimizzato[testi.Count];
         var script = new List<(int Indice, AnonimizzatoreScript.TestoSql Testo)>();
         var piani = new List<(int Indice, TipoDocumento Tipo, string? ACapo, DocumentoXml Piano)>();
+        var semplici = new Dictionary<int, TestoAPezzi>(); // griglie e messaggi
 
         for (var i = 0; i < testi.Count; i++)
         {
@@ -38,10 +40,16 @@ internal static partial class AnonimizzatoreDocumenti
                 script.Add((i, new AnonimizzatoreScript.TestoSql(testi[i])));
                 continue;
             }
+            if (tipo is TipoDocumento.Griglia or TipoDocumento.Messaggi)
+            {
+                semplici[i] = TestoAPezzi.Leggi(testi[i], tipo);
+                piani.Add((i, tipo, null, new DocumentoXml(semplici[i], profilo, mappa, schema)));
+                continue;
+            }
             if (tipo == TipoDocumento.XmlSconosciuto)
             {
                 esiti[i] = Rifiutato(tipo, "È un XML che non conosco: i nomi resterebbero in chiaro, quindi lo lascio fuori. Leggo gli script T-SQL, i piani " +
-                    "di esecuzione, Query Store, gli Extended Events e i deadlock.");
+                    "di esecuzione, Query Store, gli Extended Events, i deadlock, le griglie e i messaggi di SQL Server.");
                 continue;
             }
             try
@@ -78,6 +86,13 @@ internal static partial class AnonimizzatoreDocumenti
         foreach (var (indice, tipo, aCapo, piano) in piani)
         {
             var avvisi = piano.Riscrivi(dizionario);
+            if (semplici.TryGetValue(indice, out var semplice))
+            {
+                // Dell'XML tolto dalle celle parla già l'avviso di chi ha letto la griglia.
+                avvisi = [.. semplice.Avvisi, .. avvisi.Where(a => !a.Messaggio.StartsWith(DocumentoXml.CampiTolti, StringComparison.Ordinal))];
+                esiti[indice] = new ScriptAnonimizzato(semplice.Ricomponi(piano.Valori), avvisi) { Tipo = tipo };
+                continue;
+            }
             if (tipo is TipoDocumento.ExtendedEvents or TipoDocumento.Deadlock) avvisi = [.. ImportEventi.Avvisi(piano.Documento), .. avvisi];
             if (tipo == TipoDocumento.QueryStore) avvisi = [.. ImportQueryStore.Avvisi(piano.Documento), .. avvisi];
             esiti[indice] = new ScriptAnonimizzato(ScriviXml(piano.Documento), avvisi) { Tipo = tipo, OriginaleACapo = aCapo };

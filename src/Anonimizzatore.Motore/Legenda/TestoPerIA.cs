@@ -52,8 +52,12 @@ public static class TestoPerIA
                 if (risultato.Script.Count > 1) corpo.AppendLine($"-- Script {indice + 1}");
                 corpo.AppendLine(script.Tipo == TipoDocumento.QueryStore ? ImportQueryStore.Riassunto(script.Testo!) : ImportEventi.Riassunto(script.Testo!));
             }
+            else if (script.Tipo is TipoDocumento.Griglia or TipoDocumento.Messaggi)
+                corpo.AppendLine((risultato.Script.Count > 1 ? $"-- Script {indice + 1}: " : "-- ") + (script.Tipo == TipoDocumento.Griglia
+                    ? "griglia di risultati di SQL Server (celle separate da tabulazioni). Numeri, date e tempi sono quelli veri."
+                    : "messaggi di SQL Server. Numeri, date e tempi sono quelli veri."));
             else if (risultato.Script.Count > 1) corpo.AppendLine($"-- Script {indice + 1}");
-            corpo.Append((script.Tipo == TipoDocumento.Sql ? script.Testo! : AnonimizzatoreDocumenti.Compatta(script.Testo!)).TrimEnd('\r', '\n'));
+            corpo.Append((script.Tipo is TipoDocumento.Sql or TipoDocumento.Griglia or TipoDocumento.Messaggi ? script.Testo! : AnonimizzatoreDocumenti.Compatta(script.Testo!)).TrimEnd('\r', '\n'));
         }
 
         var testoSchema = schema is null
