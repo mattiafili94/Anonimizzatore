@@ -9,7 +9,7 @@
     <header class="intestazione">
         <div class="intestazione-testo">
             <h1 class="type-page-title">Anonimizza</h1>
-            <p class="testo-secondario">Incolla script T-SQL o piani di esecuzione: nomi e valori del cliente vengono sostituiti, il resto resta com'è.</p>
+            <p class="testo-secondario">Script T-SQL, piani di esecuzione e Query Store: cambiano solo nomi e valori del cliente.</p>
         </div>
         @if (Stato.Profili.Count > 0)
         {
@@ -84,9 +84,12 @@
                                Valore="@Stato.Script[indice]" ValoreChanged="v => CambiaScript(indice, v)" AlInvio="AnonimizzaSeSiPuoAsync" />
                 </div>
             }
-            <div>
+            <div class="intestazione-azioni">
                 <button type="button" class="pulsante pulsante-secondario" @onclick="Stato.AggiungiScript">
                     <Icona Nome="plus" />Aggiungi script
+                </button>
+                <button type="button" class="pulsante pulsante-secondario" @onclick="() => _dialogoQueryStore = true">
+                    <Icona Nome="database" />Da Query Store
                 </button>
             </div>
         </section>
@@ -131,7 +134,7 @@
                     @for (var k = 0; k < a.Risultato.Script.Count; k++)
                     {
                         var s = a.Risultato.Script[k];
-                        var originale = a.ScriptOriginali[k];
+                        var originale = s.OriginaleACapo ?? a.ScriptOriginali[k];
                         <div class="script-blocco" @key="k">
                             <h2 class="type-label">Script @(k + 1)@Tipo(s.Tipo)</h2>
                             @if (s.Testo is null)
@@ -189,6 +192,11 @@
     </Dialogo>
 }
 
+@if (_dialogoQueryStore)
+{
+    <DialogoQueryStore AlChiudere="() => _dialogoQueryStore = false" AlIncollare="AggiungiQueryStore" />
+}
+
 @if (_giaAnonimi.Count > 0)
 {
     <Dialogo Titolo="Questo testo sembra già anonimizzato" AlChiudere="() => _giaAnonimi = []">
@@ -209,6 +217,7 @@
 @code {
     private string _vista = "confronto";
     private bool _dialogoFughe;
+    private bool _dialogoQueryStore;
     private IReadOnlyList<string> _giaAnonimi = [];
     private string? _errore;
     private string _titoloErrore = "";
@@ -274,8 +283,15 @@
         }
     }
 
+    private void AggiungiQueryStore(string testo)
+    {
+        _dialogoQueryStore = false;
+        Stato.AggiungiTesto(testo);
+    }
+
     private static string Tipo(TipoDocumento tipo) => tipo switch
     {
+        TipoDocumento.QueryStore => " · Query Store",
         TipoDocumento.PianoEsecuzione => " · piano di esecuzione",
         TipoDocumento.Deadlock => " · deadlock",
         TipoDocumento.ExtendedEvents => " · Extended Events",

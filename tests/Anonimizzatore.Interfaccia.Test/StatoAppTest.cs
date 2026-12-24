@@ -385,4 +385,13 @@ public sealed class StatoAppTest : IDisposable
         Assert.Equal(0, ancora.Corrente!.Mappa.NumeroValori);
         Assert.Contains(ancora.Corrente.Mappa.Voci, v => v.Originale == "Ordini");
     }
+
+    [Fact]
+    public void Un_testo_aggiunto_va_nel_primo_riquadro_vuoto_o_in_uno_nuovo()
+    {
+        var stato = Nuovo();
+        stato.AggiungiTesto("uno");
+        stato.AggiungiTesto("due");
+        Assert.Equal(["uno", "due"], stato.Script);
+    }
 }

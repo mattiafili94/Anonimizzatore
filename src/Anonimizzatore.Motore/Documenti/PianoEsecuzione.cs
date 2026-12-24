@@ -18,7 +18,7 @@ internal sealed class Frammento(AnonimizzatoreScript.TestoSql testo)
 }
 
 /// <summary>
-/// Un piano di esecuzione (showplan XML). La struttura, gli operatori, i costi e i conteggi restano identici: cambiano solo nomi, testi
+/// Un piano di esecuzione (showplan XML), oppure il risultato di Query Store, che è un elenco di testi, tempi e piani. La struttura, gli operatori, i costi e i conteggi restano identici: cambiano solo nomi, testi
 /// delle query e valori, con le stesse regole del profilo che valgono per gli script (<see cref="DecisoreNomi"/>).
 /// </summary>
 internal sealed partial class PianoEsecuzione
@@ -211,7 +211,7 @@ internal sealed partial class PianoEsecuzione
             }
         }
 
-        // In un piano tutto sta negli attributi: un testo fra i tag non si sa che cosa sia.
+        // Tutto sta negli attributi: un testo fra i tag non si sa che cosa sia.
         foreach (var testo in Documento.DescendantNodes().OfType<XText>().Where(t => !string.IsNullOrWhiteSpace(t.Value)).ToList())
         {
             tolti.TryAdd(testo.Parent!.Name.LocalName, ((IXmlLineInfo)testo).LineNumber);
@@ -219,7 +219,7 @@ internal sealed partial class PianoEsecuzione
         }
 
         if (tolti.Count > 0)
-            avvisi.Add(new Avviso("Campi del piano che non conosco, tolti per sicurezza: " + string.Join(", ", tolti.Keys.Order()) + ".", tolti.Values.Min()));
+            avvisi.Add(new Avviso("Campi che non conosco, tolti per sicurezza: " + string.Join(", ", tolti.Keys.Order()) + ".", tolti.Values.Min()));
         return [.. avvisi.DistinctBy(a => a.Messaggio)];
     }
 
@@ -229,16 +229,16 @@ internal sealed partial class PianoEsecuzione
             avvisi.Add(new Avviso("SQL Server ha tagliato il testo di una query: manca la parte finale, ma il resto è anonimizzato.", riga));
         // Le righe degli avvisi sono quelle dentro la query: qui vale la riga del piano. Per una query tagliata l'errore di sintassi è ovvio.
         avvisi.AddRange((q.Query.Esito?.Avvisi ?? []).Where(a => !q.Tagliata || !a.Messaggio.StartsWith("Errore di sintassi", StringComparison.Ordinal))
-            .Select(a => new Avviso("Query nel piano: " + a.Messaggio, riga)));
+            .Select(a => new Avviso("Query: " + a.Messaggio, riga)));
 
         if (q.Query.Esito?.Testo is not { } query)
         {
-            avvisi.Add(new Avviso("Il testo di una query nel piano non si legge: l'ho tolto.", riga));
+            avvisi.Add(new Avviso("Il testo di una query non si legge: l'ho tolto.", riga));
             return ValoriDocumento.Rimosso;
         }
         if (q.ParametriIllegibili || q.Parametri is { Esito.Testo: null })
         {
-            avvisi.Add(new Avviso("I parametri davanti a una query nel piano non si leggono: li ho tolti.", riga));
+            avvisi.Add(new Avviso("I parametri davanti a una query non si leggono: li ho tolti.", riga));
             return query;
         }
         return q.Parametri is null ? query : "(" + q.Parametri.Esito!.Testo + ")" + query;
@@ -249,9 +249,9 @@ internal sealed partial class PianoEsecuzione
     private string NuovoNome(CampoTrovato c)
     {
         var testo = c.Attributo.Value;
-        if (c.Campo is Campo.Procedura or Campo.Funzione or Campo.TabellaRemota)
+        if (c.Campo is Campo.Procedura or Campo.Funzione or Campo.Trigger or Campo.TabellaRemota)
         {
-            var ruolo = c.Campo switch { Campo.Procedura => Ruolo.Procedura, Campo.Funzione => Ruolo.Funzione, _ => Ruolo.Tabella };
+            var ruolo = c.Campo switch { Campo.Procedura => Ruolo.Procedura, Campo.Funzione => Ruolo.Funzione, Campo.Trigger => Ruolo.Trigger, _ => Ruolo.Tabella };
             return Ricomponi(testo, NomiOggetto(EspressionePiano.Dividi(testo), ruolo));
         }
 

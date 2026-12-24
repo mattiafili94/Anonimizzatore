@@ -309,6 +309,18 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
   - **Limiti noti**: le password in `INSERT ... VALUES` non si riconoscono come tali (diventano `val_NNN`, quindi finiscono nel profilo cifrato); un valore
     ripristinato dentro un XML restituito dall'IA non viene riscritto con `&amp;` e simili; i nomi di colonna restano in chiaro, come negli script.
 
+- **Query Store** (24/12/2026, tappa 3 dell'estensione). `Documenti/ImportQueryStore`, provato con `QueryStoreTest` e `Esempi/piani/query-store-acme.xml` (risultato
+  vero della query su un SQL Server di prova con un database inventato):
+  - `Query`: di sola lettura, dà **una cella XML** (`<QueryStore><Query testo=...><Piano ...><Attesa/><ShowPlanXML/>`). Tutto negli attributi, così lo legge
+    `PianoEsecuzione` e i campi ammessi stanno in `CampiPiano`. In testa si cambiano `@Giorni` (7), `@Quante` (10) e `@Ordina` (durata, cpu, letture, esecuzioni); al
+    massimo 3 piani per query. I clienti di Mattia hanno **SQL Server 2019 o successivo**: usare solo colonne che esistono nel 2019;
+  - `Riassunto`: la tabella in testa al testo per l'IA, ricavata dal risultato già anonimizzato;
+  - SSMS taglia l'XML a 2 MB se non si mette "Unlimited": il risultato tagliato si rifiuta e il messaggio dice come fare;
+  - un XML su una sola riga si manda a capo prima di leggerlo (`ScriptAnonimizzato.OriginaleACapo` è l'originale da mostrare nel confronto);
+  - app: pulsante "Da Query Store" (`DialogoQueryStore`): copia la query, incolla il risultato;
+  - provata in cloud anche la query di `ImportSchema`, finora solo letta dal parser: funziona. Il server di prova si ottiene dalle immagini ufficiali
+    `mcr.microsoft.com/mssql/server` (edizione Developer, gratuita; Mattia ha dato il permesso).
+
 ## Stato della fase 1 (10/11/2026)
 
 Il **motore è completo** (tappe 1-13) e verificato con 577 test su esempi inventati. Manca la **tappa 14**: il giro con gli script
@@ -347,8 +359,8 @@ Fatto, con 600 test verdi (587 motore + 13 interfaccia):
   Blazor, un componente con `RenderFragment` con nome (`<Azioni>`) vuole anche `<ChildContent>` esplicito; la matrice per
   `Cartella`/`File`/`Ip`/`Email` non è nell'interfaccia perché il motore le anonimizza sempre.
 - **Tappa 2E fatta** (10/11/2026): schema del database **dentro il profilo**, facoltativo. `ImportSchema` (motore, `SchemaDb/`): `Query`
-  (SELECT di sola lettura su `sys.*`, un solo risultato a righe: T, V, C, PK, IX, FK; provata solo come T-SQL valido col parser, **non
-  ancora eseguita su un SQL Server vero**) e `Leggi(testo)` (TSV di SSMS con o senza intestazioni, anche CSV, celle `NULL` ok) →
+  (SELECT di sola lettura su `sys.*`, un solo risultato a righe: T, V, C, PK, IX, FK; provata solo come T-SQL valido col parser, **eseguita
+  su un SQL Server vero il 24/12/2026**) e `Leggi(testo)` (TSV di SSMS con o senza intestazioni, anche CSV, celle `NULL` ok) →
   `RisultatoImportSchema(Schema, Avvisi, Errore)`. `ProfiloSalvato.Schema` si salva cifrato nello stesso file del profilo (campo
   opzionale: i profili vecchi si aprono lo stesso). Interfaccia: componente `ImportaSchema` (copia la query, incolla il risultato, riepilogo
   "N tabelle, M viste, K colonne") nel dialogo "Nuovo profilo" e nella sezione "Schema del database" del profilo (importa, aggiorna, togli);

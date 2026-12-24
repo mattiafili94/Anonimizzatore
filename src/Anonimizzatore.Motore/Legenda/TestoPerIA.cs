@@ -38,6 +38,11 @@ public static class TestoPerIA
             if (script.Tipo == TipoDocumento.PianoEsecuzione)
                 corpo.AppendLine((risultato.Script.Count > 1 ? $"-- Script {indice + 1}: piano" : "-- Piano") +
                                  " di esecuzione di SQL Server (showplan XML). Operatori, costi, righe e tempi sono quelli veri.");
+            else if (script.Tipo == TipoDocumento.QueryStore)
+            {
+                if (risultato.Script.Count > 1) corpo.AppendLine($"-- Script {indice + 1}");
+                corpo.AppendLine(ImportQueryStore.Riassunto(script.Testo!));
+            }
             else if (risultato.Script.Count > 1) corpo.AppendLine($"-- Script {indice + 1}");
             corpo.Append(script.Testo!.TrimEnd('\r', '\n'));
         }

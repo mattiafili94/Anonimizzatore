@@ -17,6 +17,12 @@ public sealed record ScriptAnonimizzato(string? Testo, IReadOnlyList<Avviso> Avv
 
     /// <summary>Che cosa era: uno script o un documento XML (piano di esecuzione...).</summary>
     public TipoDocumento Tipo { get; init; }
+
+    /// <summary>
+    /// Il testo originale mandato a capo, solo per un documento arrivato su un'unica riga (una cella di SSMS): serve al confronto e a lui si
+    /// riferiscono le righe degli avvisi.
+    /// </summary>
+    public string? OriginaleACapo { get; init; }
 }
 
 public sealed record RisultatoAnonimizzazione(IReadOnlyList<ScriptAnonimizzato> Script);

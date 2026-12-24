@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Anonimizzatore.Motore.Documenti;
 
-/// <summary>Che cosa contiene un attributo di un piano di esecuzione.</summary>
+/// <summary>Che cosa contiene un attributo di un piano di esecuzione o del risultato di Query Store.</summary>
 internal enum Campo
 {
     /// <summary>Numero, data, sì/no, hash, oppure una parola fissa di SQL Server (<c>PhysicalOp="Hash Match"</c>).</summary>
@@ -20,6 +20,7 @@ internal enum Campo
     /// <summary>Un nome a più parti di procedura, funzione o altro oggetto (<c>[Vendite].[dbo].[usp_Calcola]</c>).</summary>
     Procedura,
     Funzione,
+    Trigger,
     TabellaRemota,
     Oggetto,
 
@@ -49,6 +50,9 @@ internal static partial class CampiPiano
         "NonParallelPlanReason", "Operation", "OperationType", "PartitioningType", "ScanDirection", "ScanType", "Scope", "SetPredicateType",
         "StatementOptmEarlyAbortReason", "StatementOptmLevel", "StatementType", "Storage", "UDXName", "Usage", "WaitType",
         "IsMemoryGrantFeedbackAdjusted", "QueryStoreStatementHintSource", "ContainsInterleavedExecutionCandidates", "Build", "Version",
+
+        // Query Store (i nomi li sceglie ImportQueryStore.Query)
+        "stato", "cattura", "ordine", "parametrizzazione", "forzatura_fallita", "categoria",
     };
 
     public static Campo Di(string elemento, string attributo, string valore)
@@ -56,7 +60,7 @@ internal static partial class CampiPiano
         var campo = attributo switch
         {
             "Server" or "RemoteSource" => Campo.Server,
-            "Database" or "PlanGuideDB" or "TemplatePlanGuideDB" => Campo.Database,
+            "database" or "Database" or "PlanGuideDB" or "TemplatePlanGuideDB" => Campo.Database,
             "Schema" => Campo.Schema,
             "Table" => Campo.Tabella,
             "Index" or "Statistics" => Campo.Indice,
@@ -65,10 +69,13 @@ internal static partial class CampiPiano
             "Name" when elemento == "Column" => Campo.Colonna,
             "CursorName" => Campo.Cursore,
             "ProcName" => elemento == "UDF" ? Campo.Funzione : Campo.Procedura,
+            "procedura" => Campo.Procedura,
+            "funzione" => Campo.Funzione,
+            "trigger" => Campo.Trigger,
             "FunctionName" => valore.Contains('[') || valore.Contains('.') ? Campo.Funzione : Campo.Tecnico,
             "RemoteObject" => Campo.TabellaRemota,
             "PlanGuideName" or "TemplatePlanGuideName" or "Assembly" or "Class" or "Method" => Campo.Oggetto,
-            "StatementText" or "ParameterizedText" or "RemoteQuery" => Campo.Sql,
+            "testo" or "StatementText" or "ParameterizedText" or "RemoteQuery" => Campo.Sql,
             "ScalarString" or "Expression" or "ConstValue" or "ParameterCompiledValue" or "ParameterRuntimeValue" => Campo.Espressione,
             "DataType" or "ParameterDataType" => Campo.TipoDato,
             _ => Campo.Sconosciuto,

@@ -212,7 +212,7 @@
                             0 => "Nessun valore salvato.",
                             1 => "Un valore vero salvato",
                             var n => $"{n} valori veri salvati",
-                        })@(profilo.Mappa.NumeroValori > 0 ? ", presi dai piani di esecuzione (nomi di clienti, codici…). I nomi di tabelle e altri oggetti restano." : "")
+                        })@(profilo.Mappa.NumeroValori > 0 ? ", presi da piani di esecuzione e Query Store (nomi di clienti, codici…). I nomi di tabelle e altri oggetti restano." : "")
                     </span>
                 </div>
                 <button type="button" class="pulsante pulsante-secondario" @onclick="() => _dialogo = Dialoghi.CancellaValori"

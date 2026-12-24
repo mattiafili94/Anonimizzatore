@@ -62,7 +62,7 @@ public static partial class ControlloAntiFuga
         }
 
         // Dove il campo dice che è una tabella, un database... il nome vero non può essere una colonna lasciata in chiaro.
-        var nomeCerto = campo is Campo.Server or Campo.Database or Campo.Schema or Campo.Tabella or Campo.Procedura or Campo.Funzione
+        var nomeCerto = campo is Campo.Server or Campo.Database or Campo.Schema or Campo.Tabella or Campo.Procedura or Campo.Funzione or Campo.Trigger
             or Campo.TabellaRemota or Campo.Oggetto;
         ControllaTesto(valore, indice, !nomeCerto, r, fughe);
 
