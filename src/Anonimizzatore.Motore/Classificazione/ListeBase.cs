@@ -49,7 +49,7 @@ public static class ListeBase
         "sp_add_schedule", "sp_update_schedule", "sp_delete_schedule", "sp_attach_schedule", "sp_detach_schedule",
         "sp_add_operator", "sp_update_operator", "sp_delete_operator", "sp_add_alert", "sp_update_alert",
         "sp_delete_alert", "sp_add_notification", "sp_add_category", "sp_add_proxy", "sp_grant_login_to_proxy",
-        "sp_addlinkedserver", "sp_droplinkedserver", "sp_addlinkedsrvlogin", "sp_droplinkedsrvlogin",
+        "sp_addlinkedserver", "sp_droplinkedserver", "sp_addlinkedsrvlogin", "sp_droplinkedsrvlogin", "sysmail_",
     ];
 
     private static readonly HashSet<string> ProcedureSistema = new(NomeSql.Confronto)
@@ -68,7 +68,9 @@ public static class ListeBase
         "sp_readerrorlog", "sp_cycle_errorlog", "sp_enumerrorlogs", "sp_send_dbmail", "sp_addextendedproperty",
         "sp_updateextendedproperty", "sp_dropextendedproperty", "sp_set_session_context", "sp_getapplock",
         "sp_releaseapplock", "sp_addtype", "sp_droptype", "sp_validatelogins", "sp_addumpdevice",
-        "sp_dropdevice", "sp_addrole", "sp_droprole", "sp_testlinkedserver", "sp_dropremotelogin", "sp_addremotelogin",
+        "sp_dropdevice", "sp_addrole", "sp_droprole", "sp_testlinkedserver", "sp_setapprole", "sp_unsetapprole", "sp_addapprole", "sp_dropapprole", "sp_approlepassword",
+        "sp_procoption", "sp_settriggerorder", "sp_changeobjectowner", "sp_attach_single_file_db", "sp_delete_database_backuphistory",
+        "sp_dropremotelogin", "sp_addremotelogin",
         "sp_add_jobstep", "sp_update_jobstep", "sp_delete_jobstep", "sp_add_jobserver", "sp_delete_jobserver",
         "sp_add_jobschedule", "sp_delete_jobschedule", "sp_help_jobschedule",
         "sp_msforeachtable", "sp_msforeachdb", "sp_oacreate", "sp_oamethod", "sp_oadestroy", "sp_oagetproperty",

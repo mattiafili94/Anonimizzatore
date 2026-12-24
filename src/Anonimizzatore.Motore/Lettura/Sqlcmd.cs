@@ -33,7 +33,7 @@ public static partial class Sqlcmd
         var blocco = new System.Text.StringBuilder();
         var rigaBlocco = 1;
         var numero = 0;
-        var dentroCommento = 0; // livello di /* */ aperti (T-SQL li annida)
+        var stato = default(StatoLessico);
 
         foreach (Match m in Riga().Matches(testo))
         {
@@ -41,7 +41,7 @@ public static partial class Sqlcmd
             numero++;
             var riga = m.Value;
 
-            if (dentroCommento == 0 && InizioRigaSqlcmd().IsMatch(riga))
+            if (stato.Commento == 0 && InizioRigaSqlcmd().IsMatch(riga))
             {
                 if (blocco.Length > 0)
                 {
@@ -49,23 +49,50 @@ public static partial class Sqlcmd
                     blocco.Clear();
                 }
                 segmenti.Add(new SegmentoSqlcmd(riga, true, numero));
+                stato = default; // il blocco dopo si legge da solo
                 continue;
             }
 
             if (blocco.Length == 0) rigaBlocco = numero;
             blocco.Append(riga);
-            dentroCommento = Math.Max(0, dentroCommento + Occorrenze(riga, "/*") - Occorrenze(riga, "*/"));
+            stato = Avanza(riga, stato);
         }
 
         if (blocco.Length > 0) segmenti.Add(new SegmentoSqlcmd(blocco.ToString(), false, rigaBlocco));
         return segmenti;
     }
 
-    private static int Occorrenze(string testo, string cosa)
+    /// <summary>Che cosa è rimasto aperto alla fine di una riga: una stringa, oppure N livelli di <c>/* */</c> (T-SQL li annida).</summary>
+    private readonly record struct StatoLessico(int Commento, bool Stringa);
+
+    /// <summary>
+    /// Legge una riga tenendo conto di stringhe, commenti <c>--</c> e nomi tra parentesi: il <c>/*</c> di <c>'C:\Dati/*.csv'</c> o di
+    /// <c>-- vedi /*</c> non apre un commento.
+    /// </summary>
+    private static StatoLessico Avanza(string riga, StatoLessico stato)
     {
-        var n = 0;
-        for (var i = testo.IndexOf(cosa, StringComparison.Ordinal); i >= 0; i = testo.IndexOf(cosa, i + cosa.Length, StringComparison.Ordinal))
-            n++;
-        return n;
+        var (commento, stringa) = stato;
+        for (var i = 0; i < riga.Length; i++)
+        {
+            var c = riga[i];
+            var dopo = i + 1 < riga.Length ? riga[i + 1] : '\0';
+            if (stringa)
+            {
+                if (c == '\'') stringa = false; // un apice raddoppiato la chiude e la riapre subito
+            }
+            else if (c == '/' && dopo == '*') { commento++; i++; }
+            else if (commento > 0)
+            {
+                if (c == '*' && dopo == '/') { commento--; i++; }
+            }
+            else if (c == '\'') stringa = true;
+            else if (c == '-' && dopo == '-') break;
+            else if (c is '[' or '"')
+            {
+                var fine = riga.IndexOf(c == '[' ? ']' : '"', i + 1);
+                if (fine > 0) i = fine;
+            }
+        }
+        return new StatoLessico(commento, stringa);
     }
 }

@@ -31,6 +31,37 @@ export async function leggiDagliAppunti() {
   }
 }
 
+// ----- Finestre di dialogo -----
+
+let focusPrimaDelDialogo = null;
+
+/** Mette il focus nella finestra, ce lo tiene con Tab e ricorda da dove veniva. */
+export function apriDialogo(finestra) {
+  focusPrimaDelDialogo = document.activeElement;
+  finestra.focus();
+  finestra.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const voci = [...finestra.querySelectorAll('button, [href], input, textarea, select, summary, [tabindex="0"]')]
+      .filter((v) => !v.disabled && v.offsetParent !== null);
+    if (voci.length === 0) return;
+    const prima = voci[0];
+    const ultima = voci[voci.length - 1];
+    if (e.shiftKey && (document.activeElement === prima || document.activeElement === finestra)) {
+      e.preventDefault();
+      ultima.focus();
+    } else if (!e.shiftKey && document.activeElement === ultima) {
+      e.preventDefault();
+      prima.focus();
+    }
+  });
+}
+
+/** Alla chiusura il focus torna al pulsante che ha aperto la finestra (se c'è ancora). */
+export function chiudiDialogo() {
+  if (focusPrimaDelDialogo?.isConnected) focusPrimaDelDialogo.focus();
+  focusPrimaDelDialogo = null;
+}
+
 /** Il tema salvato: 'sistema', 'light', 'dark' o 'contrast'. */
 export function temaSalvato() {
   try {

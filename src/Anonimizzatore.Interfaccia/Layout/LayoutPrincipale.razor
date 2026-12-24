@@ -18,7 +18,22 @@
     <main class="contenuto" id="contenuto">
         @if (Stato.Caricato)
         {
-            @Body
+            <ErrorBoundary @ref="_protezione">
+                <ChildContent>@Body</ChildContent>
+                <ErrorContent Context="errore">
+                    <div class="pagina">
+                        <h1 class="type-page-title">Questa pagina si è fermata</h1>
+                        <Segnalazione Tipo="TipoSegnalazione.Errore" Titolo="Si è verificato un errore imprevisto">
+                            @errore.Message I profili sono al sicuro sul disco.
+                        </Segnalazione>
+                        <div>
+                            <button type="button" class="pulsante pulsante-primario" @onclick="() => _protezione?.Recover()">
+                                <Icona Nome="rotate-ccw" />Riapri la pagina
+                            </button>
+                        </div>
+                    </div>
+                </ErrorContent>
+            </ErrorBoundary>
         }
         else
         {
@@ -29,6 +44,8 @@
 <ZonaNotifiche />
 
 @code {
+    private ErrorBoundary? _protezione;
+
     protected override async Task OnInitializedAsync()
     {
         Tema.Cambiato += Aggiorna;
@@ -40,6 +57,9 @@
         // Il tema è già applicato alla pagina; qui si allinea solo lo stato (serve JavaScript, quindi dopo il primo disegno).
         if (firstRender) await Tema.InizializzaAsync();
     }
+
+    // Cambiare pagina basta a uscire da un errore.
+    protected override void OnParametersSet() => _protezione?.Recover();
 
     private void Aggiorna() => _ = InvokeAsync(StateHasChanged);
 

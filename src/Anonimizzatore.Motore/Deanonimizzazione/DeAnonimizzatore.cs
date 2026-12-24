@@ -48,7 +48,7 @@ public sealed partial class DeAnonimizzatore
     // a destra niente lettere/cifre (un "_" va bene).
     private const string FormaToken =
         @"(?<![\p{L}\p{N}@#])(?:" +
-        $"(?:srv|db|sch|dom|ag|tbl|vw|usp|fn|trg|job|usr|rol|ix|pk|fk|df|ck|uq|al|txt)_{Numero}" +
+        $"(?:srv|db|sch|dom|ag|obj|tbl|vw|usp|fn|trg|job|usr|rol|ix|pk|fk|df|ck|uq|al|txt)_{Numero}" +
         $"|col_{Tipo}_{Numero}" +
         $"|@[vp]_{Tipo}_{Numero}" +
         $"|##?tmp_{Numero}" +
@@ -102,7 +102,9 @@ public sealed partial class DeAnonimizzatore
     }
 
     /// <summary>De-anonimizza il testo della risposta dell'IA.</summary>
-    public RisultatoDeAnonimizzazione DeAnonimizza(string testo)
+    /// <param name="testoInviato">Il testo dato all'IA, se si conosce (vuoto se non si sa): serve a dire quali commenti ha tolto.
+    /// Con <c>null</c> si confronta con tutti i commenti del cliente.</param>
+    public RisultatoDeAnonimizzazione DeAnonimizza(string testo, string? testoInviato = null)
     {
         ArgumentNullException.ThrowIfNull(testo);
 
@@ -137,11 +139,11 @@ public sealed partial class DeAnonimizzatore
 
         // I commenti per ultimi: il loro testo originale non deve passare dalla ricerca dei nomi (un commento può
         // contenere qualcosa che assomiglia a un nome anonimo).
-        var commenti = _mappa.Commenti.Ripristina(sb.ToString());
+        var commenti = _mappa.Commenti.Ripristina(sb.ToString(), testoInviato);
         return new RisultatoDeAnonimizzazione(
             commenti.Testo, passata.Sostituzioni + infrastruttura.Sostituzioni.Count, passata.NonTrovati, commenti)
         {
-            Avvisi = CostruisciReport(testo, commenti.Testo, passata, infrastruttura, commenti, _mappa.Commenti.Commenti.Count),
+            Avvisi = CostruisciReport(testo, commenti.Testo, passata, infrastruttura, commenti),
         };
     }
 
@@ -159,7 +161,7 @@ public sealed partial class DeAnonimizzatore
     /// (le righe sono quelle della risposta dell'IA, perché i ripristini non aggiungono né tolgono a capo).</param>
     private static List<Avviso> CostruisciReport(
         string testoIntermedio, string testoFinale, Passata passata, Infrastruttura.RisultatoRipristino infra,
-        Commenti.RisultatoRipristino commenti, int commentiNellaMappa)
+        Commenti.RisultatoRipristino commenti)
     {
         var avvisi = new List<Avviso>();
 
@@ -179,7 +181,7 @@ public sealed partial class DeAnonimizzatore
 
         // Commenti. Se nella risposta non c'è nessun segnaposto l'IA ha scritto solo un pezzo di codice (il caso più comune):
         // non ha "perso" nulla, semplicemente non ha riscritto quel codice. Si segnala solo se ne ha conservati alcuni e altri no.
-        var segnapostoNelTesto = commentiNellaMappa - commenti.Persi.Count + commenti.Sconosciuti.Count > 0;
+        var segnapostoNelTesto = commenti.Ritrovati + commenti.Sconosciuti.Count > 0;
         if (commenti.Persi.Count > 0 && segnapostoNelTesto)
             avvisi.Add(new Avviso(
                 $"L'IA ha tolto {commenti.Persi.Count} {(commenti.Persi.Count == 1 ? "commento" : "commenti")} dello script originale " +

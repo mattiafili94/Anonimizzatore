@@ -7,7 +7,9 @@ using Microsoft.SqlServer.TransactSql.ScriptDom;
 namespace Anonimizzatore.Motore.Commenti;
 
 /// <summary>Un commento conservato: numero del segnaposto (1 = <c>/* c001 */</c>) e testo originale completo (con <c>--</c> o <c>/* */</c>).</summary>
-public sealed record CommentoConservato(int Numero, string Testo);
+/// <param name="Livello">0 per un commento dello script; 1, 2... se stava dentro una stringa di SQL dinamico (una stringa dentro una
+/// stringa...): in quel caso il testo ha già gli apici raddoppiati, pronto per tornare dentro la stringa.</param>
+public sealed record CommentoConservato(int Numero, string Testo, int Livello = 0);
 
 /// <summary>Dati di <see cref="GestoreCommenti"/> in forma serializzabile (JSON), da salvare nella mappa del cliente.</summary>
 public sealed record DatiCommenti(List<CommentoConservato> Commenti);
@@ -24,6 +26,9 @@ public sealed record RisultatoRipristino(
     IReadOnlyList<int> Sconosciuti,
     IReadOnlyList<int> Spostati)
 {
+    /// <summary>Quanti segnaposto diversi sono stati ritrovati e ripristinati, tra quelli attesi.</summary>
+    public int Ritrovati { get; init; }
+
     /// <summary>I segnaposto persi nel formato che compare nel testo (<c>/* c001 */</c>), per i messaggi del report.</summary>
     public IReadOnlyList<string> PersiComeSegnaposto => [.. Persi.Select(GestoreCommenti.Segnaposto)];
 }
@@ -43,22 +48,23 @@ public sealed partial class GestoreCommenti
     [GeneratedRegex(@"/\*\s*[cC](\d+)\s*\*/")]
     private static partial Regex RegexSegnaposto();
 
-    private readonly SortedDictionary<int, string> _commenti = [];
-    private readonly Dictionary<string, int> _numeroPerTesto = new(StringComparer.Ordinal);
+    private readonly SortedDictionary<int, (string Testo, int Livello)> _commenti = [];
+    private readonly Dictionary<(string Testo, int Livello), int> _numeroPerTesto = [];
     private int _ultimoNumero;
 
     /// <summary>I commenti conservati, in ordine di numero.</summary>
     public IReadOnlyList<CommentoConservato> Commenti =>
-        [.. _commenti.Select(c => new CommentoConservato(c.Key, c.Value))];
+        [.. _commenti.Select(c => new CommentoConservato(c.Key, c.Value.Testo, c.Value.Livello))];
 
     /// <summary>Il segnaposto per un numero: <c>/* c001 */</c> (almeno tre cifre).</summary>
     public static string Segnaposto(int numero) => $"/* c{numero:D3} */";
 
     /// <summary>Anonimizza un testo T-SQL (o un frammento, per esempio il contenuto di un SQL dinamico).</summary>
-    public string Anonimizza(string testo)
+    /// <param name="livello">Quante stringhe contengono il testo (0 = script, 1 = SQL dinamico, 2 = SQL dentro SQL dinamico...).</param>
+    public string Anonimizza(string testo, int livello = 0)
     {
         ArgumentNullException.ThrowIfNull(testo);
-        return Anonimizza(testo, Tokenizza(testo));
+        return Anonimizza(testo, Tokenizza(testo), livello);
     }
 
     // Solo il lessico, senza albero: basta per i commenti e funziona anche su frammenti non validi
@@ -75,10 +81,10 @@ public sealed partial class GestoreCommenti
     {
         ArgumentNullException.ThrowIfNull(script);
 
-        return Anonimizza(script.TestoOriginale, script.Token ?? Tokenizza(script.TestoOriginale));
+        return Anonimizza(script.TestoOriginale, script.Token ?? Tokenizza(script.TestoOriginale), livello: 0);
     }
 
-    private string Anonimizza(string testo, IList<TSqlParserToken> tokens)
+    private string Anonimizza(string testo, IList<TSqlParserToken> tokens, int livello)
     {
         var risultato = new StringBuilder(testo.Length);
         var coperti = 0;
@@ -89,7 +95,7 @@ public sealed partial class GestoreCommenti
             if (token.TokenType is TSqlTokenType.SingleLineComment or TSqlTokenType.MultilineComment)
             {
                 // Il token di un "--" non comprende l'a capo finale: resta al suo posto dopo il segnaposto.
-                Conserva(risultato, testoToken);
+                Conserva(risultato, testoToken, livello);
             }
             else
             {
@@ -103,22 +109,27 @@ public sealed partial class GestoreCommenti
         {
             var coda = testo[coperti..];
             if (coda.StartsWith("/*", StringComparison.Ordinal))
-                Conserva(risultato, coda);
+                Conserva(risultato, coda, livello);
             else
                 risultato.Append(coda);
         }
         return risultato.ToString();
     }
 
-    private void Conserva(StringBuilder risultato, string commento)
+    private void Conserva(StringBuilder risultato, string commento, int livello)
     {
+        // Dentro una stringa di SQL dinamico gli apici sono raddoppiati (una volta per livello): "l'ordine" → "l''ordine".
+        for (var i = 0; i < livello; i++) commento = commento.Replace("'", "''");
+        // Il livello conta solo per i "--", che dentro una stringa possono finire con l'apice che la chiude.
+        var chiave = (commento, commento.StartsWith("--", StringComparison.Ordinal) ? livello : 0);
+
         // Lo stesso testo riceve sempre lo stesso segnaposto: rianonimizzare lo stesso script (o ripetere "-- TODO")
         // non cambia i numeri a metà di una conversazione con l'IA e non fa crescere la mappa.
-        if (!_numeroPerTesto.TryGetValue(commento, out var numero))
+        if (!_numeroPerTesto.TryGetValue(chiave, out var numero))
         {
             numero = ++_ultimoNumero;
-            _commenti[numero] = commento;
-            _numeroPerTesto[commento] = numero;
+            _commenti[numero] = chiave;
+            _numeroPerTesto[chiave] = numero;
         }
         risultato.Append(Segnaposto(numero));
     }
@@ -127,7 +138,9 @@ public sealed partial class GestoreCommenti
     /// Rimette al loro posto i commenti originali. Funziona anche dopo che l'IA ha rimaneggiato i segnaposto
     /// (<c>/*c001*/</c>, <c>/* C001 */</c>, <c>/* c0001 */</c>). Si può chiamare su qualsiasi testo, anche in momenti diversi.
     /// </summary>
-    public RisultatoRipristino Ripristina(string testo)
+    /// <param name="testoInviato">Il testo dato all'IA, se si conosce: "persi" sono solo i segnaposto che c'erano lì. Senza, sono
+    /// tutti quelli del cliente che mancano, anche di script vecchi.</param>
+    public RisultatoRipristino Ripristina(string testo, string? testoInviato = null)
     {
         ArgumentNullException.ThrowIfNull(testo);
 
@@ -137,7 +150,7 @@ public sealed partial class GestoreCommenti
 
         var nuovo = RegexSegnaposto().Replace(testo, m =>
         {
-            if (!int.TryParse(m.Groups[1].Value, out var numero) || !_commenti.TryGetValue(numero, out var originale))
+            if (!int.TryParse(m.Groups[1].Value, out var numero) || !_commenti.TryGetValue(numero, out var commento))
             {
                 if (int.TryParse(m.Groups[1].Value, out var n))
                     sconosciuti.Add(n);
@@ -145,10 +158,11 @@ public sealed partial class GestoreCommenti
             }
 
             trovati.Add(numero);
+            var (originale, livello) = commento;
 
             // Un commento "--" arriva fino a fine riga: se dopo il segnaposto c'è altro sulla stessa riga
             // (l'IA ha aggiunto codice), lo si manderebbe in commento. Si va a capo dopo il commento.
-            if (originale.StartsWith("--", StringComparison.Ordinal) && !FineRiga(testo, m.Index + m.Length))
+            if (originale.StartsWith("--", StringComparison.Ordinal) && !FineRiga(testo, m.Index + m.Length, livello))
             {
                 spostati.Add(numero);
                 return originale + AcapoDi(testo);
@@ -156,16 +170,32 @@ public sealed partial class GestoreCommenti
             return originale;
         });
 
-        var persi = _commenti.Keys.Where(k => !trovati.Contains(k)).ToList();
-        return new RisultatoRipristino(nuovo, persi, [.. sconosciuti], [.. spostati]);
+        var attesi = testoInviato is null
+            ? _commenti.Keys.ToList()
+            : [.. RegexSegnaposto().Matches(testoInviato).Select(m => int.TryParse(m.Groups[1].Value, out var n) ? n : 0)
+                .Where(_commenti.ContainsKey).Distinct().Order()];
+        return new RisultatoRipristino(nuovo, [.. attesi.Where(k => !trovati.Contains(k))], [.. sconosciuti], [.. spostati])
+        {
+            Ritrovati = attesi.Count(trovati.Contains),
+        };
     }
 
-    /// <summary>Vero se dopo la posizione indicata la riga finisce (solo spazi fino all'a capo o alla fine del testo).</summary>
-    private static bool FineRiga(string testo, int posizione)
+    /// <summary>
+    /// Vero se dopo la posizione indicata la riga finisce (solo spazi fino all'a capo o alla fine del testo). Un commento di SQL
+    /// dinamico finisce anche con l'apice che chiude la sua stringa (<c>N'SELECT 1 -- nota'</c>).
+    /// </summary>
+    private static bool FineRiga(string testo, int posizione, int livello)
     {
         for (var i = posizione; i < testo.Length; i++)
         {
             if (testo[i] is '\r' or '\n') return true;
+            if (testo[i] == '\'' && livello is > 0 and < 16)
+            {
+                // Al livello 1 la stringa si chiude con un numero dispari di apici, al livello 2 con due (o tre)...
+                var apici = 1;
+                while (i + apici < testo.Length && testo[i + apici] == '\'') apici++;
+                return apici % (1 << livello) >= 1 << (livello - 1);
+            }
             if (!char.IsWhiteSpace(testo[i])) return false;
         }
         return true;
@@ -184,8 +214,8 @@ public sealed partial class GestoreCommenti
         var gestore = new GestoreCommenti();
         foreach (var c in dati.Commenti)
         {
-            gestore._commenti[c.Numero] = c.Testo;
-            gestore._numeroPerTesto.TryAdd(c.Testo, c.Numero);
+            gestore._commenti[c.Numero] = (c.Testo, c.Livello);
+            gestore._numeroPerTesto.TryAdd((c.Testo, c.Livello), c.Numero);
             gestore._ultimoNumero = Math.Max(gestore._ultimoNumero, c.Numero);
         }
         return gestore;

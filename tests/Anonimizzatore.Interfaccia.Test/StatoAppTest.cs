@@ -246,4 +246,27 @@ public sealed class StatoAppTest : IDisposable
 
         Assert.Contains("Ordini", stato.Anonimizzato!.Risultato.Script[0].Testo);
     }
+
+    [Fact]
+    public async Task Al_ripristino_i_commenti_tolti_sono_solo_quelli_dell_ultimo_testo_preparato()
+    {
+        var stato = Nuovo();
+        await stato.CaricaAsync();
+        await stato.CreaProfiloAsync("Cliente di prova");
+        stato.Script[0] = "-- vecchio\nSELECT 1;";
+        await stato.AnonimizzaAsync(); // c001
+        stato.Script[0] = "-- uno\nSELECT 1;\n-- due\nSELECT 2;";
+        await stato.AnonimizzaAsync(); // c002 e c003
+
+        stato.RispostaIa = "/* c002 */\nSELECT 1;";
+        await stato.RipristinaAsync();
+        Assert.Equal([3], stato.Ripristinato!.Risultato.Commenti!.Persi);
+
+        // Dopo un riavvio non si sa che cosa era stato inviato: meglio non dire nulla che contare commenti vecchi.
+        var riavviato = Nuovo();
+        await riavviato.CaricaAsync();
+        riavviato.RispostaIa = "/* c002 */\nSELECT 1;";
+        await riavviato.RipristinaAsync();
+        Assert.Empty(riavviato.Ripristinato!.Risultato.Avvisi);
+    }
 }

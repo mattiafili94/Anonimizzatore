@@ -91,13 +91,13 @@ internal sealed partial class TerminiNelleStringhe
 
     // Un nome già anonimo (da non toccare) oppure una parola (lettere e cifre: l'underscore separa).
     [GeneratedRegex(
-        @"(?<anonimo>(?<![\p{L}\p{N}@#])(?:(?:srv|db|sch|dom|ag|txt|tbl|vw|usp|fn|trg|job|usr|rol|ix|pk|fk|df|ck|uq|al|dir|file|ip)_\d+" +
+        @"(?<anonimo>(?<![\p{L}\p{N}@#])(?:(?:srv|db|sch|dom|ag|obj|txt|tbl|vw|usp|fn|trg|job|usr|rol|ix|pk|fk|df|ck|uq|al|dir|file|ip)_\d+" +
         @"|mail_\d+@example\.invalid|col_[a-z][a-z0-9]*(?:_\d+)?_\d+)(?![\p{L}\p{N}]))|(?<parola>(?<![\p{L}\p{N}@#$])[\p{L}\p{N}]+)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ParolaOAnonimo();
 
     [GeneratedRegex(
-        @"^(?:(?:srv|db|sch|dom|ag|txt|usr|rol|tbl|vw|usp|fn|trg|job|ix|pk|fk|df|ck|uq|al|dir|file|ip)_\d+|mail_\d+@example\.invalid)$",
+        @"^(?:(?:srv|db|sch|dom|ag|obj|txt|usr|rol|tbl|vw|usp|fn|trg|job|ix|pk|fk|df|ck|uq|al|dir|file|ip)_\d+|mail_\d+@example\.invalid)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NomeAnonimoIntero();
 }

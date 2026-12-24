@@ -37,7 +37,8 @@
             _originale = Originale ?? "";
             _modificato = Modificato ?? "";
             _modulo = await Js.InvokeAsync<IJSObjectReference>("import", "./_content/Anonimizzatore.Interfaccia/js/editor.js");
-            _id = await _modulo.InvokeAsync<int>("creaConfronto", _elemento, _originale, _modificato);
+            _id = await _modulo.InvokeAsync<int>("creaConfronto", _elemento, _originale, _modificato,
+                $"{Etichetta}: {EtichettaOriginale}", $"{Etichetta}: {EtichettaModificato}");
             if (_eliminato) await Libera();
             return;
         }

@@ -43,6 +43,9 @@ public enum Ruolo
 
     /// <summary>Parola o nome sostituito dentro un testo (stringa, messaggio): la blacklist nelle stringhe.</summary>
     Termine,
+
+    /// <summary>Un oggetto meno comune: certificato, chiave, credenziale, filegroup, partizione, sequenza, tipo, coda, operatore...</summary>
+    Oggetto,
 }
 
 /// <summary>
@@ -65,6 +68,7 @@ public static class FamigliaRuolo
         Ruolo.Job => "job",
         Ruolo.GruppoDisponibilita => "ag",
         Ruolo.Termine => "txt",
+        Ruolo.Oggetto => "obj",
         Ruolo.Login or Ruolo.Utente => "usr",
         Ruolo.RuoloDb => "rol",
         Ruolo.Indice => "ix",

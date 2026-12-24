@@ -1,4 +1,8 @@
-@* Finestra di dialogo (Dialog): chiede una conferma o un dato. Escape annulla. Il focus parte dalla finestra. *@
+@implements IAsyncDisposable
+@inject ModuloJs Js
+
+@* Finestra di dialogo (Dialog): chiede una conferma o un dato. Escape annulla. Il focus parte dalla finestra, con Tab non ne
+   esce, e alla chiusura torna al pulsante che l'ha aperta. *@
 <div class="dialogo-velo" @onclick="Chiudi">
     <div class="dialogo @(Largo ? "dialogo-largo" : null)" role="dialog" aria-modal="true" aria-labelledby="@_idTitolo" tabindex="-1" @ref="_radice"
          @onclick:stopPropagation="true" @onkeydown="Tasto">
@@ -24,7 +28,19 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender) await _radice.FocusAsync();
+        if (firstRender) await (await Js.Interop()).InvokeVoidAsync("apriDialogo", _radice);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            await (await Js.Interop()).InvokeVoidAsync("chiudiDialogo");
+        }
+        catch (Exception e) when (e is JSDisconnectedException or JSException or InvalidOperationException or TaskCanceledException)
+        {
+            // la pagina si sta chiudendo
+        }
     }
 
     private Task Chiudi() => AlChiudere.InvokeAsync();

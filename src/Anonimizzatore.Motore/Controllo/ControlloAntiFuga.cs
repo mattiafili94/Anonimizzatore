@@ -174,6 +174,13 @@ public static partial class ControlloAntiFuga
             fughe.Add(new Fuga(TipoFuga.Segreto, GravitaFuga.Bloccante, m.Groups["k"].Value.ToUpperInvariant(), script,
                 Riga(rigaInizio, testo, m.Index), $"Sembra rimasta una password dopo {m.Groups["k"].Value.ToUpperInvariant()} (il valore non si mostra)."));
         }
+        // EXEC dbo.usp_x @AppPassword = '...', DECLARE @pwd varchar(50) = '...'
+        foreach (Match m in VariabileConValore().Matches(testo))
+        {
+            if (NomiParlanti.Da(m.Groups["k"].Value) != Contenuto.Password || SegnapostoNoto(m.Groups["v"].Value) || m.Groups["v"].Length == 0) continue;
+            fughe.Add(new Fuga(TipoFuga.Segreto, GravitaFuga.Bloccante, m.Groups["k"].Value, script, Riga(rigaInizio, testo, m.Index),
+                $"Sembra rimasta una password in {m.Groups["k"].Value} (il valore non si mostra)."));
+        }
         foreach (Match m in OpzionePassword().Matches(testo))
         {
             var valore = m.Groups["v"].Value.Trim('"');
@@ -297,7 +304,7 @@ public static partial class ControlloAntiFuga
     private static partial Regex ParolaIdentificatore();
 
     [GeneratedRegex(
-        @"^(?:(?:srv|db|sch|dom|ag|txt|tbl|vw|usp|fn|trg|usr|rol|job|ix|pk|fk|df|ck|uq|al|dir|file|ip)_\d+" +
+        @"^(?:(?:srv|db|sch|dom|ag|obj|txt|tbl|vw|usp|fn|trg|usr|rol|job|ix|pk|fk|df|ck|uq|al|dir|file|ip)_\d+" +
         @"|col_[a-z][a-z0-9]*(?:_\d+)?_\d+|@[vp]_[a-z][a-z0-9]*(?:_\d+)?_\d+|##?tmp_\d+|mail_\d+@example\.invalid)$",
         RegexOptions.IgnoreCase)]
     private static partial Regex NomeAnonimo();
@@ -308,7 +315,11 @@ public static partial class ControlloAntiFuga
         RegexOptions.IgnoreCase)]
     private static partial Regex ChiaveSegreta();
 
-    [GeneratedRegex(@"(?<![\w-])-P[ \t]+(?<v>""[^""]*""|[^\s""]+)")]
+    [GeneratedRegex(@"(?<k>@[\w$#@]+)(?:\s+(?:AS\s+)?[\w.\[\]]+(?:\s*\([^)]*\))?)?\s*=\s*N?'(?<v>(?:[^']|'')*)'", RegexOptions.IgnoreCase)]
+    private static partial Regex VariabileConValore();
+
+    // -P password; attaccata (-Ppassword) solo sulla riga di uno strumento che la accetta, per non scambiare per opzione un testo.
+    [GeneratedRegex(@"(?:(?<![\w-])-P[ \t]+|(?<=\b(?:sqlcmd|osql|isql|bcp|:connect)\b[^\r\n]*[ \t])-P)(?<v>""[^""]*""|[^\s""']+)")]
     private static partial Regex OpzionePassword();
 
     [GeneratedRegex(@"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}")]

@@ -86,8 +86,8 @@
   max-width: none;
 }
 
-/* Sotto bp-medium la barra diventa una riga in basso. */
-@media (max-width: 760px) {
+/* Sotto i 840 px (bp-medium di UI Top) la barra diventa una riga in basso. */
+@media (max-width: 839px) {
   .guscio {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
@@ -138,6 +138,17 @@
   align-items: center;
   gap: var(--space-8);
   flex-wrap: wrap;
+}
+
+/* Accanto a un campo con la sua etichetta sopra, il pulsante si allinea al campo e non all'etichetta. */
+.intestazione-azioni:has(> .campo) {
+  align-items: flex-end;
+}
+
+/* "Tutti i profili": il testo si allinea al titolo che ha sotto. */
+.intestazione-testo > .pulsante-testo {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--space-12));
 }
 
 .testo-secondario {
@@ -677,7 +688,7 @@ input[aria-invalid='true'] {
   vertical-align: middle;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 839px) {
   .toast-zona {
     left: var(--space-16);
     right: var(--space-16);

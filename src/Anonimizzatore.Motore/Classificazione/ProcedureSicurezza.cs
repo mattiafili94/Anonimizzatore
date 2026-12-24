@@ -16,6 +16,14 @@ internal enum ArgSicurezza
     Sid,
     /// <summary>Il nome di un job di SQL Agent.</summary>
     Job,
+    /// <summary>Un oggetto, anche a più parti (<c>'dbo.Ordini'</c>): tabella, vista, procedura... secondo ciò che si sa del nome.</summary>
+    Oggetto,
+    Procedura,
+    Schema,
+    /// <summary>Il nome logico di un file o di un dispositivo di backup.</summary>
+    File,
+    /// <summary>Un oggetto meno comune: operatore, pianificazione, proxy, credenziale, profilo di posta...</summary>
+    Altro,
 }
 
 /// <summary>
@@ -75,6 +83,59 @@ internal static class ProcedureSicurezza
         ["sp_delete_jobserver"] = [("@job_id", null), ("@job_name", ArgSicurezza.Job), ("@server_name", ArgSicurezza.Host)],
         ["sp_add_jobschedule"] = [("@job_id", null), ("@job_name", ArgSicurezza.Job)],
         ["sp_attach_schedule"] = [("@job_id", null), ("@job_name", ArgSicurezza.Job)],
+        ["sp_setapprole"] = [("@rolename", ArgSicurezza.Ruolo), ("@password", ArgSicurezza.Password)],
+        ["sp_addapprole"] = [("@rolename", ArgSicurezza.Ruolo), ("@password", ArgSicurezza.Password)],
+        ["sp_approlepassword"] = [("@rolename", ArgSicurezza.Ruolo), ("@newpwd", ArgSicurezza.Password)],
+        ["sp_helprolemember"] = [("@rolename", ArgSicurezza.Ruolo)],
+        ["sp_helpuser"] = [("@name_in_db", ArgSicurezza.Principale)],
+        ["sp_helplogins"] = [("@LoginNamePattern", ArgSicurezza.Login)],
+        ["sp_serveroption"] = [("@server", ArgSicurezza.ServerCollegato)],
+        ["sp_testlinkedserver"] = [("@servername", ArgSicurezza.ServerCollegato)],
+
+        // Le pianificazioni, gli operatori e i proxy di SQL Agent; i profili di Database Mail.
+        ["sp_add_schedule"] = [("@schedule_name", ArgSicurezza.Altro)],
+        ["sp_update_schedule"] = [("@schedule_id", null), ("@name", ArgSicurezza.Altro), ("@new_name", ArgSicurezza.Altro)],
+        ["sp_delete_schedule"] = [("@schedule_id", null), ("@schedule_name", ArgSicurezza.Altro)],
+        ["sp_add_operator"] = [("@name", ArgSicurezza.Altro)],
+        ["sp_update_operator"] = [("@name", ArgSicurezza.Altro), ("@new_name", ArgSicurezza.Altro)],
+        ["sp_delete_operator"] = [("@name", ArgSicurezza.Altro)],
+        ["sp_add_proxy"] = [("@proxy_name", ArgSicurezza.Altro), ("@enabled", null), ("@description", null), ("@credential_name", ArgSicurezza.Altro)],
+        ["sp_send_dbmail"] = [("@profile_name", ArgSicurezza.Altro)],
+        ["sysmail_add_profile_sp"] = [("@profile_name", ArgSicurezza.Altro)],
+        ["sysmail_add_account_sp"] = [("@account_name", ArgSicurezza.Altro)],
+        ["sysmail_add_profileaccount_sp"] = [("@profile_id", null), ("@profile_name", ArgSicurezza.Altro), ("@account_id", null), ("@account_name", ArgSicurezza.Altro)],
+
+        // Database e file.
+        ["sp_attach_db"] = [("@dbname", ArgSicurezza.Database)],
+        ["sp_attach_single_file_db"] = [("@dbname", ArgSicurezza.Database)],
+        ["sp_detach_db"] = [("@dbname", ArgSicurezza.Database)],
+        ["sp_dboption"] = [("@dbname", ArgSicurezza.Database)],
+        ["sp_renamedb"] = [("@dbname", ArgSicurezza.Database), ("@newname", ArgSicurezza.Database)],
+        ["sp_helpdb"] = [("@dbname", ArgSicurezza.Database)],
+        ["sp_delete_database_backuphistory"] = [("@database_name", ArgSicurezza.Database)],
+        ["sp_addumpdevice"] = [("@devtype", null), ("@logicalname", ArgSicurezza.File)],
+        ["sp_dropdevice"] = [("@logicalname", ArgSicurezza.File)],
+
+        // Tabelle, viste, procedure scritte come stringhe.
+        ["sp_help"] = [("@objname", ArgSicurezza.Oggetto)],
+        ["sp_helptext"] = [("@objname", ArgSicurezza.Oggetto)],
+        ["sp_helpindex"] = [("@objname", ArgSicurezza.Oggetto)],
+        ["sp_helpconstraint"] = [("@objname", ArgSicurezza.Oggetto)],
+        ["sp_helptrigger"] = [("@tabname", ArgSicurezza.Oggetto)],
+        ["sp_helpstats"] = [("@objname", ArgSicurezza.Oggetto)],
+        ["sp_spaceused"] = [("@objname", ArgSicurezza.Oggetto)],
+        ["sp_recompile"] = [("@objname", ArgSicurezza.Oggetto)],
+        ["sp_depends"] = [("@objname", ArgSicurezza.Oggetto)],
+        ["sp_refreshview"] = [("@viewname", ArgSicurezza.Oggetto)],
+        ["sp_refreshsqlmodule"] = [("@name", ArgSicurezza.Oggetto)],
+        ["sp_autostats"] = [("@tblname", ArgSicurezza.Oggetto)],
+        ["sp_tableoption"] = [("@TableNamePattern", ArgSicurezza.Oggetto)],
+        ["sp_procoption"] = [("@ProcName", ArgSicurezza.Procedura)],
+        ["sp_changeobjectowner"] = [("@objname", ArgSicurezza.Oggetto), ("@newowner", ArgSicurezza.Principale)],
+        ["sp_columns"] = [("@table_name", ArgSicurezza.Oggetto), ("@table_owner", ArgSicurezza.Schema), ("@table_qualifier", ArgSicurezza.Database)],
+        ["sp_tables"] = [("@table_name", ArgSicurezza.Oggetto), ("@table_owner", ArgSicurezza.Schema), ("@table_qualifier", ArgSicurezza.Database)],
+        ["sp_pkeys"] = [("@table_name", ArgSicurezza.Oggetto), ("@table_owner", ArgSicurezza.Schema), ("@table_qualifier", ArgSicurezza.Database)],
+        ["sp_statistics"] = [("@table_name", ArgSicurezza.Oggetto), ("@table_owner", ArgSicurezza.Schema), ("@table_qualifier", ArgSicurezza.Database)],
     };
 
     public static IReadOnlyList<(string Nome, ArgSicurezza? Tipo)>? Firma(string procedura) =>
