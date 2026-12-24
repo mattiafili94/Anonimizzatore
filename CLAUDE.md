@@ -337,6 +337,13 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
   - **Limiti noti**: SQL Server taglia il testo delle istruzioni nei deadlock (avviso); un messaggio in una lingua che mette i nomi in un altro ordine può dare a un nome il
     prefisso sbagliato (`db_` invece di `tbl_`), ma mai lasciarlo in chiaro; non provata la lettura da Azure (file su blob).
 
+- **Rifiniture dell'estensione** (24/12/2026, tappa 5, l'ultima):
+  - nel **testo per l'IA** i documenti sono compatti (`AnonimizzatoreDocumenti.Compatta`: senza rientri né campi vuoti degli eventi, circa un terzo in meno); nel confronto
+    restano con i rientri. I numeri di riga degli avvisi si riferiscono al confronto;
+  - `TestoUnico.TokenStimati` (3 caratteri per token) e `MoltoLungo` (oltre 100.000): l'app avvisa e consiglia di abbassare `@Quante`/`@Quanti`;
+  - provato con dati inventati grandi: 18 MB di eventi in circa 9 secondi (motore, testo e controllo), 17.000 nomi diversi in circa 6, 5 MB nell'interfaccia in circa 5;
+  - `tools/LEGGIMI.txt`: sezione per i colleghi su piani, Query Store, Extended Events e deadlock (permessi, limite di 2 MB di SSMS). Versione 0.2.0.
+
 ## Stato della fase 1 (10/11/2026)
 
 Il **motore è completo** (tappe 1-13) e verificato con 577 test su esempi inventati. Manca la **tappa 14**: il giro con gli script
@@ -387,7 +394,7 @@ Fatto, con 600 test verdi (587 motore + 13 interfaccia):
 - **Fase 3 fatta** (10/11/2026): `powershell -File tools\pubblica.ps1` crea `artifacts\Anonimizzatore-<versione>.zip` (70 MB, cartella di
   174 MB estratta: runtime .NET incluso, win-x64, self-contained; `artifacts/` è ignorata da git) con `tools/LEGGIMI.txt` dentro (istruzioni per
   i colleghi: sblocco dello zip, SmartScreen, WebView2, dati in `%APPDATA%`, aggiornare = sostituire la cartella). La versione viene da
-  `<Version>` in `Anonimizzatore.App.csproj` (ora 0.1.0) e si vede nella barra e in Impostazioni. Il controllo di WebView2 all'avvio c'è
+  `<Version>` in `Anonimizzatore.App.csproj` (ora 0.2.0) e si vede nella barra e in Impostazioni. Il controllo di WebView2 all'avvio c'è
   (`App.xaml.cs`, messaggio con le istruzioni). Provata: l'exe pubblicato si avvia e mostra la pagina; **non** provata su un PC senza .NET
   né senza WebView2.
 - Accessibilità provata nei tre temi con axe-core (24/12/2026): nessun difetto rimasto nelle pagine controllate.

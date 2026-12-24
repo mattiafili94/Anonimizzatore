@@ -1,7 +1,8 @@
 # Anonimizzatore T-SQL
 
 App desktop per Windows che anonimizza script T-SQL di SQL Server (query, stored procedure, DDL, permessi,
-backup/restore, job) prima di passarli a un'IA, e rimette i nomi originali nelle risposte.
+backup/restore, job), piani di esecuzione, Query Store, Extended Events e deadlock prima di passarli a un'IA, e rimette i nomi originali
+nelle risposte.
 
 - Funziona **completamente offline**: nessuna chiamata di rete.
 - Un **profilo per cliente**, con la sua mappa dei nomi salvata in locale e cifrata.

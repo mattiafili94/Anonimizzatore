@@ -127,6 +127,22 @@ internal static partial class AnonimizzatoreDocumenti
     [GeneratedRegex(@"</(?<n>event|deadlock)>\s*<\k<n>[\s>]")]
     private static partial Regex PiuEventi();
 
+    /// <summary>
+    /// Lo stesso documento con meno caratteri, per l'IA: senza rientri e senza i campi vuoti degli eventi, a capo solo davanti agli elementi con più
+    /// cose dentro. I rientri servono a chi legge il confronto, ma in un piano o in cento eventi sono un terzo del testo.
+    /// </summary>
+    internal static string Compatta(string xml)
+    {
+        var documento = LeggiXml(xml);
+        documento.Descendants().Where(e => e.Name.LocalName is "data" or "action" && e.Attribute("name") is not null
+            && !e.DescendantNodes().OfType<XText>().Any(t => !string.IsNullOrWhiteSpace(t.Value)) && !e.Descendants().Any(d => d.HasAttributes && d.Name.LocalName != "type"))
+            .ToList().ForEach(e => e.Remove());
+        documento.DescendantNodes().OfType<XText>().Where(t => string.IsNullOrWhiteSpace(t.Value)).ToList().ForEach(t => t.Remove());
+        foreach (var e in documento.Root!.Descendants().Where(e => e.Attributes().Count() > 3 || e.Descendants().Skip(1).Any()).ToList())
+            e.AddBeforeSelf(new XText("\n"));
+        return ScriviXml(documento);
+    }
+
     private static string ScriviXml(XDocument documento, bool aCapo = false)
     {
         var opzioni = new XmlWriterSettings

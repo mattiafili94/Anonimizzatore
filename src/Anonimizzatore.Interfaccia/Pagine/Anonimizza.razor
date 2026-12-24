@@ -124,6 +124,13 @@
                         Il controllo ha trovato dati che di solito non devono uscire. Guarda gli avvisi: prima di copiare ti chiederò conferma.
                     </Segnalazione>
                 }
+                @if (a.Testo.MoltoLungo)
+                {
+                    <Segnalazione Tipo="TipoSegnalazione.Attenzione" Titolo="Il testo è molto lungo per un'IA">
+                        Sono circa @((a.Testo.TokenStimati / 1000).ToString("N0")) mila token: molte IA non lo leggono tutto. Prendi meno dati (abbassa @@Quante o
+                        @@Quanti nella query) oppure anonimizza un documento alla volta.
+                    </Segnalazione>
+                }
                 @if (_erroreCopia is not null)
                 {
                     <Segnalazione Tipo="TipoSegnalazione.Errore" Titolo="Copia non riuscita">@_erroreCopia</Segnalazione>
@@ -155,7 +162,7 @@
                 else if (_vista == "testo")
                 {
                     <div class="script-blocco">
-                        <p class="testo-secondario">Questo è esattamente il testo che copierai: legenda, poi gli script.</p>
+                        <p class="testo-secondario">Questo è esattamente il testo che copierai: legenda, poi gli script. Circa @a.Testo.TokenStimati.ToString("N0") token.</p>
                         <EditorSql Etichetta="Testo per l'IA" SoloLettura="true" Altezza="30rem" Valore="@a.Testo.Testo" />
                     </div>
                 }

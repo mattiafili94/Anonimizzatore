@@ -10,7 +10,16 @@ namespace Anonimizzatore.Motore.Legenda;
 /// <summary>Il testo da copiare e dare all'IA, e gli script che non ne fanno parte.</summary>
 /// <param name="Testo">Legenda, schema anonimizzato (se c'è) e script.</param>
 /// <param name="ScriptEsclusi">Posizioni (da 0) degli script che non è stato possibile anonimizzare e quindi non sono nel testo.</param>
-public sealed record TestoUnico(string Testo, IReadOnlyList<int> ScriptEsclusi);
+public sealed record TestoUnico(string Testo, IReadOnlyList<int> ScriptEsclusi)
+{
+    /// <summary>Oltre questa misura molte IA non leggono tutto il testo, o ne dimenticano una parte.</summary>
+    public const int TokenConsigliati = 100_000;
+
+    /// <summary>Quanto è lungo per l'IA: una stima (l'XML e il T-SQL stanno intorno ai 3 caratteri per token).</summary>
+    public int TokenStimati => Testo.Length / 3;
+
+    public bool MoltoLungo => TokenStimati > TokenConsigliati;
+}
 
 /// <summary>
 /// Compone il testo unico per l'IA: la <see cref="GeneratoreLegenda">legenda</see>, lo schema anonimizzato delle tabelle citate
@@ -44,7 +53,7 @@ public static class TestoPerIA
                 corpo.AppendLine(script.Tipo == TipoDocumento.QueryStore ? ImportQueryStore.Riassunto(script.Testo!) : ImportEventi.Riassunto(script.Testo!));
             }
             else if (risultato.Script.Count > 1) corpo.AppendLine($"-- Script {indice + 1}");
-            corpo.Append(script.Testo!.TrimEnd('\r', '\n'));
+            corpo.Append((script.Tipo == TipoDocumento.Sql ? script.Testo! : AnonimizzatoreDocumenti.Compatta(script.Testo!)).TrimEnd('\r', '\n'));
         }
 
         var testoSchema = schema is null
