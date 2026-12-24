@@ -22,7 +22,7 @@ public partial class MainWindow : Window
 
         var servizi = new ServiceCollection();
         servizi.AddWpfBlazorWebView();
-        servizi.AddInterfaccia(new OpzioniApp(cartellaDati, versione), new ProtezioneDpapi());
+        servizi.AddInterfaccia(new OpzioniApp(cartellaDati, versione), new ProtezioneDpapi(), new SceltaFile(this));
         Vista.Services = servizi.BuildServiceProvider();
 
         // La cache del motore web sta con i dati locali dell'utente, non accanto all'eseguibile.

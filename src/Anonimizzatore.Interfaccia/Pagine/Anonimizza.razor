@@ -22,7 +22,7 @@
                         }
                     </select>
                 </div>
-                <button type="button" class="pulsante pulsante-primario" @onclick="AnonimizzaAsync"
+                <button type="button" class="pulsante pulsante-primario" @onclick="() => AnonimizzaAsync(false)"
                         disabled="@(!PuoAnonimizzare)" aria-busy="@(Stato.Occupato ? "true" : "false")" title="Anonimizza (Ctrl+Invio)">
                     <Icona Nome="@(Stato.Occupato ? "loader-circle" : "shield-check")" />
                     Anonimizza
@@ -181,9 +181,27 @@
     </Dialogo>
 }
 
+@if (_giaAnonimi.Count > 0)
+{
+    <Dialogo Titolo="Questo testo sembra già anonimizzato" AlChiudere="() => _giaAnonimi = []">
+    <ChildContent>
+        <p>
+            Contiene nomi come <span class="codice">@string.Join(", ", _giaAnonimi.Take(5))</span>. Se lo anonimizzi di nuovo, questi nomi ne
+            ricevono altri e la risposta dell'IA sarà più difficile da rimettere a posto.
+        </p>
+        <p>Se è la risposta dell'IA, incollala in <a href="ripristina">Ripristina</a>.</p>
+    </ChildContent>
+        <Azioni>
+            <button type="button" class="pulsante pulsante-primario" @onclick="() => _giaAnonimi = []">Torna indietro</button>
+            <button type="button" class="pulsante pulsante-secondario" @onclick="() => AnonimizzaAsync(true)">Anonimizza comunque</button>
+        </Azioni>
+    </Dialogo>
+}
+
 @code {
     private string _vista = "confronto";
     private bool _dialogoFughe;
+    private IReadOnlyList<string> _giaAnonimi = [];
     private string? _errore;
     private string? _erroreCopia;
 
@@ -221,13 +239,16 @@
 
     private async Task AnonimizzaSeSiPuoAsync()
     {
-        if (PuoAnonimizzare) await AnonimizzaAsync();
+        if (PuoAnonimizzare && _giaAnonimi.Count == 0) await AnonimizzaAsync(false);
     }
 
-    private async Task AnonimizzaAsync()
+    /// <param name="confermato">Vero se l'utente ha già detto di procedere anche se gli script sembrano già anonimizzati.</param>
+    private async Task AnonimizzaAsync(bool confermato)
     {
         _errore = null;
         _erroreCopia = null;
+        _giaAnonimi = confermato ? [] : Stato.NomiGiaAnonimi();
+        if (_giaAnonimi.Count > 0) return; // prima si chiede: la mappa non deve riempirsi di doppioni
         try
         {
             await Stato.AnonimizzaAsync();

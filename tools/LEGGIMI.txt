@@ -24,5 +24,7 @@ I TUOI DATI
 -----------
 I profili e i nomi assegnati stanno in %APPDATA%\Anonimizzatore (cifrati con il tuo utente di Windows), fuori dalla cartella dell'app.
 - Per AGGIORNARE: sostituisci la cartella dell'app con quella nuova. I profili restano.
-- I profili si aprono solo con lo stesso utente sullo stesso PC: su un PC nuovo bisogna ricrearli.
+- I profili si aprono solo con lo stesso utente sullo stesso PC: per portarli su un PC nuovo premi "Crea backup"
+  nella scheda Profili e, sul PC nuovo, "Importa backup". Il file contiene i nomi veri, cifrati con la password che scegli:
+  tienilo al sicuro e non perdere la password, perché non si può recuperare.
 - Il numero di versione si vede in basso nella barra a sinistra e in Impostazioni.

@@ -13,10 +13,12 @@ public sealed record OpzioniApp(string CartellaDati, string Versione, bool Antep
 public static class ServiziInterfaccia
 {
     /// <summary>Registra i servizi dell'interfaccia. L'host (app o anteprima) dice dove stanno i dati e come si cifrano.</summary>
-    public static IServiceCollection AddInterfaccia(this IServiceCollection servizi, OpzioniApp opzioni, IProtezioneDati protezione)
+    public static IServiceCollection AddInterfaccia(this IServiceCollection servizi, OpzioniApp opzioni, IProtezioneDati protezione,
+        ISceltaFile sceltaFile)
     {
         servizi.AddSingleton(opzioni);
         servizi.AddSingleton(protezione);
+        servizi.AddSingleton(sceltaFile);
         servizi.AddScoped<ModuloJs>();
         servizi.AddScoped<Tema>();
         servizi.AddScoped<Appunti>();

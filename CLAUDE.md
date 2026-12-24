@@ -279,8 +279,17 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
     (quelli di prima avevano una vulnerabilità nota).
   - **Limiti noti**: il percorso di un URL (`/nomecontenitore`) resta in chiaro (con avviso); le statistiche seguono la regola degli indici
     (in chiaro di default); un nome con apostrofo (`[L'Ordine]`) nel SQL dinamico torna con un solo apice.
-  - Chi aggiunge un prefisso di nome anonimo deve aggiornare: `FamigliaRuolo`, `ControlloAntiFuga.NomeAnonimo`, `DeAnonimizzatore.FormaToken`,
-    `TerminiNelleStringhe` (due volte), `GeneratoreLegenda`, `editor.js` (`nomeAnonimo`), `Profili.razor`.
+- **Dopo la revisione** (24/12/2026):
+  - i prefissi dei nomi anonimi vivono in un posto solo, `Mappa/NomiAnonimi` (ricavati da `FamigliaRuolo`): ripristino, anti-fuga, stringhe ed
+    editor li prendono da lì. Per un ruolo nuovo restano da scrivere `FamigliaRuolo`, la riga in `GeneratoreLegenda` e l'etichetta in
+    `Profili.razor`; `NomiAnonimiTest` fallisce se manca la legenda;
+  - script già anonimizzato incollato in Anonimizza: `NomiAnonimi.GiaPresenti` lo riconosce (un nome assegnato da questa mappa, oppure almeno tre
+    con la nostra forma) e l'app chiede conferma **prima** di toccare la mappa;
+  - test automatici su GitHub (`.github/workflows/test.yml`, Windows): compilazione e test a ogni pull request e a ogni modifica di `main`;
+  - **backup dei profili** (Mattia l'ha voluto **solo manuale**, con un pulsante): `Profili/BackupProfili` (un file `.anonbackup` con tutti i profili,
+    AES-256-GCM, chiave da password con PBKDF2, almeno 12 caratteri, password mai salvata). Pagina Profili: "Crea backup" e "Importa backup"; i profili
+    già presenti restano come sono, a meno di scegliere "Sostituisci". Le finestre di Windows per il file passano da `ISceltaFile` (`SceltaFile` nell'app,
+    `SceltaFileFinta` nell'anteprima, sempre lo stesso file temporaneo).
 
 ## Stato della fase 1 (10/11/2026)
 
@@ -389,7 +398,7 @@ dell'IA. Priorità: un risultato che l'IA capisca il meglio possibile. L'app è 
   "Ulteriori informazioni" → "Esegui comunque". Uno zip ricevuto via mail può richiedere "Sblocca" nelle proprietà.
 - **PC colleghi**: Windows 10/11 con diritti di amministratore. All'avvio l'app verifica WebView2 e, se manca, mostra
   un messaggio chiaro con le istruzioni.
-- Possibile aggiunta futura: backup dei profili esportabile con password (con un PC nuovo DPAPI non li recupera).
+- Backup dei profili con password, a mano, dalla pagina Profili (con un PC nuovo DPAPI non li recupera).
 
 ## Interfaccia: perché WPF + Blazor Hybrid
 

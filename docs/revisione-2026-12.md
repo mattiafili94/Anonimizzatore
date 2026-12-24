@@ -26,21 +26,24 @@ due casi voluti (vedi "Limiti"), e un nome che l'app non sa classificare produce
 | Errori imprevisti | l'app si chiudeva e si perdevano gli script negli editor | messaggio, l'app resta aperta |
 | Libreria con vulnerabilità nota | pacchetti Microsoft 10.0.14 | 10.0.16 |
 
+## Fatto subito dopo
+
+- Test automatici a ogni modifica (GitHub Actions, su Windows).
+- Un solo elenco dei prefissi dei nomi anonimi: prima era copiato in sette punti.
+- Conferma se lo script incollato è già anonimizzato.
+- Backup dei profili con password, con un pulsante nella pagina Profili (mai automatico).
+
 ## Che cosa manca
 
 1. **Prova con script reali (tappa 14).** È la cosa più importante: gli esempi inventati trovano solo i problemi a cui si pensa. Gli script vanno
    in `prove-locali/` sul PC di Mattia, mai nella repo.
 2. **Query di import dello schema su un SQL Server vero.** Finora si è controllato solo che sia T-SQL valido.
-3. **Backup dei profili.** I profili sono cifrati con la chiave dell'utente Windows (DPAPI): cambiando PC, o reinstallando Windows, i file non si
-   aprono più e le risposte dell'IA non si possono più ripristinare. Serve un'esportazione protetta da password.
-4. **Prova del pacchetto su un PC senza .NET e senza WebView2**, prima di darlo ai colleghi.
-5. **Test automatici a ogni modifica** (GitHub Actions): oggi i test partono solo a mano.
-6. **Test dei componenti dell'interfaccia** (bUnit), ultimo pezzo della tappa 2F.
+3. **Prova del pacchetto su un PC senza .NET e senza WebView2**, prima di darlo ai colleghi.
+4. **Test dei componenti dell'interfaccia** (bUnit), ultimo pezzo della tappa 2F.
 
 ## Che cosa si può migliorare
 
 - **Script negli editor persi alla chiusura.** Salvarli, cifrati come i profili, eviterebbe di rifare il lavoro.
-- **Incollare uno script già anonimizzato** gli dà nomi nuovi (`tbl_001` diventa `tbl_007`): meglio riconoscerlo e avvisare.
 - **Percorsi, file, IP ed email** si anonimizzano sempre: la scelta per profilo non c'è.
 - **Dati nelle stringhe** (codici fiscali, nomi di persona, importi): fuori dalla v1 per scelta. Alcuni si segnalano (email, CF, IBAN, carte), gli
   altri no.

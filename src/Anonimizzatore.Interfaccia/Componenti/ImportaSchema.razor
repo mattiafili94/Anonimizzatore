@@ -39,6 +39,10 @@
     <textarea id="@_idCampo" rows="5" spellcheck="false" wrap="off" placeholder="Tipo   Schema   Oggetto   Nome …" value="@_testo" @onchange="CambiaTesto"></textarea>
 </div>
 
+@if (_erroreAppunti is not null)
+{
+    <Segnalazione Tipo="TipoSegnalazione.Errore" Titolo="Appunti non disponibili">@_erroreAppunti</Segnalazione>
+}
 @if (_esito is { Riuscito: true } ok)
 {
     <Segnalazione Tipo="TipoSegnalazione.Successo" Titolo="Schema letto">@Riepilogo(ok.Schema!)</Segnalazione>
@@ -57,6 +61,9 @@ else if (_esito is { } ko)
     private string _testo = "";
     private RisultatoImportSchema? _esito;
 
+    // A parte: uno schema già letto resta valido anche se gli appunti non rispondono.
+    private string? _erroreAppunti;
+
     /// <summary>L'esito della lettura a ogni modifica del campo: <c>null</c> se è vuoto, altrimenti lo schema o l'errore.</summary>
     [Parameter] public EventCallback<RisultatoImportSchema?> EsitoChanged { get; set; }
 
@@ -67,7 +74,7 @@ else if (_esito is { } ko)
     private async Task CopiaQueryAsync()
     {
         if (await Appunti.CopiaAsync(ImportSchema.Query)) Notifiche.Mostra("Query copiata");
-        else _esito = new RisultatoImportSchema(null, [], "Il sistema non ha permesso di scrivere negli appunti: apri «Vedi la query» e copiala con Ctrl+C.");
+        else _erroreAppunti = "Il sistema non ha permesso di scrivere negli appunti: apri «Vedi la query» e copiala con Ctrl+C.";
     }
 
     private async Task IncollaAsync()
@@ -75,7 +82,7 @@ else if (_esito is { } ko)
         var testo = await Appunti.IncollaAsync();
         if (testo is null)
         {
-            _esito = new RisultatoImportSchema(null, [], "Non riesco a leggere gli appunti: incolla nel campo con Ctrl+V.");
+            _erroreAppunti = "Non riesco a leggere gli appunti: incolla nel campo con Ctrl+V.";
             return;
         }
         await Analizza(testo);
@@ -86,6 +93,7 @@ else if (_esito is { } ko)
     private async Task Analizza(string testo)
     {
         _testo = testo;
+        _erroreAppunti = null;
         if (string.IsNullOrWhiteSpace(testo))
         {
             _esito = null;

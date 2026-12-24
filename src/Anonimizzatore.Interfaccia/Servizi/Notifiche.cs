@@ -8,7 +8,9 @@ public sealed record Notifica(Guid Id, string Testo);
 /// </summary>
 public sealed class Notifiche
 {
-    private readonly List<Notifica> _elenco = [];
+    // Sempre una lista nuova: il timer che toglie una notifica gira su un altro thread mentre la pagina può disegnare questa.
+    private readonly Lock _blocco = new();
+    private IReadOnlyList<Notifica> _elenco = [];
 
     public IReadOnlyList<Notifica> Elenco => _elenco;
 
@@ -17,11 +19,11 @@ public sealed class Notifiche
     public void Mostra(string testo, TimeSpan? durata = null)
     {
         var notifica = new Notifica(Guid.NewGuid(), testo);
-        _elenco.Add(notifica);
+        lock (_blocco) _elenco = [.. _elenco, notifica];
         Cambiato?.Invoke();
         _ = Task.Delay(durata ?? TimeSpan.FromSeconds(3)).ContinueWith(_ =>
         {
-            _elenco.Remove(notifica);
+            lock (_blocco) _elenco = [.. _elenco.Where(n => n.Id != notifica.Id)];
             Cambiato?.Invoke();
         });
     }

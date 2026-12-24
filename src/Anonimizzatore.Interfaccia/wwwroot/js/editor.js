@@ -10,7 +10,8 @@ let prossimoId = 1;
 // ---------------------------------------------------------------------------------------------------------------
 // Caricamento
 
-function caricaMonaco() {
+/** prefissi: "srv|db|tbl|..." (NomiAnonimi.Prefissi del motore): l'elenco vive lì, non qui. */
+function caricaMonaco(prefissi) {
   if (promessaMonaco) return promessaMonaco;
 
   promessaMonaco = new Promise((risolvi, rifiuta) => {
@@ -32,7 +33,7 @@ function caricaMonaco() {
       };
       window.require.config({ paths: { vs: radice }, 'vs/nls': { availableLanguages: { '*': 'it' } } });
       window.require(['vs/editor/editor.main'], () => {
-        registraTsql(window.monaco);
+        registraTsql(window.monaco, prefissi);
         applicaTema();
         risolvi(window.monaco);
       }, rifiuta);
@@ -67,11 +68,11 @@ const TIPI = (
   'sysname rowversion timestamp hierarchyid geography geometry json'
 ).split(' ');
 
-function registraTsql(monaco) {
+function registraTsql(monaco, prefissi) {
   if (monaco.languages.getLanguages().some((l) => l.id === 'tsql')) return;
   monaco.languages.register({ id: 'tsql', extensions: ['.sql'], aliases: ['T-SQL', 'tsql'] });
 
-  const nomeAnonimo = /\b(?:srv|db|sch|dom|ag|obj|txt|tbl|vw|usp|fn|trg|usr|rol|job|ix|pk|fk|df|ck|uq|al|dir|file|ip)_\d+\b/;
+  const nomeAnonimo = new RegExp(`\\b(?:${prefissi})_\\d+\\b`);
   const colonnaAnonima = /\bcol_[a-z][a-z0-9]*(?:_\d+)?_\d{3,}\b/;
   const variabileAnonima = /@[vp]_[a-z][a-z0-9]*(?:_\d+)?_\d{3,}\b/;
   const temporanea = /##?tmp_\d+\b/;
@@ -220,8 +221,8 @@ const OPZIONI_COMUNI = {
 };
 
 /** Crea un editor di T-SQL dentro l'elemento. Restituisce l'id da usare nelle altre funzioni. */
-export async function creaEditor(elemento, valore, soloLettura, riferimento, etichetta) {
-  const monaco = await caricaMonaco();
+export async function creaEditor(elemento, valore, soloLettura, riferimento, etichetta, prefissi) {
+  const monaco = await caricaMonaco(prefissi);
   const id = prossimoId++;
 
   const ed = monaco.editor.create(elemento, {
@@ -265,8 +266,8 @@ export function mettiAFuoco(id) {
 // ---------------------------------------------------------------------------------------------------------------
 // Confronto affiancato
 
-export async function creaConfronto(elemento, originale, modificato, etichettaOriginale, etichettaModificato) {
-  const monaco = await caricaMonaco();
+export async function creaConfronto(elemento, originale, modificato, etichettaOriginale, etichettaModificato, prefissi) {
+  const monaco = await caricaMonaco(prefissi);
   const id = prossimoId++;
 
   const diff = monaco.editor.createDiffEditor(elemento, {

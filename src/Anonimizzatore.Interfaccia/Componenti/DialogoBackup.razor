@@ -1,0 +1,131 @@
+@using Anonimizzatore.Motore.Profili
+@inject StatoApp Stato
+@inject ISceltaFile SceltaFile
+@inject Notifiche Notifiche
+
+@* Crea un backup di tutti i profili, o ne importa uno. Parte solo quando l'utente preme il pulsante: niente di automatico. *@
+<Dialogo Titolo="@(Importa ? "Importa un backup" : "Crea un backup dei profili")" AlChiudere="Chiudi">
+<ChildContent>
+    <div class="elenco-avvisi">
+        @if (Importa)
+        {
+            <p>Scrivi la password scelta quando hai creato il backup, poi scegli il file.</p>
+        }
+        else
+        {
+            <p>
+                Salva tutti i profili (@Stato.Profili.Count) in un solo file, da riaprire su un altro PC. Il file contiene i nomi veri dei clienti,
+                cifrati con la password che scegli: tienilo in un posto sicuro.
+            </p>
+            @if (Stato.ProfiliIllegibili.Count > 0)
+            {
+                <Segnalazione Tipo="TipoSegnalazione.Attenzione" Titolo="Non ci saranno tutti">
+                    I profili che non si possono leggere su questo PC restano fuori dal backup.
+                </Segnalazione>
+            }
+        }
+        <div class="campo">
+            <label for="password-backup">Password</label>
+            <input id="password-backup" type="password" autocomplete="off" @bind="_password" @bind:event="oninput" disabled="@_occupato"
+                   aria-describedby="aiuto-password" />
+            @if (!Importa)
+            {
+                <span class="campo-aiuto" id="aiuto-password">
+                    Almeno @BackupProfili.LunghezzaMinimaPassword caratteri. Se la dimentichi, il backup non si può più aprire: nessuno può recuperarla.
+                </span>
+            }
+        </div>
+        @if (Importa)
+        {
+            <label class="scelta">
+                <input type="checkbox" @bind="_sostituisci" disabled="@_occupato" />
+                <span>
+                    Sostituisci i profili che ci sono già
+                    <span class="campo-aiuto">Se non lo scegli, i profili già presenti restano come sono e si aggiungono solo quelli che mancano.</span>
+                </span>
+            </label>
+        }
+        else
+        {
+            <div class="campo">
+                <label for="password-ripetuta">Ripeti la password</label>
+                <input id="password-ripetuta" type="password" autocomplete="off" @bind="_ripetuta" @bind:event="oninput" disabled="@_occupato" />
+            </div>
+        }
+        @if (_errore is not null)
+        {
+            <Segnalazione Tipo="TipoSegnalazione.Errore" Titolo="@(Importa ? "Backup non importato" : "Backup non creato")">@_errore</Segnalazione>
+        }
+    </div>
+</ChildContent>
+    <Azioni>
+        <button type="button" class="pulsante pulsante-secondario" @onclick="Chiudi" disabled="@_occupato">Annulla</button>
+        <button type="button" class="pulsante pulsante-primario" @onclick="ProcediAsync" disabled="@_occupato">
+            @(_occupato ? "Un momento…" : Importa ? "Scegli il file e importa" : "Scegli dove salvarlo")
+        </button>
+    </Azioni>
+</Dialogo>
+
+@code {
+    private string _password = "";
+    private string _ripetuta = "";
+    private bool _sostituisci;
+    private bool _occupato;
+    private string? _errore;
+
+    /// <summary>Vero per importare un backup, falso per crearlo.</summary>
+    [Parameter] public bool Importa { get; set; }
+
+    [Parameter] public EventCallback AlChiudere { get; set; }
+
+    private Task Chiudi() => _occupato ? Task.CompletedTask : AlChiudere.InvokeAsync();
+
+    private string? ErrorePassword()
+    {
+        if (Importa) return _password.Length == 0 ? "Scrivi la password del backup." : null;
+        if (_password.Length < BackupProfili.LunghezzaMinimaPassword)
+            return $"La password deve avere almeno {BackupProfili.LunghezzaMinimaPassword} caratteri.";
+        return _password == _ripetuta ? null : "Le due password non sono uguali.";
+    }
+
+    private async Task ProcediAsync()
+    {
+        _errore = ErrorePassword();
+        if (_errore is not null) return;
+
+        _occupato = true;
+        string? fatto = null;
+        try
+        {
+            fatto = Importa ? await ImportaAsync() : await CreaAsync();
+        }
+        catch (Exception e) when (e is BackupNonLeggibileException or IOException or UnauthorizedAccessException)
+        {
+            _errore = e.Message;
+        }
+        finally
+        {
+            _occupato = false;
+        }
+        if (fatto is null) return; // annullato o non riuscito: la finestra resta aperta
+        Notifiche.Mostra(fatto);
+        await AlChiudere.InvokeAsync();
+    }
+
+    private async Task<string?> CreaAsync()
+    {
+        var nome = $"Backup Anonimizzatore {DateTime.Now:yyyy-MM-dd}{BackupProfili.Estensione}";
+        var percorso = await SceltaFile.DoveSalvareAsync(nome, BackupProfili.Estensione, "Backup dell'Anonimizzatore");
+        if (percorso is null) return null;
+        await Stato.CreaBackupAsync(percorso, _password);
+        return "Backup creato";
+    }
+
+    private async Task<string?> ImportaAsync()
+    {
+        var percorso = await SceltaFile.QualeAprireAsync(BackupProfili.Estensione, "Backup dell'Anonimizzatore");
+        if (percorso is null) return null;
+        var esito = await Stato.ImportaBackupAsync(percorso, _password, _sostituisci);
+        return $"Backup importato: {esito.Aggiunti} aggiunti, {esito.Sostituiti} sostituiti, {esito.Lasciati} lasciati com'erano";
+    }
+}

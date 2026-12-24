@@ -65,7 +65,7 @@ internal sealed partial class TerminiNelleStringhe
         // 4. parola per parola: un nome in mappa dentro un nome composto, oppure una parola della blacklist
         var sb = new StringBuilder(testo.Length);
         var ultimo = 0;
-        foreach (Match m in ParolaOAnonimo().Matches(testo))
+        foreach (Match m in ParolaOAnonimo.Matches(testo))
         {
             if (!m.Groups["parola"].Success) continue;
             var parola = m.Value;
@@ -83,21 +83,14 @@ internal sealed partial class TerminiNelleStringhe
         return ultimo == 0 ? testo : sb.Append(testo, ultimo, testo.Length - ultimo).ToString();
     }
 
-    private static bool EAnonimo(string nome) => NomeAnonimoIntero().IsMatch(nome);
+    private static bool EAnonimo(string nome) => NomiAnonimi.E(nome);
 
     // ZETA\mario.rossi (non \\server\condivisione, non una cartella dopo un'altra: niente barra o lettera prima del dominio)
     [GeneratedRegex(@"(?<![\p{L}\p{N}_\\\-])(?<d>[\p{L}\p{N}_\-]+)\\(?<u>[\p{L}\p{N}_.\-]+)")]
     private static partial Regex DominioUtente();
 
     // Un nome già anonimo (da non toccare) oppure una parola (lettere e cifre: l'underscore separa).
-    [GeneratedRegex(
-        @"(?<anonimo>(?<![\p{L}\p{N}@#])(?:(?:srv|db|sch|dom|ag|obj|txt|tbl|vw|usp|fn|trg|job|usr|rol|ix|pk|fk|df|ck|uq|al|dir|file|ip)_\d+" +
-        @"|mail_\d+@example\.invalid|col_[a-z][a-z0-9]*(?:_\d+)?_\d+)(?![\p{L}\p{N}]))|(?<parola>(?<![\p{L}\p{N}@#$])[\p{L}\p{N}]+)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex ParolaOAnonimo();
-
-    [GeneratedRegex(
-        @"^(?:(?:srv|db|sch|dom|ag|obj|txt|usr|rol|tbl|vw|usp|fn|trg|job|ix|pk|fk|df|ck|uq|al|dir|file|ip)_\d+|mail_\d+@example\.invalid)$",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex NomeAnonimoIntero();
+    private static readonly Regex ParolaOAnonimo = new(
+        @"(?<anonimo>(?<![\p{L}\p{N}@#])" + NomiAnonimi.Forma + @"(?![\p{L}\p{N}]))|(?<parola>(?<![\p{L}\p{N}@#$])[\p{L}\p{N}]+)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 }

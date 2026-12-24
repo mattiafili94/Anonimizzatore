@@ -20,6 +20,9 @@ public sealed record SessioneAnonimizzazione(
 /// <summary>Il risultato dell'ultimo "Ripristina".</summary>
 public sealed record SessioneRipristino(string Risposta, RisultatoDeAnonimizzazione Risultato, Guid ProfiloId);
 
+/// <summary>Che cosa ha fatto l'importazione di un backup.</summary>
+public sealed record EsitoImportBackup(int Aggiunti, int Sostituiti, int Lasciati);
+
 /// <summary>
 /// Lo stato dell'app: i profili (con le loro mappe), quello in uso e il lavoro in corso nelle due schermate, che resta anche
 /// se si cambia pagina. Chiama il motore; non contiene regole di anonimizzazione.
@@ -197,6 +200,87 @@ public sealed class StatoApp(OpzioniApp opzioni, IProtezioneDati protezione)
         Cambiato?.Invoke();
     }
 
+    // --- backup ---
+
+    /// <summary>Scrive tutti i profili in un file protetto da password.</summary>
+    public async Task CreaBackupAsync(string percorso, string password)
+    {
+        await _una.WaitAsync(); // mai mentre un'anonimizzazione sta cambiando una mappa
+        try
+        {
+            await Task.Run(() =>
+            {
+                // Prima un file temporaneo: se qualcosa va storto un backup precedente con lo stesso nome resta integro.
+                var temporaneo = percorso + ".tmp";
+                File.WriteAllBytes(temporaneo, BackupProfili.Crea(_profili, password));
+                File.Move(temporaneo, percorso, overwrite: true);
+            });
+        }
+        finally
+        {
+            _una.Release();
+        }
+    }
+
+    /// <summary>
+    /// Riporta i profili di un backup. Quelli già presenti restano come sono, a meno di <paramref name="sostituisci"/>. Se il file non
+    /// si apre non cambia niente.
+    /// </summary>
+    /// <exception cref="BackupNonLeggibileException">Password sbagliata, o file che non è un backup.</exception>
+    public async Task<EsitoImportBackup> ImportaBackupAsync(string percorso, string password, bool sostituisci)
+    {
+        int aggiunti = 0, sostituiti = 0, lasciati = 0;
+        await _una.WaitAsync();
+        try
+        {
+            var letti = await Task.Run(() => BackupProfili.Leggi(File.ReadAllBytes(percorso), password));
+            foreach (var profilo in letti)
+            {
+                var id = profilo.Profilo.Id;
+                var presente = _profili.Any(p => p.Profilo.Id == id);
+                if (presente && !sostituisci)
+                {
+                    lasciati++;
+                    continue;
+                }
+
+                profilo.Profilo.Nome = NomeLibero(profilo.Profilo.Nome, id);
+                await Task.Run(() => _archivio.Salva(profilo));
+                _profili = [.. _profili.Where(p => p.Profilo.Id != id).Append(profilo).OrderBy(p => p.Profilo.Nome, NomeSql.Confronto)];
+                if (presente) sostituiti++;
+                else aggiunti++;
+
+                // Il lavoro mostrato era fatto con la mappa di prima.
+                _ultimoTesto.Remove(id);
+                if (Anonimizzato?.ProfiloId == id) Anonimizzato = null;
+                if (Ripristinato?.ProfiloId == id) Ripristinato = null;
+            }
+
+            // Un file che qui non si apriva (copiato dal vecchio PC) può essere appena stato riscritto dal backup.
+            ProfiliIllegibili = (await Task.Run(_archivio.CaricaTuttiTollerante)).Errori;
+            if (Corrente is null)
+            {
+                _correnteId = _profili.FirstOrDefault()?.Profilo.Id;
+                await Task.Run(() => ScriviProfiloCorrente(_correnteId));
+            }
+        }
+        finally
+        {
+            _una.Release();
+            Cambiato?.Invoke();
+        }
+        return new EsitoImportBackup(aggiunti, sostituiti, lasciati);
+    }
+
+    /// <summary>Il nome, o "nome (backup)", "nome (backup 2)"... se un altro profilo lo usa già.</summary>
+    private string NomeLibero(string nome, Guid id)
+    {
+        var libero = nome;
+        for (var n = 1; ErroreNomeProfilo(libero, id) is not null; n++)
+            libero = $"{nome} ({(n == 1 ? "backup" : $"backup {n}")})";
+        return libero;
+    }
+
     // --- Anonimizza ---
 
     public void AggiungiScript()
@@ -211,6 +295,12 @@ public sealed class StatoApp(OpzioniApp opzioni, IProtezioneDati protezione)
         else Script.RemoveAt(indice);
         Cambiato?.Invoke();
     }
+
+    /// <summary>I nomi anonimi trovati negli script, se sembrano già anonimizzati (vedi <see cref="NomiAnonimi.GiaPresenti"/>).</summary>
+    public IReadOnlyList<string> NomiGiaAnonimi() =>
+        Corrente is { } corrente
+            ? [.. ScriptDaAnonimizzare.SelectMany(s => NomiAnonimi.GiaPresenti(s, corrente.Mappa)).Distinct(NomeSql.Confronto)]
+            : [];
 
     /// <summary>Anonimizza gli script non vuoti con il profilo in uso, controlla il risultato e salva la mappa aggiornata.</summary>
     public async Task AnonimizzaAsync()

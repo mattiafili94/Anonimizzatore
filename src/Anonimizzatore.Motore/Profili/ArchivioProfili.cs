@@ -21,12 +21,22 @@ public sealed class ArchivioProfili(string cartella, IProtezioneDati protezione)
     public const string Estensione = ".anonprofile";
     private const int VersioneFormato = 1;
 
-    private static readonly JsonSerializerOptions OpzioniJson = new()
+    internal static readonly JsonSerializerOptions OpzioniJson = new()
     {
         Converters = { new JsonStringEnumConverter() },
     };
 
-    private sealed record FileProfilo(int Versione, Profilo Profilo, DatiMappa Mappa, SchemaDatabase? Schema = null);
+    /// <summary>Un profilo come si scrive su disco e nei backup (<see cref="BackupProfili"/>).</summary>
+    internal sealed record FileProfilo(int Versione, Profilo Profilo, DatiMappa Mappa, SchemaDatabase? Schema = null);
+
+    internal static FileProfilo InFile(ProfiloSalvato p) => new(VersioneFormato, p.Profilo, p.Mappa.Esporta(), p.Schema);
+
+    internal static ProfiloSalvato DaFile(FileProfilo file)
+    {
+        if (file.Versione != VersioneFormato)
+            throw new InvalidDataException($"Versione del file non supportata: {file.Versione}.");
+        return new ProfiloSalvato(file.Profilo, MappaCliente.Da(file.Mappa)) { Schema = file.Schema };
+    }
 
     public void Salva(ProfiloSalvato profilo) => Salva(profilo.Profilo, profilo.Mappa, profilo.Schema);
 
@@ -34,7 +44,7 @@ public sealed class ArchivioProfili(string cartella, IProtezioneDati protezione)
     {
         Directory.CreateDirectory(cartella);
         var json = JsonSerializer.SerializeToUtf8Bytes(
-            new FileProfilo(VersioneFormato, profilo, mappa.Esporta(), schema), OpzioniJson);
+            InFile(new ProfiloSalvato(profilo, mappa) { Schema = schema }), OpzioniJson);
         var cifrato = protezione.Proteggi(json);
 
         // Scrittura sicura: prima un file temporaneo, poi lo scambio. Se qualcosa va storto il vecchio file resta integro.
@@ -47,11 +57,8 @@ public sealed class ArchivioProfili(string cartella, IProtezioneDati protezione)
     public ProfiloSalvato Carica(Guid id)
     {
         var json = protezione.Sblocca(File.ReadAllBytes(Percorso(id)));
-        var file = JsonSerializer.Deserialize<FileProfilo>(json, OpzioniJson)
-                   ?? throw new InvalidDataException("File del profilo vuoto o non valido.");
-        if (file.Versione != VersioneFormato)
-            throw new InvalidDataException($"Versione del file non supportata: {file.Versione}.");
-        return new ProfiloSalvato(file.Profilo, MappaCliente.Da(file.Mappa)) { Schema = file.Schema };
+        return DaFile(JsonSerializer.Deserialize<FileProfilo>(json, OpzioniJson)
+                      ?? throw new InvalidDataException("File del profilo vuoto o non valido."));
     }
 
     /// <summary>Tutti i profili presenti nella cartella.</summary>

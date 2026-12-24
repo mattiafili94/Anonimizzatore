@@ -45,7 +45,8 @@
         {
             _modulo = await Js.InvokeAsync<IJSObjectReference>("import", "./_content/Anonimizzatore.Interfaccia/js/editor.js");
             _riferimento = DotNetObjectReference.Create(this);
-            _id = await _modulo.InvokeAsync<int>("creaEditor", _elemento, Valore ?? "", SoloLettura, _riferimento, Etichetta);
+            _id = await _modulo.InvokeAsync<int>("creaEditor", _elemento, Valore ?? "", SoloLettura, _riferimento, Etichetta,
+                Motore.Mappa.NomiAnonimi.Prefissi);
             if (_eliminato) await Libera();
             return;
         }
