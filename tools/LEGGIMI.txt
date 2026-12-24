@@ -12,8 +12,21 @@ COME SI USA
    La prima volta Windows può mostrare "Windows ha protetto il PC": clic su "Ulteriori informazioni" e poi su "Esegui comunque".
    (L'app non è firmata digitalmente: è normale.)
 3. Crea un profilo per ogni cliente (scheda Profili). Facoltativo: importa lo schema del database seguendo i due passi nella finestra.
-4. Scheda Anonimizza: incolla gli script o i piani di esecuzione (oppure "Apri file", o "Da SQL Server" per Query Store, Extended Events e deadlock), premi Anonimizza (o Ctrl+Invio), poi "Copia testo per l'IA" e incollalo nell'IA.
+4. Scheda Anonimizza: incolla gli script (oppure "Apri file"), premi Anonimizza (o Ctrl+Invio), poi "Copia testo per l'IA" e incollalo nell'IA.
 5. Scheda Ripristina: incolla la risposta dell'IA e premi Ripristina nomi (o Ctrl+Invio).
+
+ANALIZZARE LE PRESTAZIONI E I BLOCCHI
+-------------------------------------
+L'app non si collega mai al server: ti dà una query da eseguire in SSMS, e tu incolli il risultato.
+- Piano di esecuzione: in SSMS clic destro sul piano > "Save Execution Plan As...", poi "Apri file" nell'app (file .sqlplan).
+- Query Store, Extended Events e deadlock: nella scheda Anonimizza premi "Da SQL Server", scegli che cosa ti serve, copia la query,
+  eseguila in SSMS, apri la cella del risultato, copia tutto e incolla. Le query leggono soltanto. Serve SQL Server 2019 o successivo.
+- Permessi: Query Store chiede VIEW DATABASE STATE nel database; Extended Events e deadlock chiedono VIEW SERVER STATE.
+- Se l'app dice che il risultato è tagliato: in SSMS, Tools > Options > Query Results > SQL Server > Results to Grid, metti
+  "Unlimited" per "XML data", apri una nuova finestra di query e riprova.
+- Se l'app dice che il testo è troppo lungo per l'IA: abbassa @Quante o @Quanti nelle prime righe della query.
+- I valori di testo (nomi di persone, città...) diventano val_001 e restano nel profilo, cifrati. Numeri e date restano quelli veri.
+  Per toglierli dal profilo: scheda Profili > "Cancella valori". Dopo, le risposte già ricevute con quei val_ non si ripristinano più.
 
 REQUISITI
 ---------
