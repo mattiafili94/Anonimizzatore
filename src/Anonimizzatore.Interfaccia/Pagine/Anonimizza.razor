@@ -1,5 +1,6 @@
 @page "/"
 @using Anonimizzatore.Motore.Controllo
+@using Anonimizzatore.Motore.Documenti
 @inherits PaginaConStato
 
 <PageTitle>Anonimizza · Anonimizzatore T-SQL</PageTitle>
@@ -8,7 +9,7 @@
     <header class="intestazione">
         <div class="intestazione-testo">
             <h1 class="type-page-title">Anonimizza</h1>
-            <p class="testo-secondario">Incolla uno o più script T-SQL: i nomi vengono sostituiti, il resto resta com'è.</p>
+            <p class="testo-secondario">Incolla script T-SQL o piani di esecuzione: nomi e valori del cliente vengono sostituiti, il resto resta com'è.</p>
         </div>
         @if (Stato.Profili.Count > 0)
         {
@@ -59,8 +60,13 @@
                 var indice = i;
                 <div class="script-blocco" @key="indice">
                     <div class="script-testata">
-                        <h2 class="type-label">Script @(indice + 1)</h2>
+                        <h2 class="type-label">Script @(indice + 1)@Tipo(Riconoscitore.Riconosci(Stato.Script[indice]))</h2>
                         <div class="intestazione-azioni">
+                            <label class="pulsante pulsante-testo pulsante-compatto pulsante-file">
+                                <Icona Nome="file-text" Dimensione="16" />Apri file
+                                <InputFile class="visually-hidden" accept="@LettoreFile.Estensioni" OnChange="e => ApriFileAsync(indice, e)" @key="_scelteFile"
+                                           aria-label="@($"Apri un file nello script {indice + 1}")" />
+                            </label>
                             <button type="button" class="pulsante pulsante-testo pulsante-compatto" @onclick="() => IncollaAsync(indice)">
                                 <Icona Nome="clipboard-paste" Dimensione="16" />Incolla dagli appunti
                             </button>
@@ -74,7 +80,7 @@
                         </div>
                     </div>
                     <EditorSql Etichetta="@($"Script {indice + 1}")" Altezza="@(Stato.Script.Count > 1 ? "14rem" : "18rem")"
-                               Segnaposto="Incolla qui lo script T-SQL…"
+                               Segnaposto="Incolla qui uno script T-SQL o un piano di esecuzione (XML)…"
                                Valore="@Stato.Script[indice]" ValoreChanged="v => CambiaScript(indice, v)" AlInvio="AnonimizzaSeSiPuoAsync" />
                 </div>
             }
@@ -87,7 +93,7 @@
 
         @if (_errore is not null)
         {
-            <Segnalazione Tipo="TipoSegnalazione.Errore" Titolo="Non sono riuscito ad anonimizzare">@_errore</Segnalazione>
+            <Segnalazione Tipo="TipoSegnalazione.Errore" Titolo="@_titoloErrore">@_errore</Segnalazione>
         }
 
         @if (Stato.Anonimizzato is { } a)
@@ -127,11 +133,13 @@
                         var s = a.Risultato.Script[k];
                         var originale = a.ScriptOriginali[k];
                         <div class="script-blocco" @key="k">
-                            <h2 class="type-label">Script @(k + 1)</h2>
+                            <h2 class="type-label">Script @(k + 1)@Tipo(s.Tipo)</h2>
                             @if (s.Testo is null)
                             {
                                 <Segnalazione Tipo="TipoSegnalazione.Errore" Titolo="Script lasciato fuori">
-                                    Non si riesce a leggere nemmeno in parte, quindi non lo anonimizzo e non lo metto nel testo per l'IA.
+                                    @(s.Tipo == TipoDocumento.Sql || s.Avvisi.Count == 0
+                                        ? "Non si riesce a leggere nemmeno in parte, quindi non lo anonimizzo e non lo metto nel testo per l'IA."
+                                        : s.Avvisi[0].Messaggio)
                                 </Segnalazione>
                             }
                             else
@@ -203,6 +211,8 @@
     private bool _dialogoFughe;
     private IReadOnlyList<string> _giaAnonimi = [];
     private string? _errore;
+    private string _titoloErrore = "";
+    private int _scelteFile; // cambia a ogni scelta: così si può riaprire lo stesso file
     private string? _erroreCopia;
 
     private bool PuoAnonimizzare => Stato.Corrente is not null && Stato.ScriptDaAnonimizzare.Count > 0 && !Stato.Occupato;
@@ -230,12 +240,48 @@
         var testo = await Appunti.IncollaAsync();
         if (testo is null)
         {
+            _titoloErrore = "Non sono riuscito a incollare";
             _errore = "Non riesco a leggere gli appunti: incolla direttamente nell'editor con Ctrl+V.";
             return;
         }
         _errore = null;
         Stato.Script[indice] = testo;
     }
+
+    private async Task ApriFileAsync(int indice, InputFileChangeEventArgs e)
+    {
+        _errore = null;
+        _titoloErrore = "Non sono riuscito ad aprire il file";
+        try
+        {
+            if (e.File.Size > LettoreFile.DimensioneMassima)
+            {
+                _errore = $"Il file è troppo grande: al massimo {LettoreFile.DimensioneMassima / (1024 * 1024)} MB.";
+                return;
+            }
+            using var memoria = new MemoryStream();
+            await using (var flusso = e.File.OpenReadStream(LettoreFile.DimensioneMassima)) await flusso.CopyToAsync(memoria);
+            if (LettoreFile.Decodifica(memoria.ToArray()) is not { } testo) _errore = "Non è un file di testo.";
+            else if (indice < Stato.Script.Count) Stato.Script[indice] = testo;
+        }
+        catch (Exception ex) when (ex is IOException or JSException or UnauthorizedAccessException)
+        {
+            _errore = "Il file non si legge: controlla che non sia aperto in un altro programma.";
+        }
+        finally
+        {
+            _scelteFile++;
+        }
+    }
+
+    private static string Tipo(TipoDocumento tipo) => tipo switch
+    {
+        TipoDocumento.PianoEsecuzione => " · piano di esecuzione",
+        TipoDocumento.Deadlock => " · deadlock",
+        TipoDocumento.ExtendedEvents => " · Extended Events",
+        TipoDocumento.XmlSconosciuto => " · XML",
+        _ => "",
+    };
 
     private async Task AnonimizzaSeSiPuoAsync()
     {
@@ -256,6 +302,7 @@
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
+            _titoloErrore = "Non sono riuscito ad anonimizzare";
             _errore = "Si è verificato un errore imprevisto: " + e.Message;
         }
     }

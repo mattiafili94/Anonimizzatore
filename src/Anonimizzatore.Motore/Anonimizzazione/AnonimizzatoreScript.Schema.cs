@@ -13,7 +13,7 @@ public static partial class AnonimizzatoreScript
     /// <c>CREATE</c>), i tipi delle colonne (<c>col_vc50_001</c> invece di <c>col_x_001</c>) e i nomi veri, che i nomi
     /// generati non devono mai copiare. Un <c>CREATE</c> nello script ha comunque la precedenza.
     /// </summary>
-    private static void SeminaSchema(SchemaDatabase schema, Conoscenza conoscenza, MappaCliente mappa)
+    internal static void SeminaSchema(SchemaDatabase schema, Conoscenza conoscenza, MappaCliente mappa)
     {
         var nomi = new List<string>();
         foreach (var tabella in schema.Tabelle)

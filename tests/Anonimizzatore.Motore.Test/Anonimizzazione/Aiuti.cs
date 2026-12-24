@@ -27,6 +27,10 @@ internal static class Aiuti
     public static string RipristinaPerProva(string testo, MappaCliente mappa) =>
         new DeAnonimizzatore(mappa).DeAnonimizza(testo).Testo;
 
+    /// <summary>Il nome anonimo già assegnato, o null: a differenza di <c>Ottieni</c> non ne crea uno.</summary>
+    public static string? Trova(this MappaCliente mappa, Ruolo ruolo, string originale) =>
+        mappa.Voci.FirstOrDefault(v => v.Ruolo == ruolo && v.Originale == originale)?.Anonimo;
+
     /// <summary>Gli identificatori (senza parentesi) che compaiono nel testo, come li vede ScriptDom.</summary>
     public static HashSet<string> Identificatori(string sql)
     {

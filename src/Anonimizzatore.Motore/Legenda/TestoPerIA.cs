@@ -1,5 +1,6 @@
 using System.Text;
 using Anonimizzatore.Motore.Anonimizzazione;
+using Anonimizzatore.Motore.Documenti;
 using Anonimizzatore.Motore.Mappa;
 using Anonimizzatore.Motore.Profili;
 using Anonimizzatore.Motore.SchemaDb;
@@ -34,7 +35,10 @@ public static class TestoPerIA
         foreach (var (script, indice) in inclusi)
         {
             if (corpo.Length > 0) corpo.AppendLine().AppendLine();
-            if (risultato.Script.Count > 1) corpo.AppendLine($"-- Script {indice + 1}");
+            if (script.Tipo == TipoDocumento.PianoEsecuzione)
+                corpo.AppendLine((risultato.Script.Count > 1 ? $"-- Script {indice + 1}: piano" : "-- Piano") +
+                                 " di esecuzione di SQL Server (showplan XML). Operatori, costi, righe e tempi sono quelli veri.");
+            else if (risultato.Script.Count > 1) corpo.AppendLine($"-- Script {indice + 1}");
             corpo.Append(script.Testo!.TrimEnd('\r', '\n'));
         }
 

@@ -354,4 +354,35 @@ public sealed class StatoAppTest : IDisposable
         await Assert.ThrowsAsync<BackupNonLeggibileException>(() => stato.ImportaBackupAsync(file, "altra password", sostituisci: true));
         Assert.Empty(stato.Profili);
     }
+
+    private const string Piano = "<ShowPlanXML xmlns=\"http://schemas.microsoft.com/sqlserver/2004/07/showplan\" Version=\"1.5\" Build=\"15.0.1\"><BatchSequence>" +
+        "<Batch><Statements><StmtSimple StatementText=\"SELECT 1 FROM dbo.Ordini WHERE Citta = N'Borgo Finto'\" /></Statements></Batch></BatchSequence></ShowPlanXML>";
+
+    [Fact]
+    public async Task Un_piano_si_anonimizza_e_i_suoi_valori_restano_nel_profilo_finche_non_si_cancellano()
+    {
+        var stato = Nuovo();
+        await stato.CaricaAsync();
+        await stato.CreaProfiloAsync("Alfa");
+        stato.Script[0] = Piano;
+        await stato.AnonimizzaAsync();
+
+        Assert.False(stato.Anonimizzato!.Controllo.RichiedeConferma);
+        Assert.DoesNotContain("Borgo Finto", stato.Anonimizzato.Testo.Testo);
+
+        var riavviato = Nuovo();
+        await riavviato.CaricaAsync();
+        Assert.Equal(1, riavviato.Corrente!.Mappa.NumeroValori);
+        riavviato.RispostaIa = "WHERE Citta = N'val_001' su tbl_001";
+        await riavviato.RipristinaAsync();
+        Assert.Equal("WHERE Citta = N'Borgo Finto' su Ordini", riavviato.Ripristinato!.Risultato.Testo);
+
+        await riavviato.CancellaValoriAsync(riavviato.Corrente.Profilo.Id);
+        Assert.Null(riavviato.Ripristinato);
+
+        var ancora = Nuovo();
+        await ancora.CaricaAsync();
+        Assert.Equal(0, ancora.Corrente!.Mappa.NumeroValori);
+        Assert.Contains(ancora.Corrente.Mappa.Voci, v => v.Originale == "Ordini");
+    }
 }

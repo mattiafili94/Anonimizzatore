@@ -25,6 +25,7 @@ public sealed record DatiMappa(
 public sealed partial class MappaCliente
 {
     private readonly Dictionary<string, VoceMappa> _perOriginale = new(NomeSql.Confronto); // "famiglia|nome"
+    private readonly Dictionary<string, VoceMappa> _perValore = new(StringComparer.Ordinal);      // i valori: tali e quali
     private readonly Dictionary<string, VoceMappa> _perAnonimo = new(NomeSql.Confronto);
     private readonly Dictionary<string, VoceMappa> _perNumero = new(NomeSql.Confronto);   // "famiglia|numero"
     private readonly Dictionary<string, int> _contatori = new(NomeSql.Confronto);
@@ -56,11 +57,11 @@ public sealed partial class MappaCliente
     /// <param name="tipoSql">Tipo SQL (per colonne e variabili), es. <c>varchar(50)</c>. Conta solo la prima volta.</param>
     public string Ottieni(Ruolo ruolo, string nomeOriginale, string? tipoSql = null)
     {
-        var nome = NomeSql.Normalizza(nomeOriginale);
+        var nome = ruolo == Ruolo.Valore ? nomeOriginale : NomeSql.Normalizza(nomeOriginale);
         if (nome.Length == 0) throw new ArgumentException("Il nome è vuoto.", nameof(nomeOriginale));
 
         var famiglia = FamigliaRuolo.Di(ruolo);
-        if (_perOriginale.TryGetValue($"{famiglia}|{nome}", out var esistente))
+        if (Trova(ruolo, nome) is { } esistente)
             return esistente.Anonimo;
 
         var codice = CodiceTipo.Da(tipoSql);
@@ -79,7 +80,27 @@ public sealed partial class MappaCliente
 
     /// <summary>Vero se questo nome ha già un nome anonimo (assegnato in questa sessione o nelle precedenti).</summary>
     public bool Contiene(Ruolo ruolo, string nomeOriginale) =>
-        _perOriginale.ContainsKey($"{FamigliaRuolo.Di(ruolo)}|{NomeSql.Normalizza(nomeOriginale)}");
+        Trova(ruolo, ruolo == Ruolo.Valore ? nomeOriginale : NomeSql.Normalizza(nomeOriginale)) is not null;
+
+    private VoceMappa? Trova(Ruolo ruolo, string nome) =>
+        ruolo == Ruolo.Valore ? _perValore.GetValueOrDefault(nome) : _perOriginale.GetValueOrDefault($"{FamigliaRuolo.Di(ruolo)}|{nome}");
+
+    /// <summary>Quanti valori (<c>val_001</c>) ricorda la mappa.</summary>
+    public int NumeroValori => _perValore.Count;
+
+    /// <summary>
+    /// Dimentica solo i valori; nomi e commenti restano. La numerazione continua da dov'era: un <c>val_003</c> di una vecchia risposta
+    /// non torna mai come un valore sbagliato.
+    /// </summary>
+    public void RimuoviValori()
+    {
+        foreach (var voce in _perValore.Values)
+        {
+            _perAnonimo.Remove(voce.Anonimo);
+            _perNumero.Remove($"{FamigliaRuolo.Di(Ruolo.Valore)}|{voce.Numero}");
+        }
+        _perValore.Clear();
+    }
 
     /// <summary>
     /// Cerca la voce di un nome anonimo (case-insensitive, con o senza parentesi).
@@ -101,6 +122,7 @@ public sealed partial class MappaCliente
     public void Rigenera()
     {
         _perOriginale.Clear();
+        _perValore.Clear();
         _perAnonimo.Clear();
         _perNumero.Clear();
         _contatori.Clear();
@@ -122,9 +144,14 @@ public sealed partial class MappaCliente
     private void Registra(VoceMappa voce)
     {
         var famiglia = FamigliaRuolo.Di(voce.Ruolo);
-        _perOriginale[$"{famiglia}|{voce.Originale}"] = voce;
         _perAnonimo[voce.Anonimo] = voce;
         _perNumero[$"{famiglia}|{voce.Numero}"] = voce;
+        if (voce.Ruolo == Ruolo.Valore)
+        {
+            _perValore[voce.Originale] = voce;
+            return;
+        }
+        _perOriginale[$"{famiglia}|{voce.Originale}"] = voce;
         _nomiOriginali.Add(voce.Originale);
     }
 

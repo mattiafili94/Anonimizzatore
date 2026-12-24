@@ -200,6 +200,29 @@ public sealed class StatoApp(OpzioniApp opzioni, IProtezioneDati protezione)
         Cambiato?.Invoke();
     }
 
+    /// <summary>
+    /// Dimentica i valori veri (<c>val_001</c>) trovati nei piani di esecuzione; i nomi degli oggetti restano. Il lavoro mostrato non vale
+    /// più: i suoi valori non si ripristinerebbero.
+    /// </summary>
+    public async Task CancellaValoriAsync(Guid id)
+    {
+        var profilo = _profili.FirstOrDefault(p => p.Profilo.Id == id);
+        if (profilo is null) return;
+        await _una.WaitAsync(); // mai mentre un'anonimizzazione sta usando la stessa mappa
+        try
+        {
+            profilo.Mappa.RimuoviValori();
+            await Task.Run(() => _archivio.Salva(profilo));
+        }
+        finally
+        {
+            _una.Release();
+        }
+        if (Anonimizzato?.ProfiloId == id) Anonimizzato = null;
+        if (Ripristinato?.ProfiloId == id) Ripristinato = null;
+        Cambiato?.Invoke();
+    }
+
     // --- backup ---
 
     /// <summary>Scrive tutti i profili in un file protetto da password.</summary>

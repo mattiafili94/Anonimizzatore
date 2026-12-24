@@ -44,8 +44,8 @@ internal static partial class SqlDinamico
         "group", "having", "union", "values", "into", "output", "option",
     };
 
-    private const string PrefissoParametri = "CREATE PROCEDURE sys.__anonimizzatore__ ";
-    private const string SuffissoParametri = " AS SELECT 1";
+    internal const string PrefissoParametri = "CREATE PROCEDURE sys.__anonimizzatore__ ";
+    internal const string SuffissoParametri = " AS SELECT 1";
 
     [GeneratedRegex(@"^\s*(?:(?:--[^\r\n]*(?:\r\n|\r|\n)|/\*.*?\*/)\s*)*(?<p>@?[A-Za-z_]+)", RegexOptions.Singleline)]
     private static partial Regex PrimaParolaRegex();
@@ -125,6 +125,7 @@ internal static partial class SqlDinamico
         {
             foreach (var voce in mappa.Voci)
             {
+                if (voce.Ruolo == Ruolo.Valore) continue; // un valore vale solo come stringa intera, non come nome
                 if (voce.Originale.Length < 2 || voce.Originale.Contains('\\') || voce.Originale.Contains(']')) continue;
                 _anonimi.TryAdd(voce.Originale, voce.Anonimo);
             }
