@@ -294,9 +294,9 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
 - **Piani di esecuzione** (24/12/2026, tappe 1 e 2 dell'estensione; poi Query Store, poi Extended Events e deadlock). Cartella `Documenti/`, provata con
   `Esempi/piani/ordini-acme.sqlplan` (inventato) e `PianoEsecuzioneTest`:
   - `Riconoscitore` guarda come inizia il testo; `AnonimizzatoreScript.Anonimizza` è il punto d'ingresso per tutto e `ScriptAnonimizzato.Tipo` dice cos'era.
-    Gli XML che non sappiamo leggere (deadlock, eventi, altri, piani tagliati) danno `Testo = null` con il motivo; un pezzo di piano dentro uno script
+    Gli XML che non sappiamo leggere (altri formati, piani tagliati) danno `Testo = null` con il motivo; un pezzo di piano dentro uno script
     blocca la copia (`TipoFuga.DocumentoNonLetto`);
-  - `CampiPiano` è l'**elenco dei campi ammessi**: un attributo fuori elenco con un testo diventa `<rimosso>`, con avviso. Quando una versione nuova di SQL
+  - `CampiDocumento` è l'**elenco dei campi ammessi**: un attributo fuori elenco con un testo diventa `<rimosso>`, con avviso. Quando una versione nuova di SQL
     Server aggiunge un campo utile, si aggiunge lì. Costi, righe, operatori, hash e date restano identici;
   - il T-SQL del piano (`StatementText`) passa dal motore degli script con la stessa mappa: `(@P1 int)SELECT ...` si divide, un `IF`/`BEGIN`/`END` a metà si completa
     per leggerlo (e poi si toglie l'aggiunta), una query tagliata si chiude;
@@ -312,14 +312,30 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
 - **Query Store** (24/12/2026, tappa 3 dell'estensione). `Documenti/ImportQueryStore`, provato con `QueryStoreTest` e `Esempi/piani/query-store-acme.xml` (risultato
   vero della query su un SQL Server di prova con un database inventato):
   - `Query`: di sola lettura, dà **una cella XML** (`<QueryStore><Query testo=...><Piano ...><Attesa/><ShowPlanXML/>`). Tutto negli attributi, così lo legge
-    `PianoEsecuzione` e i campi ammessi stanno in `CampiPiano`. In testa si cambiano `@Giorni` (7), `@Quante` (10) e `@Ordina` (durata, cpu, letture, esecuzioni); al
+    `DocumentoXml` e i campi ammessi stanno in `CampiDocumento`. In testa si cambiano `@Giorni` (7), `@Quante` (10) e `@Ordina` (durata, cpu, letture, esecuzioni); al
     massimo 3 piani per query. I clienti di Mattia hanno **SQL Server 2019 o successivo**: usare solo colonne che esistono nel 2019;
   - `Riassunto`: la tabella in testa al testo per l'IA, ricavata dal risultato già anonimizzato;
   - SSMS taglia l'XML a 2 MB se non si mette "Unlimited": il risultato tagliato si rifiuta e il messaggio dice come fare;
   - un XML su una sola riga si manda a capo prima di leggerlo (`ScriptAnonimizzato.OriginaleACapo` è l'originale da mostrare nel confronto);
-  - app: pulsante "Da Query Store" (`DialogoQueryStore`): copia la query, incolla il risultato;
+  - app: pulsante "Da SQL Server" (`DialogoDaServer`, che ora serve anche per eventi e deadlock): copia la query, incolla il risultato;
   - provata in cloud anche la query di `ImportSchema`, finora solo letta dal parser: funziona. Il server di prova si ottiene dalle immagini ufficiali
     `mcr.microsoft.com/mssql/server` (edizione Developer, gratuita; Mattia ha dato il permesso).
+
+- **Extended Events e deadlock** (24/12/2026, tappa 4 dell'estensione). `Documenti/ImportEventi`, provato con `EventiTest` e `Esempi/eventi/` (risultati veri
+  delle query su un SQL Server 2019 di prova con un database inventato; provate anche su SQL Server 2025). `PianoEsecuzione` si chiama ora `DocumentoXml` e legge anche
+  i testi fra i tag (`CampiDocumento.Elenca`, usato pure dal controllo anti-fuga):
+  - `QueryEventi`: gli eventi di una sessione del cliente (file `.xel` o ring_buffer). `@Sessione` vuoto = l'unica sessione non di sistema; `@Ore` (24), `@Quanti` (100),
+    `@Ordina`. Le query stanno in una classifica, ogni altro tipo di evento nella sua, così le attese non tolgono il posto a errori e deadlock;
+  - `QueryDeadlock`: gli ultimi deadlock da `system_health` (`@Giorni` 7, `@Quanti` 10). Un deadlock ci arriva dopo un paio di minuti;
+  - si leggono anche: `.xdl`, la cella di un evento, più celle incollate insieme, `RingBufferTarget`, `blocked-process-report`, i piani dentro gli eventi;
+  - `Riassunto`: deadlock (chi tiene e che cosa aspetta), blocchi, query raggruppate a meno dei valori, errori, attese. Le ore sono UTC;
+  - `MessaggioErrore`: per gli errori comuni si sa che cosa c'è fra gli apici e si cambia solo quello; ogni altro messaggio (`RAISERROR` compreso) diventa un `val_NNN`
+    intero. Per un errore nuovo si aggiunge una riga alla tabella `Noti`;
+  - programmi (`client_app_name`): quelli noti (SSMS, SQLCMD, driver, SQL Agent) restano, gli altri diventano `val_NNN`. I nomi delle transazioni seguono la regola degli
+    alias, come `BEGIN TRAN` negli script. `<stackFrames>` si toglie sempre: serve solo al supporto Microsoft;
+  - `sp_prepexec` e `sp_execute` si leggono come `sp_executesql` (parametri con lo stesso nome dentro e fuori dalla stringa).
+  - **Limiti noti**: SQL Server taglia il testo delle istruzioni nei deadlock (avviso); un messaggio in una lingua che mette i nomi in un altro ordine può dare a un nome il
+    prefisso sbagliato (`db_` invece di `tbl_`), ma mai lasciarlo in chiaro; non provata la lettura da Azure (file su blob).
 
 ## Stato della fase 1 (10/11/2026)
 
