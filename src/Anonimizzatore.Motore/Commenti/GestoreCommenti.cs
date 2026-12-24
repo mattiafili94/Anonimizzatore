@@ -45,6 +45,9 @@ public sealed record RisultatoRipristino(
 public sealed partial class GestoreCommenti
 {
     // Tollerante verso ciò che l'IA può combinare: maiuscole, spazi diversi o assenti, più cifre.
+    [GeneratedRegex(@"\G&#(?:x[ad]|10|13);", RegexOptions.IgnoreCase)]
+    private static partial Regex AcapoXml();
+
     [GeneratedRegex(@"/\*\s*[cC](\d+)\s*\*/")]
     private static partial Regex RegexSegnaposto();
 
@@ -140,10 +143,11 @@ public sealed partial class GestoreCommenti
     /// </summary>
     /// <param name="testoInviato">Il testo dato all'IA, se si conosce: "persi" sono solo i segnaposto che c'erano lì. Senza, sono
     /// tutti quelli del cliente che mancano, anche di script vecchi.</param>
-    public RisultatoRipristino Ripristina(string testo, string? testoInviato = null)
+    public RisultatoRipristino Ripristina(string testo, string? testoInviato = null, Func<string, string>? scrivi = null)
     {
         ArgumentNullException.ThrowIfNull(testo);
 
+        string Scrivi(string commento) => scrivi is null ? commento : scrivi(commento);
         var trovati = new HashSet<int>();
         var sconosciuti = new SortedSet<int>();
         var spostati = new SortedSet<int>();
@@ -162,12 +166,12 @@ public sealed partial class GestoreCommenti
 
             // Un commento "--" arriva fino a fine riga: se dopo il segnaposto c'è altro sulla stessa riga
             // (l'IA ha aggiunto codice), lo si manderebbe in commento. Si va a capo dopo il commento.
-            if (originale.StartsWith("--", StringComparison.Ordinal) && !FineRiga(testo, m.Index + m.Length, livello))
+            if (originale.StartsWith("--", StringComparison.Ordinal) && !FineRiga(testo, m.Index + m.Length, livello, xml: scrivi is not null))
             {
                 spostati.Add(numero);
-                return originale + AcapoDi(testo);
+                return Scrivi(originale + AcapoDi(testo));
             }
-            return originale;
+            return Scrivi(originale);
         });
 
         var attesi = testoInviato is null
@@ -184,10 +188,12 @@ public sealed partial class GestoreCommenti
     /// Vero se dopo la posizione indicata la riga finisce (solo spazi fino all'a capo o alla fine del testo). Un commento di SQL
     /// dinamico finisce anche con l'apice che chiude la sua stringa (<c>N'SELECT 1 -- nota'</c>).
     /// </summary>
-    private static bool FineRiga(string testo, int posizione, int livello)
+    private static bool FineRiga(string testo, int posizione, int livello, bool xml)
     {
         for (var i = posizione; i < testo.Length; i++)
         {
+            // In un XML l'a capo può essere scritto come entità, e il testo può finire con un tag o con le virgolette dell'attributo.
+            if (xml && (testo[i] is '<' or '"' || (testo[i] == '&' && AcapoXml().IsMatch(testo, i)))) return true;
             if (testo[i] is '\r' or '\n') return true;
             if (testo[i] == '\'' && livello is > 0 and < 16)
             {

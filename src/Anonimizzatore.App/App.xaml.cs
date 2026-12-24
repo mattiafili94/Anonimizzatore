@@ -5,6 +5,9 @@ namespace Anonimizzatore.App;
 
 public partial class App : Application
 {
+    // Nessuna ricerca nel testo può durare più di così: meglio un errore a schermo che un'app bloccata. Va detto prima di usarne una.
+    static App() => AppDomain.CurrentDomain.SetData("REGEX_DEFAULT_MATCH_TIMEOUT", TimeSpan.FromSeconds(60));
+
     private void AlAvvio(object sender, StartupEventArgs e)
     {
         // L'interfaccia gira dentro WebView2 (il motore di Edge, già presente in Windows 10/11 aggiornati).

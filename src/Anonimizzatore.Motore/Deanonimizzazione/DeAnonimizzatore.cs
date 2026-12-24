@@ -92,13 +92,19 @@ public sealed partial class DeAnonimizzatore
     {
         ArgumentNullException.ThrowIfNull(testo);
 
+        // Un documento XML intero (un piano che l'IA ha restituito) deve restare XML: "R&D" torna "R&amp;D".
+        var xml = EXml(testo);
+        Func<string, string>? scrivi = xml ? PerXml : null;
+
+        var stringhe = new StringheNelTesto(testo);
+
         // 1. Infrastruttura: percorsi, URL, IP, email, stringhe di connessione. Per prima, perché lì i nomi di server e
         //    database stanno dentro un percorso (\\srv_01\dir_001\db_01.bak) e non vanno messi tra parentesi quadre.
-        var infrastruttura = _infrastruttura.RipristinaNeiContesti(testo);
+        var infrastruttura = _infrastruttura.RipristinaNeiContesti(testo, (nome, posizione) => xml ? PerXml(stringhe.Scrivi(nome, posizione)) : stringhe.Scrivi(nome, posizione));
         testo = infrastruttura.Testo;
 
         // 2. Nomi degli oggetti (con le parentesi quadre dove servono).
-        var passata = new Passata();
+        var passata = new Passata(testo, xml);
         var sb = new StringBuilder(testo.Length);
         var ultimo = 0;
 
@@ -123,13 +129,32 @@ public sealed partial class DeAnonimizzatore
 
         // I commenti per ultimi: il loro testo originale non deve passare dalla ricerca dei nomi (un commento può
         // contenere qualcosa che assomiglia a un nome anonimo).
-        var commenti = _mappa.Commenti.Ripristina(sb.ToString(), testoInviato);
+        var commenti = _mappa.Commenti.Ripristina(sb.ToString(), testoInviato, scrivi);
         return new RisultatoDeAnonimizzazione(
             commenti.Testo, passata.Sostituzioni + infrastruttura.Sostituzioni.Count, passata.NonTrovati, commenti)
         {
             Avvisi = CostruisciReport(testo, commenti.Testo, passata, infrastruttura, commenti),
         };
     }
+
+    private static bool EXml(string testo)
+    {
+        if (!testo.AsSpan().TrimStart().StartsWith("<")) return false;
+        try
+        {
+            using var lettore = System.Xml.XmlReader.Create(new StringReader(testo.TrimStart()),
+                new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit, CheckCharacters = false });
+            while (lettore.Read()) { }
+            return true;
+        }
+        catch (System.Xml.XmlException)
+        {
+            return false;
+        }
+    }
+
+    private static string PerXml(string testo) => testo.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;")
+        .Replace("\r", "&#xD;").Replace("\n", "&#xA;").Replace("\t", "&#x9;");
 
     // --- report ---
 
@@ -263,7 +288,10 @@ public sealed partial class DeAnonimizzatore
         while (prima >= 0 && testo[prima] == '%') prima--;
         while (dopo < testo.Length && testo[dopo] == '%') dopo++;
         var traApiciSingoli = prima >= 0 && testo[prima] == '\'' && dopo < testo.Length && testo[dopo] == '\'';
-        if (traApiciSingoli) return r.Testo.Replace("'", "''");
+        if (traApiciSingoli) return r.Testo;
+
+        // In mezzo a un testo tra apici che non è SQL né un nome a più parti (N'Report tbl_001 mensile'): le parentesi sarebbero di troppo.
+        if (passata.Stringhe.TestoLibero(m.Index)) return r.Testo;
 
         // La parte utente di DOMINIO\utente (dom_01\usr_001) in un testo: niente parentesi quadre (dentro [ ] ci pensa
         // SostituisciInParentesi).
@@ -299,7 +327,8 @@ public sealed partial class DeAnonimizzatore
 
             passata.Sostituzioni++;
             sostituite.Add(voce);
-            sb.Append(inParentesi ? voce.Originale.Replace("]", "]]") : voce.Originale);
+            var originale = passata.Stringhe.Scrivi(inParentesi ? voce.Originale.Replace("]", "]]") : voce.Originale, offset + t.Index);
+            sb.Append(passata.Xml ? PerXml(originale) : originale);
         }
 
         sb.Append(parola, ultimo, parola.Length - ultimo);
@@ -309,8 +338,10 @@ public sealed partial class DeAnonimizzatore
 
     private static string Quota(string nome) => "[" + nome.Replace("]", "]]") + "]";
 
-    private sealed class Passata
+    private sealed class Passata(string testo, bool xml)
     {
+        public bool Xml { get; } = xml;
+        public StringheNelTesto Stringhe { get; } = new(testo);
         public int Sostituzioni;
         public List<TokenNonTrovato> NonTrovati { get; } = [];
     }

@@ -264,7 +264,7 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
   - nuovo ruolo `Oggetto` (`obj_001`, in fondo all'enum): certificati, chiavi, credenziali, filegroup, partizioni, sequenze, tipi, code,
     sessioni di eventi, audit, endpoint, operatori, pianificazioni... (`Classificatore.Altri.cs`). **Cambia una decisione della tappa 3**: i tipi
     definiti dall'utente ora si anonimizzano (prima `CREATE TYPE` diventava `tbl_001` e l'uso restava in chiaro: script incoerente);
-  - **rete di sicurezza**: un identificatore che nessuna regola riconosce dà l'avviso "Nomi che non so classificare";
+  - **rete di sicurezza**: un identificatore che nessuna regola riconosce dà l'avviso "Nomi che non so classificare" (dalla 0.3.1 diventa anche `obj_NNN`);
   - nomi nelle stringhe mai visti altrove (`Classificatore.Stringhe.cs`, `NomeInStringa`): `OBJECT_ID`, `COL_LENGTH`, `sp_rename`, `sp_help*`, `DBCC
     CHECKIDENT`..., proprietà estese, `WHERE name = '...'` sulle viste di sistema e `INFORMATION_SCHEMA`; un `LIKE` su un nome dà un avviso;
   - password: `OPENROWSET(...;'utente';'password')`, `net use`, `schtasks`, `cmdkey`, PowerShell `-Password`, `PWDCOMPARE`, `ENCRYPTBYPASSPHRASE`,
@@ -278,7 +278,7 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
     un'anonimizzazione, finestre di dialogo con il focus che non esce e torna al pulsante, contrasto del confronto, pacchetti 10.0.16
     (quelli di prima avevano una vulnerabilità nota).
   - **Limiti noti**: il percorso di un URL (`/nomecontenitore`) resta in chiaro (con avviso); le statistiche seguono la regola degli indici
-    (in chiaro di default); un nome con apostrofo (`[L'Ordine]`) nel SQL dinamico torna con un solo apice.
+    (in chiaro di default).
 - **Dopo la revisione** (24/12/2026):
   - i prefissi dei nomi anonimi vivono in un posto solo, `Mappa/NomiAnonimi` (ricavati da `FamigliaRuolo`): ripristino, anti-fuga, stringhe ed
     editor li prendono da lì. Per un ruolo nuovo restano da scrivere `FamigliaRuolo`, la riga in `GeneratoreLegenda` e l'etichetta in
@@ -306,8 +306,7 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
   - valore confrontato con una colonna o un parametro che parla di password → `<password>`, mai in mappa;
   - `MappaCliente.RimuoviValori` ("Cancella valori" in Profili): i numeri non si riusano, così un vecchio `val_001` non torna mai con il valore di un altro;
   - app: "Apri file" su ogni riquadro (`LettoreFile`: UTF-8, UTF-16, codifica di Windows; massimo 20 MB), tipo riconosciuto accanto al titolo, colori per l'XML.
-  - **Limiti noti**: le password in `INSERT ... VALUES` non si riconoscono come tali (diventano `val_NNN`, quindi finiscono nel profilo cifrato); un valore
-    ripristinato dentro un XML restituito dall'IA non viene riscritto con `&amp;` e simili; i nomi di colonna restano in chiaro, come negli script.
+  - **Limiti noti**: le password in `INSERT ... VALUES` non si riconoscono come tali (diventano `val_NNN`, quindi finiscono nel profilo cifrato); i nomi di colonna restano in chiaro, come negli script.
 
 - **Query Store** (24/12/2026, tappa 3 dell'estensione). `Documenti/ImportQueryStore`, provato con `QueryStoreTest` e `Esempi/piani/query-store-acme.xml` (risultato
   vero della query su un SQL Server di prova con un database inventato):
@@ -362,6 +361,24 @@ prime armi con Claude Code: spiegare le cose in modo semplice.
   - **Limiti noti**: un nome uguale a una parola di SQL Server e scritto senza apici (`Database Report is...`) resta in chiaro; CSV e «Results to Text» non si leggono come griglie
     (il secondo dà un avviso); le colonne restano in chiaro, come negli script; non provata la copia da SSMS su Windows.
 
+- **Prova di massa** (24/12/2026, versione 0.3.1; Mattia ha chiesto di provare l'app su più SQL e XML reali possibile). Circa 19.400 casi pubblici da GitHub (First
+  Responder Kit, Ola Hallengren, DarlingData, sp_WhoIsActive, tSQLt, documentazione Microsoft, test di ScriptDom, circa 120 piani veri...). I file scaricati **non** stanno nella
+  repo: ogni difetto ha un esempio inventato in `ProvaDiMassaTest` o in `Esempi/fughe.txt`. Mai uno script valido reso non valido. Corretti:
+  - **blocco infinito** su stringhe con molte righe `--` (regex di `PrimaParola`): usare gruppi atomici `(?>...)` quando si ripetono commenti e spazi. Nell'app nessuna regex può
+    durare più di 60 secondi (`App.xaml.cs`);
+  - **default sicuro**: un identificatore che nessuna regola riconosce diventa `obj_NNN`, con avviso (prima restava in chiaro). Per una sintassi nuova si aggiunge una regola in
+    `Classificatore.Altri.cs`: `Altro` per un nome del cliente, `Parola` per una parola di T-SQL;
+  - password in ogni istruzione, anche rara: `SegretiNeiToken` guarda i token `PASSWORD|SECRET|... = '...'` invece dell'albero;
+  - `@user_sql`, `@DbQuery`: il nome finisce con una parola di codice (`NomiParlanti.Codice`), quindi dentro c'è SQL. Prima l'intera query diventava `usr_001`. Un nome ha al massimo 128 caratteri e una riga;
+  - XQuery e XPath (`//deadlock/victim-list`) non sono percorsi; `t.Col.nodes(...)` è un metodo; le colonne di `OPENJSON ... WITH` restano;
+  - restano in chiaro: viste di sistema usate come prefisso (`databases.name`, `ListeBase.VistaDiCatalogo`), tipi e sessioni predefinite nelle stringhe, `SSISDB`, `rdsadmin`, le parole chiave di Ola
+    (`USER_DATABASES`), gli **strumenti pubblici** (`ListeBase.StrumentiPubblici`: `sp_Blitz*`, `sp_WhoIsActive`, `IndexOptimize`...) e i **siti di documentazione** (`ElenchiInfrastruttura.SitoPubblico`);
+  - nel SQL dinamico un prefisso dichiarato come alias in un altro pezzo (o di al massimo 4 lettere minuscole) resta un alias;
+  - ripristino: `StringheNelTesto` sa in quante stringhe si trova un nome (apostrofi raddoppiati giusti, niente parentesi quadre nei messaggi); un documento XML intero resta XML valido (`&lt;`, codifica originale);
+  - i nomi che compaiono solo in un percorso o in un URL si nascondono anche nelle altre stringhe dello stesso script; una parola comune di un host (`api`, `sql`) no (`ParolaComune`).
+  - **Limiti noti**: `$` da solo e `$.99` (importi validi per SQL Server) fermano il lettore di Microsoft: la copia si blocca con `TestoTagliato`; script unici da 2-3 MB richiedono circa 15 secondi;
+    `OBJECT_ID('dbo.Nome Con Spazi')` torna con le parentesi quadre; le tabelle temporanee nei piani tornano senza la coda di trattini bassi.
+
 ## Stato della fase 1 (10/11/2026)
 
 Il **motore è completo** (tappe 1-13) e verificato con 577 test su esempi inventati. Manca la **tappa 14**: il giro con gli script
@@ -412,7 +429,7 @@ Fatto, con 600 test verdi (587 motore + 13 interfaccia):
 - **Fase 3 fatta** (10/11/2026): `powershell -File tools\pubblica.ps1` crea `artifacts\Anonimizzatore-<versione>.zip` (70 MB, cartella di
   174 MB estratta: runtime .NET incluso, win-x64, self-contained; `artifacts/` è ignorata da git) con `tools/LEGGIMI.txt` dentro (istruzioni per
   i colleghi: sblocco dello zip, SmartScreen, WebView2, dati in `%APPDATA%`, aggiornare = sostituire la cartella). La versione viene da
-  `<Version>` in `Anonimizzatore.App.csproj` (ora 0.3.0) e si vede nella barra e in Impostazioni. Il controllo di WebView2 all'avvio c'è
+  `<Version>` in `Anonimizzatore.App.csproj` (ora 0.3.1) e si vede nella barra e in Impostazioni. Il controllo di WebView2 all'avvio c'è
   (`App.xaml.cs`, messaggio con le istruzioni). Provata: l'exe pubblicato si avvia e mostra la pagina; **non** provata su un PC senza .NET
   né senza WebView2.
 - Accessibilità provata nei tre temi con axe-core (24/12/2026): nessun difetto rimasto nelle pagine controllate.

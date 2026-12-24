@@ -22,6 +22,13 @@ public sealed class PreAnalisi : TSqlFragmentVisitor
     /// <summary>Nomi finali di oggetti scritti con schema o database davanti (<c>dbo.Clienti</c>): sicuramente oggetti veri.</summary>
     public HashSet<string> OggettiQualificati { get; } = new(NomeSql.Confronto);
 
+    /// <summary>Nomi finali di viste e funzioni di sistema usate nello script (<c>sys.databases</c> → <c>databases</c>).</summary>
+    public HashSet<string> DiSistema { get; } = new(NomeSql.Confronto);
+
+    private static bool EDiSistema(Ruolo ruolo, SchemaObjectName nome) =>
+        ListeBase.OggettoDiSistema(ruolo, nome.BaseIdentifier.Value, nome.SchemaIdentifier?.Value)
+        || (nome.DatabaseIdentifier is { } db && ListeBase.DatabaseCentraleDiSistema(db.Value));
+
     /// <summary>Nomi (con la @) dichiarati come parametri di procedure e funzioni: gli altri sono variabili.</summary>
     public HashSet<string> Parametri { get; } = new(NomeSql.Confronto);
 
@@ -38,8 +45,13 @@ public sealed class PreAnalisi : TSqlFragmentVisitor
             case MergeSpecification merge when merge.TableAlias is not null:
                 Alias.Add(merge.TableAlias.Value);
                 break;
-            case NamedTableReference rif when rif.SchemaObject.Identifiers.Count >= 2:
-                OggettiQualificati.Add(rif.SchemaObject.BaseIdentifier.Value);
+            case NamedTableReference { SchemaObject: { BaseIdentifier: { } nome } rif }:
+                // sys.databases, msdb..backupset, sysobjects: databases.name più avanti è la vista di sistema.
+                if (EDiSistema(Ruolo.Tabella, rif)) DiSistema.Add(nome.Value);
+                else if (rif.Identifiers.Count >= 2) OggettiQualificati.Add(nome.Value);
+                break;
+            case SchemaObjectFunctionTableReference { SchemaObject: { BaseIdentifier: { } funzione } rif } when EDiSistema(Ruolo.Funzione, rif):
+                DiSistema.Add(funzione.Value);
                 break;
 
             // --- oggetti dichiarati ---

@@ -423,8 +423,8 @@ internal sealed partial class DocumentoXml
                     @"AutoCreateQPStats|QPStats|Allocate Root|SplitPage|offline index build|online index build|SwitchPartitions|GRANT|REVOKE|DENY)$")]
     internal static partial Regex TransazioneDiSistema();
 
-    // KEY: 5:72057594047234048 (8194443284a0), OBJECT: 5:1977058079:0 [COMPILE], 5:1:1234, METADATA: database_id = 5 CONVERSATION_PRIORITY(...)
-    [GeneratedRegex(@"^\s*(?:(?:[A-Z_]+:\s*)?[\d:\s]*(?:\([0-9a-f]+\))?\s*(?:\[COMPILE\])?|METADATA:[A-Za-z0-9_ =$().,:]*)\s*$")]
+    // KEY: 5:72057594047234048 (8194443284a0), XACT: 23:2476:0 KEY: 23:7205... (8194...), OBJECT: 5:1977058079:0 [COMPILE], 5:1:1234, METADATA: database_id = 5 CONVERSATION_PRIORITY(...)
+    [GeneratedRegex(@"^\s*(?:(?:(?:[A-Z_]+:\s*)?[\d:\s]*(?:\([0-9a-f]+\))?\s*(?:\[COMPILE\])?){1,2}|METADATA:[A-Za-z0-9_ =$().,:]*)\s*$")]
     private static partial Regex RisorsaTecnica();
 
     // APPLICATION: 5:0:[nome scelto dal cliente]:(8c2a1f3e)

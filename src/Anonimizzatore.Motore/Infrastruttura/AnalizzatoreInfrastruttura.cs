@@ -37,10 +37,11 @@ public sealed partial class AnalizzatoreInfrastruttura
 
     // ───────────────────────────── Anonimizzazione ─────────────────────────────
 
-    public RisultatoInfrastruttura Anonimizza(string testo)
+    /// <param name="xquery">Il testo è un'espressione XQuery (<c>//deadlock/victim-list</c>): le barre non sono percorsi.</param>
+    public RisultatoInfrastruttura Anonimizza(string testo, bool xquery = false)
     {
         ArgumentNullException.ThrowIfNull(testo);
-        var piano = new Piano();
+        var piano = new Piano { XQuery = xquery };
         TrovaTutto(testo, piano);
 
         var sb = new StringBuilder(testo.Length);
@@ -133,7 +134,7 @@ public sealed partial class AnalizzatoreInfrastruttura
     /// vanno ripristinati con le parentesi giuste dal <c>DeAnonimizzatore</c>. <c>dir_</c>, <c>file_</c>, <c>ip_</c> e
     /// <c>mail_</c> si rimettono ovunque.
     /// </summary>
-    public RisultatoRipristino RipristinaNeiContesti(string testoAnonimo)
+    public RisultatoRipristino RipristinaNeiContesti(string testoAnonimo, Func<string, int, string>? scrivi = null)
     {
         ArgumentNullException.ThrowIfNull(testoAnonimo);
 
@@ -165,7 +166,7 @@ public sealed partial class AnalizzatoreInfrastruttura
             if (!FamiglieSoloInfrastruttura.Contains(famiglia) && !inUnContesto) return m.Value;
 
             sostituzioni.Add(new Sostituzione(TipoDi(voce.Ruolo), m.Value, voce.Originale, m.Index));
-            return voce.Originale;
+            return scrivi is null ? voce.Originale : scrivi(voce.Originale, m.Index);
         });
 
         return new RisultatoRipristino(testo, sostituzioni, nonTrovati);
@@ -198,6 +199,17 @@ public sealed partial class AnalizzatoreInfrastruttura
                 host = hostPulito;
             }
             if (host.Length == 0) continue;
+            if (ElenchiInfrastruttura.SitoPubblico().IsMatch(host) && !m.Groups["utente"].Success)
+            {
+                // L'indirizzo di una pagina di documentazione o di uno strumento: resta com'è. Su GitHub il percorso può dire di chi è il codice.
+                piano.Aggiungi(m.Index, m.Index + m.Length - tolti, TipoInfrastruttura.Url, () =>
+                {
+                    if (host.Contains("github", StringComparison.OrdinalIgnoreCase) && restoPulito.Length > 1)
+                        piano.Avvisi.Add($"URL di GitHub lasciato in chiaro: controlla che non sia un progetto del cliente ({m.Value.TrimEnd('.', ',', ';', ')', '!')}).");
+                    return t[m.Index..(m.Index + m.Length - tolti)];
+                });
+                continue;
+            }
 
             piano.Aggiungi(m.Index, m.Index + m.Length - tolti, TipoInfrastruttura.Url, () =>
             {
@@ -237,10 +249,16 @@ public sealed partial class AnalizzatoreInfrastruttura
 
     // ───────────────────────────── Percorsi ─────────────────────────────
 
+    // Un'espressione XQuery o XPath: //deadlock/victim-list, (/a/b/text())[1], ./@name, declare namespace x="..."
+    [GeneratedRegex(@"text\(\)|\)\s*\[\s*\d+\s*\]|/@\w|\bdeclare\s+(?:default\s+element\s+)?namespace\b|\bsql:(?:column|variable)\s*\(|(?:^|[('\s])\.?//?\w+:\w+|\.(?:nodes|value|query|exist|modify)\s*\(", RegexOptions.IgnoreCase)]
+    private static partial Regex Xpath();
+
     private void TrovaPercorsiUnc(string t, Piano piano)
     {
+        var xpath = piano.XQuery || Xpath().IsMatch(t);
         foreach (Match m in InizioUnc().Matches(t))
         {
+            if (xpath && m.Value.StartsWith('/')) continue; // //evento/data è un'espressione, non un server
             var fine = FinePercorso(t, m.Index, 2);
             if (fine <= m.Index + 2) continue;
             piano.Aggiungi(m.Index, fine, TipoInfrastruttura.PercorsoUnc,
@@ -261,6 +279,7 @@ public sealed partial class AnalizzatoreInfrastruttura
 
     private void TrovaPercorsiUnix(string t, Piano piano)
     {
+        if (piano.XQuery || Xpath().IsMatch(t)) return;
         foreach (Match m in InizioUnix().Matches(t))
         {
             var fine = FinePercorso(t, m.Index, 1);
@@ -615,7 +634,7 @@ public sealed partial class AnalizzatoreInfrastruttura
             if (!ElenchiInfrastruttura.TldTestoLibero.Contains(m.Groups["tld"].Value)) continue;
             var etichette = host.Split('.');
             if (etichette.Any(e => ElenchiInfrastruttura.EtichetteSql.Contains(e))) continue;
-            if (etichette.All(e => e.All(char.IsAsciiDigit))) continue;
+            if (etichette.All(e => e.All(char.IsAsciiDigit)) || ElenchiInfrastruttura.SitoPubblico().IsMatch(host)) continue;
 
             piano.Aggiungi(m.Groups["h"].Index, m.Groups["h"].Index + host.Length, TipoInfrastruttura.Host,
                 () => MappaHost(host));
@@ -661,6 +680,9 @@ public sealed partial class AnalizzatoreInfrastruttura
     {
         public List<Pezzo> Pezzi { get; } = [];
         public List<string> Avvisi { get; } = [];
+
+        /// <summary>Se vero il testo è un'espressione XQuery: <c>//a/b</c> non è un percorso.</summary>
+        public bool XQuery { get; init; }
 
         /// <summary>Se vero si registrano solo le posizioni: nessuna sostituzione viene calcolata e la mappa non cambia.</summary>
         public bool SoloPosizioni { get; init; }
